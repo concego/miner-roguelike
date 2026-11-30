@@ -35,7 +35,15 @@
 
 - Ao escavar uma célula sem armadilha, o jogador pode encontrar tesouros ou consumíveis.
 - Tesouros incluem moedas e objetos que possam ser vendidos.
-- Os consumíveis iniciais podem recuperar vida, recuperar estamina ou conceder proteção temporária.
+- Os consumíveis incluem poções e elixires com efeitos definidos abaixo.
+
+### Consumíveis definidos
+
+- **Poção de mana:** efeito ainda não especificado.
+- **Poção de estamina:** recupera estamina; quantidade ainda a definir.
+- **Elixir da salamandra:** concede imunidade ao fogo por 3 turnos.
+- **Elixir do urso:** permite escavar uma célula congelada.
+- **Elixir do cavalo:** concede imunidade ao veneno por 3 turnos.
 - Ao concluir uma área, o jogador pode vender os tesouros e investir o valor obtido em melhorias de equipamento.
 - A lista de tesouros, consumíveis e melhorias ainda não está fechada.
 
