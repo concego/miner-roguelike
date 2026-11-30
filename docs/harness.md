@@ -9,6 +9,16 @@ Estas regras orientam o trabalho no repositório e nos testes locais do Miner Ro
 - Se identificar uma solução possivelmente mais eficiente do que a proposta, explique a alternativa e discuta-a com Anderson antes de mudar o fluxo ou implementá-la.
 - Mantenha as decisões em aberto até Anderson defini-las explicitamente.
 
+## Documentação e releases
+
+- O `README.md` é a apresentação pública do jogo: descrição, tecnologias usadas, características e funcionamento. Não o use como documento interno de desenvolvimento.
+- Mantenha o devlog e os demais documentos internos do harness fora das releases e dos pacotes de distribuição.
+- O projeto terá três releases distintas, com estas finalidades:
+  - **Distribuição:** versão destinada ao público.
+  - **Teste:** versão de trabalho para implementar e testar funcionalidades novas que possam oferecer risco ao código.
+  - **Backup:** reset seguro para recuperação caso algo dê errado.
+- Não misture as finalidades dessas três releases. A estratégia técnica para criá-las, atualizá-las e manter seus backups ainda depende de decisão explícita de Anderson.
+
 ## Testes locais e CMD
 
 - Os testes locais serão executados principalmente pelo Prompt de Comando do Windows (CMD) via CLI.
