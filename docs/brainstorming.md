@@ -21,7 +21,10 @@
 
 ## Fluxo de exploração e placa de runas acordados
 
-- Cada área (também chamada de level ou nível) é a fase/mapa do jogo: tem um tabuleiro gerado proceduralmente, com armadilhas, tesouros, moedas, consumíveis e células vazias distribuídos aleatoriamente.
+- Cada área (também chamada de level ou nível) é a fase/mapa do jogo: tem um tabuleiro gerado proceduralmente, com armadilhas, tesouros, moedas, consumíveis, células vazias e uma célula que esconde a saída, distribuídos aleatoriamente.
+- Não há bloqueios que impeçam o avanço do jogador pelo mapa. Ele pode tentar escavar diretamente até encontrar a saída, sem precisar explorar ou recolher outros conteúdos.
+- Avançar dessa forma é permitido, mas a dificuldade aumenta nos níveis seguintes e o jogador deixa de obter os tesouros que não escavou.
+
 - Ao escavar uma célula, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado; cada escavação avança um turno.
 - Cada passo que o jogador dá pelo tabuleiro também avança um turno.
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
