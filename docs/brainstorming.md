@@ -123,6 +123,7 @@ Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade,
 
 - O personagem começa com **50 de vida máxima** e **50 de estamina máxima**.
 - Cada escavação e cada passo consome **1 ponto de estamina**.
+- A estamina é restaurada ao concluir cada nível.
 - Como meta inicial de ritmo, o caminho direto até a saída deve exigir aproximadamente **25–30 ações**; explorar tesouros ou reposicionar-se pode acrescentar cerca de **10–15 ações**.
 - A **Poção de estamina** recupera **20 pontos**.
 
@@ -168,7 +169,6 @@ Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade,
 - Revisar e ajustar por testes os valores provisórios de tesouros, consumíveis, equipamentos e upgrades registrados na base de balanceamento.
 - Validar raio, progressão por profundidade e dano do tremor em testes.
 - Definir o tema e a fantasia central do jogo.
-- A estamina é mantida ou restaurada entre níveis?
 - Após a morte e o fim da run, quais itens, recursos e progressos são mantidos ou perdidos?
 - Definir o que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos.
 - Que tarefas o harness deve automatizar ou facilitar?
