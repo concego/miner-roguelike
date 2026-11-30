@@ -82,6 +82,7 @@
 - Como o nível da armadilha e a profundidade alteram dano, alcance, duração ou outros efeitos?
 - Por quantos turnos o veneno causa dano, e como se define seu alcance?
 - Qual é o dano causado pela bomba de fogo?
+- Definir os nomes exatos e os valores dos tesouros, consumíveis, equipamentos e upgrades.
 - Como se calcula o círculo revelado pelo tremor e o dano reduzido em relação ao dano puro?
 - Qual é o tema e a fantasia central do jogo?
 - Qual é o objetivo de uma run e como o jogador progride entre áreas?
