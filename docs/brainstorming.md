@@ -89,6 +89,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 - Na versão para PC, a tecla **Tab** alterna entre os modos de exploração e visualização.
 - Na versão para celular, um botão executa a mesma alternância.
+- No modo de visualização, o personagem não se move e não gasta estamina.
 
 ## Direção de interface e apresentação visual acordada
 
