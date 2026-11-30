@@ -8,6 +8,7 @@
 - As consequências dependem do tipo e do nível da armadilha, além da profundidade atual.
 - Armadilhas de dano puro causam dano ao jogador, mas uma única delas não causa dano suficiente para encerrar a run.
 - Todos os assets do jogo devem ser gerados no código.
+- Na primeira execução, o jogo deve permitir escolher entre inglês e português. A estrutura deve permitir adicionar outros idiomas caso os jogadores peçam.
 
 ## Tipos de armadilha iniciais
 
