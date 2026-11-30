@@ -19,6 +19,14 @@
 - Em **Idioma**, o jogador poderá trocar o idioma selecionado.
 - Em **Áudio**, o jogador poderá ajustar separadamente os volumes da música e dos efeitos sonoros.
 
+## Escavação, tesouros e melhorias acordados
+
+- Ao escavar uma célula sem armadilha, o jogador pode encontrar tesouros ou consumíveis.
+- Tesouros incluem moedas e objetos que possam ser vendidos.
+- Os consumíveis iniciais podem recuperar vida, recuperar estamina ou conceder proteção temporária.
+- Ao concluir uma área, o jogador pode vender os tesouros e investir o valor obtido em melhorias de equipamento.
+- A lista de tesouros, consumíveis e melhorias ainda não está fechada.
+
 ## Tipos de armadilha iniciais
 
 - **Dano puro:** causa dano ao jogador. Uma única armadilha desse tipo não causa dano suficiente para encerrar a run.
