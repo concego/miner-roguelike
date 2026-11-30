@@ -25,7 +25,7 @@ O projeto está em fase inicial de definição. As mecânicas e os detalhes aind
 
 ## Créditos e agradecimentos
 
-O jogo é desenvolvido pela equipe **Euconcegojogar**.
+O jogo é desenvolvido por Anderson e sua equipe, **Euconcegojogar**.
 
 Agradecemos a **Oriol Gómez Sentís**, criador do [Genny](https://github.com/ogomez92/genny), ferramenta que pretendemos usar para criar as receitas e gerar músicas e efeitos sonoros do jogo.
 
