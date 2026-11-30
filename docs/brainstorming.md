@@ -19,6 +19,18 @@
 - Em **Idioma**, o jogador poderá trocar o idioma selecionado.
 - Em **Áudio**, o jogador poderá ajustar separadamente os volumes da música e dos efeitos sonoros.
 
+## Fluxo de exploração e placa de runas acordados
+
+- Cada área tem um tabuleiro gerado proceduralmente, com armadilhas, tesouros, moedas, consumíveis e células vazias distribuídos aleatoriamente.
+- Ao escavar uma célula, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado.
+- O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
+- **Efeito passivo:** ao escavar, a placa avisa se há alguma armadilha nas proximidades. Inicialmente, o alcance desse aviso é um triângulo equivalente a três células em torno da célula escavada.
+- **Efeito ativo:** pode ser usado sem escavar; revela o que será encontrado e marca as células, mesmo sem escavá-las.
+- Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso.
+- O jogador deve escavar até encontrar a saída do nível.
+- Ao encontrar a saída, pode escolher voltar à guilda para vender os tesouros, fazer melhorias de equipamento e realizar outras atividades disponíveis.
+- Se escolher continuar para o próximo nível, aplica-se um bônus à quantidade de moedas e ao valor dos tesouros nesse nível.
+
 ## Escavação, tesouros e melhorias acordados
 
 - Ao escavar uma célula sem armadilha, o jogador pode encontrar tesouros ou consumíveis.
