@@ -87,7 +87,15 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Criar identidade visual própria com CSS, para que a interface do jogo não pareça uma página web convencional.
 - Gerar ilustrações e elementos gráficos em SVG por código, priorizando formas, componentes e efeitos reutilizáveis em vez de desenhar cada elemento isoladamente.
 - Revisar o resultado visual com capturas de tela e descrições concretas de composição, cor, contraste, hierarquia e espaçamento. A avaliação visual automatizada não substitui o feedback direto de pessoas que possam avaliar a aparência.
-- Esta é a direção de design acordada; framework, ferramentas específicas e implementação ainda não foram escolhidos nem realizados.
+- Phaser e Tauri foram escolhidos como tecnologias do projeto. A implementação ainda não foi iniciada.
+
+## Tecnologias acordadas
+
+- **Phaser** será usado para desenvolver o jogo.
+- **Tauri** será usado para empacotar as versões de aplicativo, incluindo os alvos planejados de Windows e Android.
+- A versão web será executada diretamente no navegador.
+- É aceitável aumentar o tamanho do ZIP de distribuição para incluir os componentes necessários ao funcionamento da versão Tauri.
+- Esta é uma decisão tecnológica; ainda não há integração ou implementação no repositório.
 
 ## Direção de áudio acordada
 
@@ -108,7 +116,6 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Qual é o tema e a fantasia central do jogo?
 - Após a morte e o fim da run, quais itens, recursos e progressos são mantidos ou perdidos?
 - O que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos?
-- Qual framework e quais ferramentas serão usados para implementar a interface acessível e o jogo nas plataformas Windows, Android e web?
 - Que tarefas o harness deve automatizar ou facilitar?
 
 As perguntas são pontos para discussão, não decisões nem propostas já aprovadas.
