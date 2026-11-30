@@ -49,6 +49,14 @@
 
 ## Equipamentos e categorias de upgrade acordados
 
+### Equipamentos definidos até o momento
+
+- **Mochila:** define a capacidade do inventário.
+- **Traje de minerador:** oferece proteção contra armadilhas e afeta a vida do personagem.
+- **Picareta:** afeta o consumo de estamina ao escavar.
+
+A lista de equipamentos pode ser ampliada futuramente.
+
 - Os equipamentos poderão oferecer proteção contra armadilhas, reduzindo o dano recebido ou a duração dos efeitos; aumentar a capacidade do inventário; ou melhorar a eficiência do gasto de estamina.
 - As categorias de upgrade inicialmente consideradas são: aumentar o nível da placa de runas; melhorar a bússola que ajuda a encontrar a saída, tornando suas indicações mais exatas conforme o nível; aprimorar aspectos individuais dos equipamentos; e aumentar a vida ou a estamina máximas do personagem.
 - Essas categorias não fecham o sistema: outras possibilidades podem ser acrescentadas futuramente.
@@ -90,7 +98,7 @@
 - Como o nível da armadilha e a profundidade alteram dano, alcance, duração ou outros efeitos?
 - Por quantos turnos o veneno causa dano, e como se define seu alcance?
 - Qual é o dano causado pela bomba de fogo?
-- Definir os nomes exatos e os valores dos tesouros, consumíveis, equipamentos e upgrades.
+- Definir valores dos tesouros, consumíveis, equipamentos e upgrades; alguns nomes de itens já estão definidos.
 - Como se calcula o círculo revelado pelo tremor e o dano reduzido em relação ao dano puro?
 - Qual é o tema e a fantasia central do jogo?
 - Qual é o objetivo de uma run e como o jogador progride entre áreas?
