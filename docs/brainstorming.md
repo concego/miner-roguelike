@@ -24,8 +24,8 @@
 - Cada área tem um tabuleiro gerado proceduralmente, com armadilhas, tesouros, moedas, consumíveis e células vazias distribuídos aleatoriamente.
 - Ao escavar uma célula, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado.
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
-- **Efeito passivo:** a placa é a justificativa dentro do mundo para as pistas de proximidade que o Campo Minado normalmente oferece. Ao escavar, ela fornece informação sobre armadilhas nas proximidades; o alcance inicial definido é um triângulo equivalente a três células em torno da célula escavada. Melhorias da placa aumentam a eficiência das pistas que ela fornece; os níveis e valores específicos dessas melhorias ainda serão definidos.
-- **Efeito ativo:** pode ser usado sem escavar; revela o que será encontrado e marca as células, mesmo sem escavá-las.
+- **Efeito passivo:** para a placa funcionar, o jogador precisa escavar uma célula. Então ela analisa uma célula ao norte, uma a leste e uma a oeste da célula escavada e informa se há perigo próximo. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
+- **Efeito ativo:** analisa da mesma forma três células — uma ao norte, uma a leste e uma a oeste da célula escolhida — sem exigir que o jogador escave essa célula. Além da análise de perigo, o uso ativo marca nas células o conteúdo encontrado.
 - Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso.
 - O jogador deve escavar até encontrar a saída do nível.
 - Ao encontrar a saída, pode escolher voltar à guilda para vender os tesouros, fazer melhorias de equipamento e realizar outras atividades disponíveis.
