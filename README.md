@@ -1,5 +1,24 @@
 # Miner Roguelike
 
-Roguelike inspirado em Campo Minado. O jogo não usará minas literais: armadilhas e bombas de energia são exemplos de termos possíveis. Encontrar uma armadilha não encerra necessariamente a run. Todos os assets do jogo devem ser gerados no código.
+Um roguelike inspirado em Campo Minado, com armadilhas cujos efeitos variam conforme o tipo, o nível e a profundidade. O jogo não usa minas literais.
 
-As regras, o escopo dos assets e a tecnologia ainda serão definidos em brainstorming.
+## Como funciona
+
+Ao encontrar uma armadilha, o jogador pode sofrer efeitos diferentes; encontrar uma delas não encerra necessariamente a run. Entre os tipos definidos inicialmente estão armadilhas de dano puro, bomba de gelo, bomba de veneno, bomba de fogo e tremor.
+
+## Características definidas
+
+- Armadilhas de dano puro causam dano, mas uma única armadilha desse tipo não pode encerrar a run.
+- A bomba de gelo congela células próximas por turnos, impedindo que sejam escavadas enquanto congeladas.
+- A bomba de veneno causa dano por turno em uma área; o jogador precisa sair do alcance para parar o dano.
+- A bomba de fogo causa dano, revela células próximas e anula o conteúdo atingido. Armadilhas queimadas não afetam o jogador e bônus em células queimadas são perdidos.
+- O tremor causa dano reduzido e revela um círculo em torno da armadilha.
+- Os assets do jogo serão gerados no código.
+
+## Tecnologias
+
+A tecnologia e a plataforma ainda serão definidas. Esta seção será atualizada quando forem escolhidas.
+
+## Desenvolvimento
+
+O projeto está em fase inicial de definição. As mecânicas e os detalhes ainda em discussão não são decisões finais. O devlog e os documentos internos de desenvolvimento não fazem parte da apresentação pública nem dos pacotes de distribuição.
