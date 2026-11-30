@@ -75,11 +75,13 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 ## Tipos de armadilha iniciais
 
+- A profundidade do nível pode alterar o alcance ou a quantidade de células afetadas pelos efeitos de área das armadilhas, incluindo congelamento, veneno, fogo e tremor. Os valores e a progressão específicos ainda serão definidos.
+
 - **Dano puro:** causa dano ao jogador. Uma única armadilha desse tipo não causa dano suficiente para encerrar a run.
 - **Bomba de gelo:** congela as células em volta por uma quantidade de turnos que depende do nível da armadilha. Enquanto estiver congelada, uma célula não pode ser escavada.
 - **Bomba de veneno:** causa dano por turno e afeta a área em volta. O jogador precisa sair do alcance para parar de receber dano.
 - **Bomba de fogo:** causa dano ao jogador e revela as células em volta. O conteúdo das células atingidas é anulado: armadilhas queimadas não afetam o jogador, e bônus em células queimadas são perdidos.
-- **Tremor:** causa dano reduzido e revela inicialmente um círculo de células em torno da armadilha. O alcance do círculo pode mudar conforme aumenta a profundidade do nível.
+- **Tremor:** causa dano reduzido e revela inicialmente um círculo de células em torno da armadilha; o alcance pode mudar conforme aumenta a profundidade do nível.
 
 ## Direção de interface e apresentação visual acordada
 
@@ -107,7 +109,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 ## Em aberto
 
-- Quais são os alcances das áreas afetadas e reveladas por cada tipo de armadilha?
+- Quais são os alcances iniciais das áreas afetadas ou reveladas por cada tipo de armadilha e como esses alcances mudam com a profundidade?
 - Como o nível da armadilha e a profundidade alteram dano, alcance, duração ou outros efeitos?
 - Por quantos turnos o veneno causa dano, e como se define seu alcance?
 - Qual é o dano causado pela bomba de fogo?
