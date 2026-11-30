@@ -10,6 +10,15 @@
 - Todos os assets do jogo devem ser gerados no código.
 - Na primeira execução, o jogo deve permitir escolher entre inglês e português. A estrutura deve permitir adicionar outros idiomas caso os jogadores peçam.
 
+## Fluxo de abertura e menus acordados
+
+- Ao abrir o jogo, apresentar a tela de seleção de idioma, com inglês e português disponíveis, e salvar a escolha do jogador.
+- Após a seleção, levar o jogador ao menu inicial.
+- O menu inicial terá as opções: **Novo jogo**, **Carregar jogo**, **Opções**, **Créditos** e **Sair**.
+- Em **Opções**, haverá inicialmente as seções **Áudio** e **Idioma**.
+- Em **Idioma**, o jogador poderá trocar o idioma selecionado.
+- Em **Áudio**, o jogador poderá ajustar separadamente os volumes da música e dos efeitos sonoros.
+
 ## Tipos de armadilha iniciais
 
 - **Dano puro:** causa dano ao jogador. Uma única armadilha desse tipo não causa dano suficiente para encerrar a run.
