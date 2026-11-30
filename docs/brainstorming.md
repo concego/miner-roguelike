@@ -17,6 +17,14 @@
 - **Bomba de fogo:** causa dano ao jogador e revela as células em volta. O conteúdo das células atingidas é anulado: armadilhas queimadas não afetam o jogador, e bônus em células queimadas são perdidos.
 - **Tremor:** causa dano reduzido e revela um círculo em torno da armadilha.
 
+## Direção de interface e apresentação visual acordada
+
+- Usar elementos DOM semânticos para textos, células, controles e demais informações que precisam ser acessíveis a leitores de tela; conteúdo essencial não deve depender de Canvas.
+- Criar identidade visual própria com CSS, para que a interface do jogo não pareça uma página web convencional.
+- Gerar ilustrações e elementos gráficos em SVG por código, priorizando formas, componentes e efeitos reutilizáveis em vez de desenhar cada elemento isoladamente.
+- Revisar o resultado visual com capturas de tela e descrições concretas de composição, cor, contraste, hierarquia e espaçamento. A avaliação visual automatizada não substitui o feedback direto de pessoas que possam avaliar a aparência.
+- Esta é a direção de design acordada; framework, ferramentas específicas e implementação ainda não foram escolhidos nem realizados.
+
 ## Em aberto
 
 - Quais são os alcances das áreas afetadas e reveladas por cada tipo de armadilha?
@@ -27,7 +35,7 @@
 - Qual é o tema e a fantasia central do jogo?
 - Qual é o objetivo de uma run e como o jogador progride entre áreas?
 - O que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos?
-- Quais são a plataforma, a tecnologia e os requisitos de acessibilidade?
+- Qual framework e quais ferramentas serão usados para implementar a interface acessível e o jogo nas plataformas Windows, Android e web?
 - Que tarefas o harness deve automatizar ou facilitar?
 
 As perguntas são pontos para discussão, não decisões nem propostas já aprovadas.
