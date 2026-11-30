@@ -85,6 +85,11 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **Bomba de fogo:** causa dano ao jogador e revela as células em volta. O conteúdo das células atingidas é anulado: armadilhas queimadas não afetam o jogador, e bônus em células queimadas são perdidos.
 - **Tremor:** causa dano reduzido e revela inicialmente um círculo de células em torno da armadilha; o alcance pode mudar conforme aumenta a profundidade do nível.
 
+## Alternância entre exploração e visualização
+
+- Na versão para PC, a tecla **Tab** alterna entre os modos de exploração e visualização.
+- Na versão para celular, um botão executa a mesma alternância.
+
 ## Direção de interface e apresentação visual acordada
 
 - Usar elementos DOM semânticos para textos, células, controles e demais informações que precisam ser acessíveis a leitores de tela; conteúdo essencial não deve depender de Canvas.
