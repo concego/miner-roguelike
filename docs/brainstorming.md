@@ -27,6 +27,13 @@
 - Ao concluir uma área, o jogador pode vender os tesouros e investir o valor obtido em melhorias de equipamento.
 - A lista de tesouros, consumíveis e melhorias ainda não está fechada.
 
+## Recursos iniciais do jogador acordados
+
+- Como ponto de partida, a ficha do jogador terá **vida** e **estamina** como recursos principais.
+- Equipamentos e consumíveis poderão aplicar modificadores a esses recursos ou conceder outros efeitos.
+- Se o jogo incluir combate, será necessário reavaliar e ampliar a ficha do jogador; atributos adicionais ainda não foram definidos.
+- A existência e o formato do combate continuam em aberto.
+
 ## Tipos de armadilha iniciais
 
 - **Dano puro:** causa dano ao jogador. Uma única armadilha desse tipo não causa dano suficiente para encerrar a run.
