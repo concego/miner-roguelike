@@ -39,6 +39,12 @@
 - Ao concluir uma área, o jogador pode vender os tesouros e investir o valor obtido em melhorias de equipamento.
 - A lista de tesouros, consumíveis e melhorias ainda não está fechada.
 
+## Equipamentos e categorias de upgrade acordados
+
+- Os equipamentos poderão oferecer proteção contra armadilhas, reduzindo o dano recebido ou a duração dos efeitos; aumentar a capacidade do inventário; ou melhorar a eficiência do gasto de estamina.
+- As categorias de upgrade inicialmente consideradas são: aumentar o nível da placa de runas; melhorar a bússola que ajuda a encontrar a saída, tornando suas indicações mais exatas conforme o nível; aprimorar aspectos individuais dos equipamentos; e aumentar a vida ou a estamina máximas do personagem.
+- Essas categorias não fecham o sistema: outras possibilidades podem ser acrescentadas futuramente.
+
 ## Recursos iniciais do jogador acordados
 
 - Como ponto de partida, a ficha do jogador terá **vida** e **estamina** como recursos principais.
