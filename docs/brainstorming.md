@@ -115,17 +115,62 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Não haverá falas sintetizadas no jogo; os textos serão apresentados para leitura pelo leitor de tela.
 - Esta direção define o fluxo pretendido, mas ainda não houve integração, geração de assets nem teste de reprodução.
 
+## Base inicial de balanceamento para testes
+
+Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade, não números finais. Devem ser revistos conforme os resultados dos testes.
+
+### Ritmo e recursos
+
+- O personagem começa com **50 de vida máxima** e **50 de estamina máxima**.
+- Cada escavação e cada passo consome **1 ponto de estamina**.
+- Como meta inicial de ritmo, o caminho direto até a saída deve exigir aproximadamente **25–30 ações**; explorar tesouros ou reposicionar-se pode acrescentar cerca de **10–15 ações**.
+- A **Poção de estamina** recupera **20 pontos**.
+
+### Valores-base das armadilhas
+
+- **Dano puro:** causa **8 de dano**.
+- **Bomba de gelo:** congela as células afetadas por **2 turnos**, sem dano inicial.
+- **Bomba de veneno:** causa **3 de dano por turno** enquanto o jogador permanecer dentro do alcance.
+- **Bomba de fogo:** causa **6 de dano**, revela as células afetadas e anula o conteúdo delas.
+- **Tremor:** causa **4 de dano** e revela as células afetadas.
+- Para os efeitos de área iniciais, usar como hipótese de teste um alcance de **1 célula**. Numa grade quadrada, considerar inicialmente as quatro células ortogonais vizinhas; diagonais e geometria definitiva ainda devem ser validadas.
+
+### Progressão dos efeitos por profundidade
+
+- Como base de teste, aumentar o dano em **15% a cada 3 níveis**, arredondando para cima.
+- Como base de teste, aumentar o alcance em **1 célula a cada 5 níveis**.
+- Limitar inicialmente o dano de uma única armadilha a **30**, preservando a regra de que uma armadilha de dano puro não encerra a run sozinha.
+- Ainda precisa ser testado se o nível próprio da armadilha acrescentará outro modificador além da profundidade.
+
+### Equipamentos e melhorias
+
+- **Mochila:** capacidade inicial de **5 espaços**; cada melhoria acrescenta **2 espaços**.
+- **Traje de minerador:** cada melhoria reduz em **10%** o dano de armadilha recebido, até o máximo inicial de **30%** de redução.
+- **Picareta:** custo-base de **1 estamina** por ação; melhoria candidata torna gratuita uma a cada **5ª**, depois **4ª** e **3ª** escavação. O efeito aplica-se a escavações; não altera o custo dos passos.
+- **Placa de runas:** começa com **1 uso ativo por nível**, recarregado ao concluir o nível. Como melhoria informativa candidata, passar de indicar apenas presença de perigo a indicar quantas das três células analisadas são perigosas.
+- **Bússola:** começa indicando uma direção aproximada; melhorias reduzem sua margem de erro, ainda sem escala numérica definida.
+- Melhorias de vida máxima acrescentam **10 pontos**; melhorias de estamina máxima acrescentam **10 pontos**.
+
+### Economia de teste
+
+- Moedas encontradas diretamente: **3–8 por célula**.
+- Tesouro comum: venda por **10–15 moedas**; incomum: **25–35**; raro: **60–80**.
+- Custos candidatos dos upgrades: **40 / 80 / 140 moedas** por nível de melhoria.
+- Alvo inicial de balanceamento: exploração cuidadosa deve render em média uma melhoria a cada **1–2 níveis**.
+- Bônus candidato por avançar: **+10%** na quantidade de moedas e no valor dos tesouros de cada nível subsequente.
+
 ## Em aberto
 
-- Quais são os alcances iniciais das áreas afetadas ou reveladas por cada tipo de armadilha e como esses alcances mudam com a profundidade?
-- Como o nível da armadilha e a profundidade alteram dano, alcance, duração ou outros efeitos?
-- Por quantos turnos o veneno causa dano, e como se define seu alcance?
-- Qual é o dano causado pela bomba de fogo?
-- Definir valores dos tesouros, consumíveis, equipamentos e upgrades; alguns nomes de itens já estão definidos.
-- Qual é o raio inicial exato do círculo revelado pelo tremor, como ele se altera com a profundidade e qual é o dano reduzido em relação ao dano puro?
-- Qual é o tema e a fantasia central do jogo?
+- Validar nos testes a geometria e os alcances provisórios das áreas afetadas ou reveladas pelas armadilhas, e como esses alcances mudam com a profundidade.
+- Definir se o nível próprio da armadilha altera dano, alcance, duração ou outros efeitos além da profundidade.
+- Testar o dano por turno do veneno e definir por quantos turnos ele persiste se o jogador sair do alcance e retornar.
+
+- Revisar e ajustar por testes os valores provisórios de tesouros, consumíveis, equipamentos e upgrades registrados na base de balanceamento.
+- Validar raio, progressão por profundidade e dano do tremor em testes.
+- Definir o tema e a fantasia central do jogo.
+- A estamina é mantida ou restaurada entre níveis?
 - Após a morte e o fim da run, quais itens, recursos e progressos são mantidos ou perdidos?
-- O que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos?
+- Definir o que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos.
 - Que tarefas o harness deve automatizar ou facilitar?
 
 As perguntas são pontos para discussão, não decisões nem propostas já aprovadas.
