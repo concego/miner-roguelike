@@ -26,7 +26,8 @@
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
 - **Efeito passivo:** para a placa funcionar, o jogador precisa escavar uma célula. Então ela analisa uma célula ao norte, uma a leste e uma a oeste da célula escavada e informa se há perigo próximo. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
 - **Efeito ativo:** analisa da mesma forma três células — uma ao norte, uma a leste e uma a oeste da célula escolhida — sem exigir que o jogador escave essa célula. Além da análise de perigo, o uso ativo marca nas células o conteúdo encontrado.
-- Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso.
+- Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso, e os usos voltam quando o jogador finaliza um nível.
+- A bússola aponta aproximadamente na direção da saída conforme o jogador se move pelo tabuleiro. Inicialmente, a indicação não é exata; melhorias tornam a direção indicada mais precisa.
 - O jogador deve escavar até encontrar a saída do nível.
 - Ao encontrar a saída, pode escolher voltar à guilda para vender os tesouros, fazer melhorias de equipamento e realizar outras atividades disponíveis.
 - Se escolher continuar para o próximo nível, aplica-se um bônus à quantidade de moedas e ao valor dos tesouros nesse nível.
