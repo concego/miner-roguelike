@@ -39,7 +39,6 @@
 
 ### Consumíveis definidos
 
-- **Poção de mana:** efeito ainda não especificado.
 - **Poção de estamina:** recupera estamina; quantidade ainda a definir.
 - **Elixir da salamandra:** concede imunidade ao fogo por 3 turnos.
 - **Elixir do urso:** permite escavar uma célula congelada.
