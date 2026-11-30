@@ -17,7 +17,7 @@ Ao encontrar uma armadilha, o jogador pode sofrer efeitos diferentes; encontrar 
 
 ## Tecnologias
 
-A tecnologia e a plataforma ainda serão definidas. Esta seção será atualizada quando forem escolhidas.
+O jogo será desenvolvido com **Phaser**. **Tauri** será usado para empacotar as versões de aplicativo para Windows e Android; a versão web será executada diretamente no navegador.
 
 ## Desenvolvimento
 
