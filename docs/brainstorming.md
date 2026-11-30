@@ -79,7 +79,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **Bomba de gelo:** congela as células em volta por uma quantidade de turnos que depende do nível da armadilha. Enquanto estiver congelada, uma célula não pode ser escavada.
 - **Bomba de veneno:** causa dano por turno e afeta a área em volta. O jogador precisa sair do alcance para parar de receber dano.
 - **Bomba de fogo:** causa dano ao jogador e revela as células em volta. O conteúdo das células atingidas é anulado: armadilhas queimadas não afetam o jogador, e bônus em células queimadas são perdidos.
-- **Tremor:** causa dano reduzido e revela um círculo em torno da armadilha.
+- **Tremor:** causa dano reduzido e revela inicialmente um círculo de células em torno da armadilha. O alcance do círculo pode mudar conforme aumenta a profundidade do nível.
 
 ## Direção de interface e apresentação visual acordada
 
@@ -112,7 +112,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Por quantos turnos o veneno causa dano, e como se define seu alcance?
 - Qual é o dano causado pela bomba de fogo?
 - Definir valores dos tesouros, consumíveis, equipamentos e upgrades; alguns nomes de itens já estão definidos.
-- Como se calcula o círculo revelado pelo tremor e o dano reduzido em relação ao dano puro?
+- Qual é o raio inicial exato do círculo revelado pelo tremor, como ele se altera com a profundidade e qual é o dano reduzido em relação ao dano puro?
 - Qual é o tema e a fantasia central do jogo?
 - Após a morte e o fim da run, quais itens, recursos e progressos são mantidos ou perdidos?
 - O que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos?
