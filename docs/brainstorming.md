@@ -21,7 +21,7 @@
 
 ## Fluxo de exploração e placa de runas acordados
 
-- Cada área tem um tabuleiro gerado proceduralmente, com armadilhas, tesouros, moedas, consumíveis e células vazias distribuídos aleatoriamente.
+- Cada área (também chamada de level ou nível) é a fase/mapa do jogo: tem um tabuleiro gerado proceduralmente, com armadilhas, tesouros, moedas, consumíveis e células vazias distribuídos aleatoriamente.
 - Ao escavar uma célula, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado; cada escavação avança um turno.
 - Cada passo que o jogador dá pelo tabuleiro também avança um turno.
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
@@ -29,7 +29,8 @@
 - **Efeito ativo:** analisa da mesma forma três células — uma ao norte, uma a leste e uma a oeste da célula escolhida — sem exigir que o jogador escave essa célula. Além da análise de perigo, o uso ativo marca nas células o conteúdo encontrado.
 - Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso, e os usos voltam quando o jogador finaliza um nível.
 - A bússola aponta aproximadamente na direção da saída conforme o jogador se move pelo tabuleiro. Inicialmente, a indicação não é exata; melhorias tornam a direção indicada mais precisa.
-- O jogador deve escavar até encontrar a saída do nível.
+- O jogador deve escavar até encontrar a saída do nível. Para sair da área, precisa concluir o level ou falhar nele.
+- Se a vida do personagem chegar a zero, ele morre e a run termina. Ainda não foi decidido o que, entre os itens, recursos e progresso obtidos na run, permanece ou é perdido após a morte.
 - Ao encontrar a saída, pode escolher voltar à guilda para vender os tesouros, fazer melhorias de equipamento e realizar outras atividades disponíveis.
 - Se escolher continuar para o próximo nível, aplica-se um bônus à quantidade de moedas e ao valor dos tesouros nesse nível.
 
@@ -102,7 +103,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Definir valores dos tesouros, consumíveis, equipamentos e upgrades; alguns nomes de itens já estão definidos.
 - Como se calcula o círculo revelado pelo tremor e o dano reduzido em relação ao dano puro?
 - Qual é o tema e a fantasia central do jogo?
-- Qual é o objetivo de uma run e como o jogador progride entre áreas?
+- Após a morte e o fim da run, quais itens, recursos e progressos são mantidos ou perdidos?
 - O que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos?
 - Qual framework e quais ferramentas serão usados para implementar a interface acessível e o jogo nas plataformas Windows, Android e web?
 - Que tarefas o harness deve automatizar ou facilitar?
