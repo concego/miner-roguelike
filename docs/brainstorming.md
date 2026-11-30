@@ -68,7 +68,9 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 ## Recursos iniciais do jogador acordados
 
-- Como ponto de partida, a ficha do jogador terá **vida** e **estamina** como recursos principais.
+- A ficha do jogador terá **vida** e **estamina** como recursos principais.
+- Valores iniciais para teste: **50 de vida** e **50 de estamina**. Esses valores poderão ser ajustados conforme os testes.
+- Cada escavação e cada passo pelo mapa consome **1 ponto de estamina**.
 - Equipamentos e consumíveis poderão aplicar modificadores a esses recursos ou conceder outros efeitos.
 - Se o jogo incluir combate, será necessário reavaliar e ampliar a ficha do jogador; atributos adicionais ainda não foram definidos.
 - A existência e o formato do combate continuam em aberto.
