@@ -100,9 +100,9 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **Setas:** no modo de exploração, movem o personagem; no modo de visualização, percorrem o mapa sem mover o personagem.
 - **Tab:** alterna entre exploração e visualização.
 - **I:** abre o inventário de consumíveis.
-- **C:** consulta as coordenadas atuais.
-- **G:** consulta os tesouros e as moedas recolhidos.
-- **H:** consulta a vida (HP) e a estamina atuais.
+- **C:** consulta a coordenada atual.
+- **G:** consulta o ouro e os tesouros atuais.
+- **H:** consulta a saúde e a estamina atuais.
 - **L:** consulta o level atual.
 - **E:** abre um menu de consulta que mostra os equipamentos e upgrades atuais; não permite alterá-los.
 
