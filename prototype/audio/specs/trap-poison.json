@@ -1,0 +1,1 @@
+{"out":"trap-poison.wav","layers":[{"type":"sfx","kind":"bubble","params":{"freq":275}}],"fx":[{"type":"reverb","mix":0.18,"size":0.5}],"normalize":-4,"max_loudness":-8}

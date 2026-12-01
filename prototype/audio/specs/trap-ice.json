@@ -1,0 +1,1 @@
+{"out":"trap-ice.wav","layers":[{"type":"sfx","kind":"powerdown","params":{"freq":"C6","steps":5,"rate":0.055}}],"fx":[{"type":"reverb","mix":0.1,"size":0.35}],"normalize":-4,"max_loudness":-8}

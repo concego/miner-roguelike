@@ -143,11 +143,20 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade, não números finais. Devem ser revistos conforme os resultados dos testes.
 
+### Geração do primeiro tabuleiro de teste
+
+- O tabuleiro tem **9×9 células**, com o jogador iniciando no centro em uma célula vazia e segura.
+- A posição da saída e dos conteúdos é sorteada novamente para cada level; por enquanto não há mapas predefinidos ou padrões fixos.
+- A composição de teste é: **2** armadilhas de dano puro, **2** bombas de gelo, **2** bombas de veneno, **2** bombas de fogo, **2** tremores, **1** saída, **5** células de moedas, **3** tesouros, **4** consumíveis (um de cada tipo inicial) e **58** células vazias, incluindo a posição inicial segura.
+- Se a estamina chegar a zero, o jogador não pode andar nem escavar; ainda pode usar uma Poção de estamina, se tiver uma.
+- Esses são parâmetros para o primeiro teste; poderão ser revistos depois de jogarmos.
+
 ### Ritmo e recursos
 
 - O personagem começa com **50 de vida máxima** e **50 de estamina máxima**.
 - Cada escavação e cada passo consome **1 ponto de estamina**.
 - A estamina é restaurada ao concluir cada nível.
+- **Veneno no primeiro protótipo (regra provisória):** a área contaminada permanece na célula da armadilha e causa dano em cada turno em que o jogador estiver dentro do alcance; sair interrompe o dano enquanto estiver fora, e voltar à área volta a expô-lo. A persistência e os valores ainda precisam ser validados em teste.
 - Como meta inicial de ritmo, o caminho direto até a saída deve exigir aproximadamente **25–30 ações**; explorar tesouros ou reposicionar-se pode acrescentar cerca de **10–15 ações**.
 - A **Poção de estamina** recupera **20 pontos**.
 

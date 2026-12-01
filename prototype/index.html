@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10151d">
+    <title>Miner Roguelike — teste</title>
+  </head>
+  <body>
+    <main id="app" class="app-shell">
+      <div id="screen-language" class="screen" hidden>
+        <section class="panel welcome-panel" aria-labelledby="language-title">
+          <p class="eyebrow">EUCONCEGOJOGAR</p>
+          <h1 id="language-title">Miner Roguelike</h1>
+          <p id="language-prompt">Escolha o idioma / Choose a language</p>
+          <div class="button-row">
+            <button type="button" data-language-choice="pt-BR">Português</button>
+            <button type="button" data-language-choice="en">English</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="screen-menu" class="screen" hidden>
+        <section class="panel menu-panel" aria-labelledby="menu-title">
+          <p class="eyebrow">EUCONCEGOJOGAR</p>
+          <h1 id="menu-title">Miner Roguelike</h1>
+          <p id="menu-subtitle" class="muted">Um roguelike de escavação e exploração.</p>
+          <nav id="main-menu" class="menu-list" aria-label="Menu principal">
+            <button type="button" data-action="new-game" id="menu-new"></button>
+            <button type="button" data-action="load-game" id="menu-load" disabled></button>
+            <button type="button" data-action="options" id="menu-options"></button>
+            <button type="button" data-action="credits" id="menu-credits"></button>
+            <button type="button" data-action="quit" id="menu-quit"></button>
+          </nav>
+        </section>
+      </div>
+
+      <div id="screen-options" class="screen" hidden>
+        <section class="panel options-panel" aria-labelledby="options-title">
+          <h1 id="options-title"></h1>
+          <div class="option-block">
+            <h2 id="language-option-title"></h2>
+            <div class="button-row">
+              <button type="button" data-set-language="pt-BR">Português</button>
+              <button type="button" data-set-language="en">English</button>
+            </div>
+          </div>
+          <div class="option-block">
+            <h2 id="audio-option-title"></h2>
+            <label class="slider-row"><span id="music-volume-label"></span><input id="music-volume" type="range" min="0" max="100" step="1"></label>
+            <label class="slider-row"><span id="sfx-volume-label"></span><input id="sfx-volume" type="range" min="0" max="100" step="1"></label>
+          </div>
+          <button type="button" data-action="back" id="options-back"></button>
+        </section>
+      </div>
+
+      <div id="screen-credits" class="screen" hidden>
+        <section class="panel" aria-labelledby="credits-title">
+          <h1 id="credits-title"></h1>
+          <p id="credits-team"></p>
+          <p id="credits-genny"></p>
+          <p id="credits-arcadelux"></p>
+          <button type="button" data-action="back" id="credits-back"></button>
+        </section>
+      </div>
+
+      <div id="screen-game" class="game-screen" hidden>
+        <header class="game-header">
+          <div><p class="eyebrow">MINER ROGUELIKE</p><h1 id="game-heading"></h1></div>
+          <div class="header-actions">
+            <button type="button" data-action="pause" id="pause-button"></button>
+          </div>
+        </header>
+        <section class="status-strip" aria-label="Status do jogador">
+          <div><span id="hp-label"></span><strong id="hp-value"></strong></div>
+          <div><span id="stamina-label"></span><strong id="stamina-value"></strong></div>
+          <div><span id="gold-label"></span><strong id="gold-value"></strong></div>
+          <div><span id="level-label"></span><strong id="level-value"></strong></div>
+        </section>
+        <div class="game-layout">
+          <section class="board-section" aria-labelledby="board-title">
+            <h2 id="board-title"></h2>
+            <div class="board-frame">
+              <div id="phaser-board" aria-hidden="true"></div>
+              <div id="cell-grid" class="cell-grid" role="grid" aria-label="Tabuleiro de escavação" tabindex="0"></div>
+            </div>
+            <p id="board-help" class="board-help"></p>
+          </section>
+          <aside class="side-panel">
+            <section class="panel compact-panel">
+              <h2 id="tools-title"></h2>
+              <p id="facing-readout"></p>
+              <p id="rune-readout"></p>
+              <p id="compass-readout"></p>
+              <div class="button-row mobile-controls">
+                <button type="button" data-action="view-toggle" id="view-toggle-button"></button>
+                <button type="button" data-action="rune" id="rune-button"></button>
+                <button type="button" data-action="compass" id="compass-button" hidden></button>
+              </div>
+            </section>
+            <section class="panel compact-panel">
+              <h2 id="status-title"></h2>
+              <p id="coordinate-readout"></p>
+              <p id="loot-readout"></p>
+              <p id="inventory-readout"></p>
+            </section>
+            <section id="message-panel" class="panel message-panel" aria-label="Mensagens da partida">
+              <h2 id="messages-title"></h2>
+              <p id="game-message"></p>
+            </section>
+            <div class="quick-controls">
+              <button type="button" data-action="inventory" id="inventory-button"></button>
+              <button type="button" data-action="equipment" id="equipment-button"></button>
+            </div>
+          </aside>
+        </div>
+        <div id="dialog-layer" class="dialog-layer" hidden></div>
+      </div>
+      <div id="screen-exit" class="screen" hidden><section class="panel"><h1 id="exit-title"></h1><p id="exit-copy"></p><button data-action="back" id="exit-back"></button></section></div>
+      <div id="screen-guild" class="screen" hidden><section class="panel guild-panel"><h1 id="guild-title"></h1><p id="guild-summary"></p><div id="guild-upgrades" class="upgrade-list"></div><div class="button-row"><button type="button" data-action="continue-level" id="guild-continue"></button><button type="button" data-action="return-menu" id="guild-menu"></button></div></section></div>
+      <div id="screen-pause" class="screen modal-screen" hidden><section class="panel menu-panel" aria-labelledby="pause-title"><h1 id="pause-title"></h1><nav class="menu-list"><button type="button" data-action="pause-options" id="pause-options"></button><button type="button" data-action="resume" id="pause-resume"></button><button type="button" data-action="quit-run" id="pause-quit"></button></nav></section></div>
+      <div id="screen-inventory" class="screen modal-screen" hidden><section class="panel" aria-labelledby="inventory-title"><h1 id="inventory-title"></h1><p id="inventory-capacity"></p><div id="inventory-list" class="menu-list"></div><button type="button" data-action="close-inventory" id="inventory-back"></button></section></div>
+      <div id="screen-equipment" class="screen modal-screen" hidden><section class="panel" aria-labelledby="equipment-title"><h1 id="equipment-title"></h1><div id="equipment-list"></div><button type="button" data-action="close-equipment" id="equipment-back"></button></section></div>
+      <div id="live-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+{"out":"trap-fire.wav","layers":[{"type":"sfx","kind":"explosion","params":{"dur":0.55,"boom":0.48}}],"fx":[{"type":"lowpass","cutoff":4800}],"normalize":-5,"max_loudness":-8}
