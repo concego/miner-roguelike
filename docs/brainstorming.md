@@ -126,6 +126,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 ## Direção de áudio acordada
 
+- As músicas e os efeitos sonoros devem manter um estilo retrô.
 - Criar as músicas e os efeitos sonoros como especificações JSON para o Genny e renderizá-los em arquivos WAV antes da distribuição do jogo.
 - O jogo controla quando cada WAV começa, para, repete ou tem seu volume ajustado, conforme o estado e os eventos do jogo.
 - Haverá uma faixa musical para cada um destes contextos: menu inicial, níveis e guilda (onde ocorrem as melhorias). Uma faixa por contexto é suficiente.
