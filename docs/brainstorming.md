@@ -28,10 +28,10 @@
 - Para escavar uma célula, o jogador precisa se deslocar até ela no modo de exploração. Ao escavá-la, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado; cada escavação avança um turno.
 - Cada passo que o jogador dá pelo tabuleiro também avança um turno.
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
-- **Efeito passivo:** depois que o jogador escava uma célula, a placa analisa uma célula ao norte, uma a leste e uma a oeste dela e informa apenas se há perigo entre as células analisadas; não identifica o tipo de perigo nem revela qual célula o contém. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
-- **Efeito ativo:** sem escavar, analisa as mesmas três células — uma ao norte, uma a leste e uma a oeste da célula escolhida — e revela e marca o conteúdo de cada uma. Revelar dessa forma não escava as células nem ativa seus efeitos.
+- **Efeito passivo:** depois que o jogador escava uma célula, a placa analisa as células à frente, à direita e à esquerda do personagem e informa apenas se há perigo entre as células analisadas; não identifica o tipo de perigo nem revela qual célula o contém. O triângulo de análise aponta sempre para a frente do personagem. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
+- **Efeito ativo:** pode ser acionado sem escavar e usa a posição e a orientação atuais do personagem para analisar as células à frente, à direita e à esquerda. O triângulo aponta para a frente do personagem; a placa revela e marca o conteúdo dessas células, sem escavá-las nem ativar seus efeitos.
 - Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso, e os usos voltam quando o jogador finaliza um nível.
-- A bússola aponta aproximadamente na direção da saída conforme o jogador se move pelo tabuleiro. Inicialmente, a indicação não é exata; melhorias tornam a direção indicada mais precisa.
+- A bússola aponta aproximadamente na direção da saída conforme o jogador se move pelo tabuleiro. O jogo começa sem bússola; quando o jogador a obtiver, poderá consultá-la no modo de visualização. Inicialmente, a indicação não é exata; melhorias tornam a direção indicada mais precisa.
 - O jogador deve escavar até encontrar a saída do nível. Para sair da área, precisa concluir o level ou falhar nele.
 - Se a vida do personagem chegar a zero, ele morre e a run termina. Ainda não foi decidido o que, entre os itens, recursos e progresso obtidos na run, permanece ou é perdido após a morte.
 - Ao encontrar a saída, pode escolher voltar à guilda para vender os tesouros, fazer melhorias de equipamento e realizar outras atividades disponíveis.
@@ -90,7 +90,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Na versão para PC, a tecla **Tab** alterna entre os modos de exploração e visualização.
 - Na versão para celular, um botão executa a mesma alternância.
 - O modo de exploração permite mover o personagem pelo tabuleiro; para escavar uma célula, o jogador precisa andar até ela.
-- O modo de visualização permite apenas consultar/ver o tabuleiro: o personagem não se move e não gasta estamina.
+- O modo de visualização serve para observar o tabuleiro; o personagem não se move e não gasta estamina. As únicas ações disponíveis nesse modo são as consultas informativas da placa de runas e, se o jogador já a tiver obtido, da bússola.
 
 ## Controles de PC acordados
 
@@ -101,6 +101,8 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **Enter:** confirma a opção selecionada em menus; com o inventário aberto, usa o consumível selecionado.
 - **Esc:** retorna ao menu anterior; durante a partida, abre o menu de pausa com as opções **Opções**, **Continuar** e **Sair**.
 - **Tab:** alterna entre exploração e visualização.
+- **P:** no modo de visualização, ativa a placa de runas para revelar e marcar o conteúdo das três células no triângulo à frente, à direita e à esquerda do personagem; não escava nem ativa os efeitos das células.
+- **N:** no modo de visualização, consulta a bússola, caso o jogador já a tenha obtido.
 - **I:** abre o inventário de consumíveis.
 - **C:** consulta a coordenada atual.
 - **G:** consulta o ouro e os tesouros atuais.
