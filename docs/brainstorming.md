@@ -99,6 +99,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **Espaço:** escava a célula onde o personagem está.
 - **Setas:** no modo de exploração, movem o personagem; no modo de visualização, percorrem o mapa sem mover o personagem. Em menus, **Seta para cima/baixo** navega pelas opções.
 - **Enter:** confirma a opção selecionada em menus; com o inventário aberto, usa o consumível selecionado.
+- **Esc:** retorna ao menu anterior; durante a partida, abre o menu de pausa com as opções **Opções**, **Continuar** e **Sair**.
 - **Tab:** alterna entre exploração e visualização.
 - **I:** abre o inventário de consumíveis.
 - **C:** consulta a coordenada atual.
