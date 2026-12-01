@@ -94,6 +94,8 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 ## Controles de PC acordados
 
+- Somente **I** abre o inventário de consumíveis. As teclas **C**, **G**, **H** e **L** apenas consultam/anunciam informações; não abrem inventários nem menus.
+
 - **Espaço:** escava a célula onde o personagem está.
 - **Setas:** no modo de exploração, movem o personagem; no modo de visualização, percorrem o mapa sem mover o personagem.
 - **Tab:** alterna entre exploração e visualização.
