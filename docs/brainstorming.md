@@ -25,11 +25,11 @@
 - Não há bloqueios que impeçam o avanço do jogador pelo mapa. Ele pode tentar escavar diretamente até encontrar a saída, sem precisar explorar ou recolher outros conteúdos.
 - Avançar dessa forma é permitido, mas a dificuldade aumenta nos níveis seguintes e o jogador deixa de obter os tesouros que não escavou.
 
-- Ao escavar uma célula, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado; cada escavação avança um turno.
+- Para escavar uma célula, o jogador precisa se deslocar até ela no modo de exploração. Ao escavá-la, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado; cada escavação avança um turno.
 - Cada passo que o jogador dá pelo tabuleiro também avança um turno.
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
-- **Efeito passivo:** para a placa funcionar, o jogador precisa escavar uma célula. Então ela analisa uma célula ao norte, uma a leste e uma a oeste da célula escavada e informa se há perigo próximo. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
-- **Efeito ativo:** analisa da mesma forma três células — uma ao norte, uma a leste e uma a oeste da célula escolhida — sem exigir que o jogador escave essa célula. Além da análise de perigo, o uso ativo marca nas células o conteúdo encontrado.
+- **Efeito passivo:** depois que o jogador escava uma célula, a placa analisa uma célula ao norte, uma a leste e uma a oeste dela e informa apenas se há perigo entre as células analisadas; não identifica o tipo de perigo nem revela qual célula o contém. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
+- **Efeito ativo:** sem escavar, analisa as mesmas três células — uma ao norte, uma a leste e uma a oeste da célula escolhida — e revela e marca o conteúdo de cada uma. Revelar dessa forma não escava as células nem ativa seus efeitos.
 - Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso, e os usos voltam quando o jogador finaliza um nível.
 - A bússola aponta aproximadamente na direção da saída conforme o jogador se move pelo tabuleiro. Inicialmente, a indicação não é exata; melhorias tornam a direção indicada mais precisa.
 - O jogador deve escavar até encontrar a saída do nível. Para sair da área, precisa concluir o level ou falhar nele.
@@ -89,7 +89,8 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 - Na versão para PC, a tecla **Tab** alterna entre os modos de exploração e visualização.
 - Na versão para celular, um botão executa a mesma alternância.
-- No modo de visualização, o personagem não se move e não gasta estamina.
+- O modo de exploração permite mover o personagem pelo tabuleiro; para escavar uma célula, o jogador precisa andar até ela.
+- O modo de visualização permite apenas consultar/ver o tabuleiro: o personagem não se move e não gasta estamina.
 
 ## Direção de interface e apresentação visual acordada
 
