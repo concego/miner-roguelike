@@ -92,6 +92,18 @@ A lista de equipamentos pode ser ampliada futuramente.
 - O modo de exploração permite mover o personagem pelo tabuleiro; para escavar uma célula, o jogador precisa andar até ela.
 - O modo de visualização permite apenas consultar/ver o tabuleiro: o personagem não se move e não gasta estamina.
 
+## Controles de PC acordados
+
+- **Espaço:** escava a célula onde o personagem está.
+- **Setas:** no modo de exploração, movem o personagem; no modo de visualização, percorrem o mapa sem mover o personagem.
+- **Tab:** alterna entre exploração e visualização.
+- **I:** abre o inventário de consumíveis.
+- **C:** consulta as coordenadas atuais.
+- **G:** consulta os tesouros e as moedas recolhidos.
+- **H:** consulta a vida (HP) e a estamina atuais.
+- **L:** consulta o level atual.
+- **E:** abre um menu de consulta que mostra os equipamentos e upgrades atuais; não permite alterá-los.
+
 ## Direção de interface e apresentação visual acordada
 
 - Usar elementos DOM semânticos para textos, células, controles e demais informações que precisam ser acessíveis a leitores de tela; conteúdo essencial não deve depender de Canvas.
