@@ -12,7 +12,7 @@
 
 ## Fluxo de abertura e menus acordados
 
-- Ao abrir o jogo, apresentar a tela de seleção de idioma, com inglês e português disponíveis, e salvar a escolha do jogador.
+- Na primeira execução, apresentar a tela de seleção de idioma, com inglês e português disponíveis, e salvar a escolha nas preferências. Nas execuções seguintes, usar o idioma salvo; o jogador pode alterá-lo em **Opções > Idioma**.
 - Após a seleção, levar o jogador ao menu inicial.
 - O menu inicial terá as opções: **Novo jogo**, **Carregar jogo**, **Opções**, **Créditos** e **Sair**.
 - Em **Opções**, haverá inicialmente as seções **Áudio** e **Idioma**.
@@ -21,12 +21,12 @@
 
 ## Fluxo de exploração e placa de runas acordados
 
-- Cada área (também chamada de level ou nível) é a fase/mapa do jogo: tem um tabuleiro gerado proceduralmente, com armadilhas, tesouros, moedas, consumíveis, células vazias e uma célula que esconde a saída, distribuídos aleatoriamente.
+- Cada área (também chamada de level ou nível) é a fase/mapa do jogo: tem um tabuleiro gerado proceduralmente de **9×9 células**, usando como referência o tamanho padrão do Campo Minado iniciante, com armadilhas, tesouros, moedas, consumíveis, células vazias e uma célula que esconde a saída, distribuídos aleatoriamente.
 - Não há bloqueios que impeçam o avanço do jogador pelo mapa. Ele pode tentar escavar diretamente até encontrar a saída, sem precisar explorar ou recolher outros conteúdos.
 - Avançar dessa forma é permitido, mas a dificuldade aumenta nos níveis seguintes e o jogador deixa de obter os tesouros que não escavou.
 
 - Para escavar uma célula, o jogador precisa se deslocar até ela no modo de exploração. Ao escavá-la, seu conteúdo é revelado e, quando aplicável, seu efeito é ativado; cada escavação avança um turno.
-- Cada passo que o jogador dá pelo tabuleiro também avança um turno.
+- Cada passo que o jogador dá pelo tabuleiro também avança um turno. A orientação do personagem acompanha a direção do seu movimento.
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
 - **Efeito passivo:** depois que o jogador escava uma célula, a placa analisa as células à frente, à direita e à esquerda do personagem e informa apenas se há perigo entre as células analisadas; não identifica o tipo de perigo nem revela qual célula o contém. O triângulo de análise aponta sempre para a frente do personagem. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
 - **Efeito ativo:** pode ser acionado sem escavar e usa a posição e a orientação atuais do personagem para analisar as células à frente, à direita e à esquerda. O triângulo aponta para a frente do personagem; a placa revela e marca o conteúdo dessas células, sem escavá-las nem ativar seus efeitos.
@@ -131,8 +131,10 @@ A lista de equipamentos pode ser ampliada futuramente.
 - As músicas e os efeitos sonoros devem manter um estilo retrô.
 - Criar as músicas e os efeitos sonoros como especificações JSON para o Genny e renderizá-los em arquivos WAV antes da distribuição do jogo.
 - O jogo controla quando cada WAV começa, para, repete ou tem seu volume ajustado, conforme o estado e os eventos do jogo.
-- Haverá uma faixa musical para cada um destes contextos: menu inicial, níveis e guilda (onde ocorrem as melhorias). Uma faixa por contexto é suficiente.
+- O plano completo prevê uma faixa musical para cada contexto: menu inicial, níveis e guilda (onde ocorrem as melhorias). Uma faixa por contexto é suficiente.
+- Para o primeiro teste, incluir a música do level; a música do menu inicial será acrescentada depois.
 - Todas as ações e todos os eventos do jogo devem ter sons correspondentes, para que o áudio acompanhe a interação e o estado da partida.
+- Para o primeiro teste, preparar sons para passos, coleta, cada tipo de armadilha incluído e escavação; os demais sons serão adicionados conforme os eventos entrarem no jogo.
 - O jogador não precisa ter Python nem Genny instalado: o jogo distribui e reproduz os arquivos de áudio já gerados.
 - Não haverá falas sintetizadas no jogo; os textos serão apresentados para leitura pelo leitor de tela.
 - Esta direção define o fluxo pretendido, mas ainda não houve integração, geração de assets nem teste de reprodução.
