@@ -128,6 +128,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 - Criar as músicas e os efeitos sonoros como especificações JSON para o Genny e renderizá-los em arquivos WAV antes da distribuição do jogo.
 - O jogo controla quando cada WAV começa, para, repete ou tem seu volume ajustado, conforme o estado e os eventos do jogo.
+- Todas as ações e todos os eventos do jogo devem ter sons correspondentes, para que o áudio acompanhe a interação e o estado da partida.
 - O jogador não precisa ter Python nem Genny instalado: o jogo distribui e reproduz os arquivos de áudio já gerados.
 - Não haverá falas sintetizadas no jogo; os textos serão apresentados para leitura pelo leitor de tela.
 - Esta direção define o fluxo pretendido, mas ainda não houve integração, geração de assets nem teste de reprodução.
