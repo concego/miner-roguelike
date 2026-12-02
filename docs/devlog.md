@@ -56,3 +56,11 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - Adicionado som próprio para ativação da placa de runas, em receita JSON Genny e WAV.
 - Testes automatizados: 1.000 mapas tutorial e level 2 com dimensão/contagens/início seguro/Poção verificados; política matemática do resgate testada, incluindo isolamento de tesouro anterior; renderizador SVG verificado para o tabuleiro 4×4; sintaxe JavaScript, traduções, IDs e referências de áudio verificadas.
 - Ainda não feito: build Vite completo, teste local após atualizar, validação manual das novas regras, leitor de tela, aparência da grade 4×4 e avaliação sonora do efeito da placa. Nenhuma release foi criada ou publicada.
+
+## 2026-12-02 — Feedback sobre dano e anúncios de armadilhas
+
+- Anderson confirmou que o mapa 4×4 tem o tamanho certo para o tutorial.
+- Foi solicitado aumentar o dano e anunciar o dano efetivamente sofrido por bombas e armadilhas que causam dano.
+- Implementados anúncios numéricos para dano puro, fogo, tremor e cada turno de veneno, incluindo dano reduzido por armadura, dano limitado à saúde restante e dano evitado por imunidade. A fala também preserva o resultado do golpe fatal.
+- Aumentos de balanceamento ainda não foram feitos porque a quantidade desejada não foi especificada. Valores atuais antes do ajuste: dano puro 8; fogo 6; tremor 4; veneno 3 por turno. Gelo não causa dano inicial. A base também escala +15% a cada três levels, com teto de 30 para cada aplicação.
+- Sintaxe JavaScript e testes de tabuleiro, economia e SVG foram reexecutados; falta build local e teste de fala/reader com Anderson. Nenhuma publicação/release foi feita além do commit no repositório de teste.

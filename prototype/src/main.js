@@ -251,19 +251,23 @@ function tickTurn(skipFrozen = new Set()) {
   }
   const inPoison = state.poisonZones.some((zone) => Math.abs(zone.x - state.player.x) + Math.abs(zone.y - state.player.y) <= zone.radius);
   if (inPoison && state.immunity.poison <= 0) {
-    state.hp = Math.max(0, state.hp - scaledDamage(3));
-    speak(`${t('trapPoison')} ${t('hp')}: ${state.hp}.`);
+    const damage = Math.min(state.hp, scaledDamage(3));
+    state.hp = Math.max(0, state.hp - damage);
+    speak(`${t('trapPoison')} ${t('damageTaken').replace('{damage}',damage)} ${t('hp')}: ${state.hp}.`);
     if (state.hp <= 0) endRun();
   }
   for (const type of ['fire','poison']) if (state.immunity[type] > 0) state.immunity[type] -= 1;
 }
 function applyDamage(base, type = null) {
-  if (type && state.immunity[type] > 0) return false;
+  if (type && state.immunity[type] > 0) return 0;
   const armor = Math.min(0.3, state.armorLevel * 0.1);
-  const amount = Math.ceil(scaledDamage(base) * (1 - armor));
+  const amount = Math.min(state.hp, Math.ceil(scaledDamage(base) * (1 - armor)));
   state.hp = Math.max(0, state.hp - amount);
   if (state.hp <= 0) endRun();
-  return true;
+  return amount;
+}
+function damageReport(amount) {
+  return amount > 0 ? t('damageTaken').replace('{damage}', amount) : t('damagePrevented');
 }
 function burnContents(cell) {
   if (cell.kind !== 'empty' && cell.kind !== 'exit') {
@@ -295,18 +299,18 @@ function triggerTrap(cell) {
   const near = areaCells(state.board, cell, 1, cell.trap === 'tremor');
   let message = '';
   if (cell.trap === 'damage') {
-    applyDamage(8); playSound('trap-damage'); message = `${t('trapDamage')} ${t('hp')}: ${state.hp}.`;
+    const damage = applyDamage(8); playSound('trap-damage'); message = `${t('trapDamage')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   } else if (cell.trap === 'ice') {
     const skip = new Set(near); for (const target of near) target.frozenTurns = 2;
     state._newFrozen = skip; playSound('trap-ice'); message = t('trapIce');
   } else if (cell.trap === 'poison') {
     state.poisonZones.push({ x: cell.x, y: cell.y, radius: 1 }); playSound('trap-poison'); message = t('trapPoison');
   } else if (cell.trap === 'fire') {
-    applyDamage(6, 'fire'); playSound('trap-fire');
+    const damage = applyDamage(6, 'fire'); playSound('trap-fire');
     for (const target of near) { revealCell(target); burnContents(target); }
-    message = t('trapFire');
+    message = `${t('trapFire')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   } else if (cell.trap === 'tremor') {
-    applyDamage(4); playSound('trap-tremor'); for (const target of near) revealCell(target); message = t('trapTremor');
+    const damage = applyDamage(4); playSound('trap-tremor'); for (const target of near) revealCell(target); message = `${t('trapTremor')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   }
   return message;
 }
@@ -323,7 +327,7 @@ function digCurrent() {
   else if (cell.kind === 'exit') { playSound('dig-exit'); result += t('foundExit'); state.exitFound = true; }
   else if (cell.kind === 'empty') { playSound('dig-empty'); result += t('emptyCell'); }
   else result += collectCell(cell);
-  if (state.over) { renderGame(); return; }
+  if (state.over) { renderGame(); speak(result); return; }
   result += ` ${passiveClue()}`;
   if (state._newFrozen) { tickTurn(state._newFrozen); delete state._newFrozen; } else tickTurn();
   renderGame();

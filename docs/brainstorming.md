@@ -214,6 +214,7 @@ Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade,
 
 - Revisar e ajustar por testes os valores provisórios de tesouros, consumíveis, equipamentos e upgrades registrados na base de balanceamento.
 - Validar raio, progressão por profundidade e dano do tremor em testes.
+- Anderson pediu aumentar o dano das bombas/armadilhas que causam dano; escolher os novos valores exatos antes de alterar o balanceamento. Valores atuais do protótipo: dano puro 8, fogo 6, tremor 4 e veneno 3 por turno (antes da progressão já registrada). Gelo não causa dano inicial.
 - Definir o tema e a fantasia central do jogo.
 - Após a morte e o fim da run, quais itens, recursos e progressos são mantidos ou perdidos?
 - Definir o que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos.
