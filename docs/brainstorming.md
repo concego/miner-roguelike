@@ -175,11 +175,12 @@ Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade,
 
 ### Valores-base das armadilhas
 
-- **Dano puro:** causa **8 de dano**.
+- **Dano puro:** base provisória de **18 de dano**.
 - **Bomba de gelo:** congela as células afetadas por **2 turnos**, sem dano inicial.
-- **Bomba de veneno:** causa **3 de dano por turno** enquanto o jogador permanecer dentro do alcance.
-- **Bomba de fogo:** causa **6 de dano**, revela as células afetadas e anula o conteúdo delas.
-- **Tremor:** causa **4 de dano** e revela as células afetadas.
+- **Bomba de veneno:** base provisória de **6 de dano por turno** enquanto o jogador permanecer dentro do alcance; a armadura reduz esse dano.
+- **Bomba de fogo:** base provisória de **14 de dano**, revela as células afetadas e anula o conteúdo delas.
+- **Tremor:** base provisória de **10 de dano** e revela as células afetadas.
+- Os valores de dano foram elevados para que, diante dos **50 pontos de vida iniciais**, encontrar perigos tenha custo relevante e incentive evitá-los. A armadura continua reduzindo o dano e pode chegar a 30%; melhorias de vida máxima dão mais margem de sobrevivência. Todos esses números continuam sujeitos a revisão após playtest.
 - Para os efeitos de área iniciais, usar como hipótese de teste um alcance de **1 célula**. Numa grade quadrada, considerar inicialmente as quatro células ortogonais vizinhas; diagonais e geometria definitiva ainda devem ser validadas.
 
 ### Progressão dos efeitos por profundidade
@@ -214,7 +215,7 @@ Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade,
 
 - Revisar e ajustar por testes os valores provisórios de tesouros, consumíveis, equipamentos e upgrades registrados na base de balanceamento.
 - Validar raio, progressão por profundidade e dano do tremor em testes.
-- Anderson pediu aumentar o dano das bombas/armadilhas que causam dano; escolher os novos valores exatos antes de alterar o balanceamento. Valores atuais do protótipo: dano puro 8, fogo 6, tremor 4 e veneno 3 por turno (antes da progressão já registrada). Gelo não causa dano inicial.
+- Novos valores-base provisórios definidos para teste após considerar 50 pontos de vida iniciais e melhorias de saúde/armadura: dano puro 18, fogo 14, tremor 10 e veneno 6 por turno. Gelo continua sem dano inicial. Evitar perigos deve ser uma decisão relevante; avaliar esses valores em playtest antes de fixá-los.
 - Definir o tema e a fantasia central do jogo.
 - Após a morte e o fim da run, quais itens, recursos e progressos são mantidos ou perdidos?
 - Definir o que entra no escopo de “todos os assets”: gráficos, animações, áudio, interface e efeitos.

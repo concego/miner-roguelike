@@ -1,6 +1,7 @@
 import BoardScene from './game-scene.js';
 import { generateBoard, cellAt, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
 import { salvageHalfLoot } from './economy.js';
+import { TRAP_BASE_DAMAGE, effectiveDamage } from './combat.js';
 import { strings } from './i18n.js';
 import './style.css';
 
@@ -241,30 +242,26 @@ function passiveClue() {
       ? `${danger ? t('clueDanger') : t('clueSafe')} ${dangerous.length} / 3.`
       : danger ? t('clueDanger') : t('clueSafe');
 }
-function levelFactor() { return 1 + Math.floor((state.level - 1) / 3) * 0.15; }
-function scaledDamage(base) { return Math.min(30, Math.ceil(base * levelFactor())); }
 function revealCell(cell, marked = false) { if (!cell) return; if (marked) cell.marked = true; else cell.revealed = true; }
 function tickTurn(skipFrozen = new Set()) {
   state.turns += 1;
   for (const cell of state.board.cells) {
     if (cell.frozenTurns > 0 && !skipFrozen.has(cell)) cell.frozenTurns = Math.max(0, cell.frozenTurns - 1);
   }
+  let report = '';
   const inPoison = state.poisonZones.some((zone) => Math.abs(zone.x - state.player.x) + Math.abs(zone.y - state.player.y) <= zone.radius);
   if (inPoison && state.immunity.poison <= 0) {
-    const damage = Math.min(state.hp, scaledDamage(3));
-    state.hp = Math.max(0, state.hp - damage);
-    speak(`${t('trapPoison')} ${t('damageTaken').replace('{damage}',damage)} ${t('hp')}: ${state.hp}.`);
-    if (state.hp <= 0) endRun();
+    const damage = applyDamage(TRAP_BASE_DAMAGE.poison, 'poison');
+    report = `${t('trapPoison')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   }
   for (const type of ['fire','poison']) if (state.immunity[type] > 0) state.immunity[type] -= 1;
+  return report;
 }
 function applyDamage(base, type = null) {
-  if (type && state.immunity[type] > 0) return 0;
-  const armor = Math.min(0.3, state.armorLevel * 0.1);
-  const amount = Math.min(state.hp, Math.ceil(scaledDamage(base) * (1 - armor)));
-  state.hp = Math.max(0, state.hp - amount);
+  const result = effectiveDamage(base, state.level, state.armorLevel, state.hp, Boolean(type && state.immunity[type] > 0));
+  state.hp = Math.max(0, state.hp - result.damage);
   if (state.hp <= 0) endRun();
-  return amount;
+  return result.damage;
 }
 function damageReport(amount) {
   return amount > 0 ? t('damageTaken').replace('{damage}', amount) : t('damagePrevented');
@@ -299,18 +296,18 @@ function triggerTrap(cell) {
   const near = areaCells(state.board, cell, 1, cell.trap === 'tremor');
   let message = '';
   if (cell.trap === 'damage') {
-    const damage = applyDamage(8); playSound('trap-damage'); message = `${t('trapDamage')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
+    const damage = applyDamage(TRAP_BASE_DAMAGE.damage); playSound('trap-damage'); message = `${t('trapDamage')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   } else if (cell.trap === 'ice') {
     const skip = new Set(near); for (const target of near) target.frozenTurns = 2;
     state._newFrozen = skip; playSound('trap-ice'); message = t('trapIce');
   } else if (cell.trap === 'poison') {
     state.poisonZones.push({ x: cell.x, y: cell.y, radius: 1 }); playSound('trap-poison'); message = t('trapPoison');
   } else if (cell.trap === 'fire') {
-    const damage = applyDamage(6, 'fire'); playSound('trap-fire');
+    const damage = applyDamage(TRAP_BASE_DAMAGE.fire, 'fire'); playSound('trap-fire');
     for (const target of near) { revealCell(target); burnContents(target); }
     message = `${t('trapFire')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   } else if (cell.trap === 'tremor') {
-    const damage = applyDamage(4); playSound('trap-tremor'); for (const target of near) revealCell(target); message = `${t('trapTremor')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
+    const damage = applyDamage(TRAP_BASE_DAMAGE.tremor); playSound('trap-tremor'); for (const target of near) revealCell(target); message = `${t('trapTremor')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   }
   return message;
 }
@@ -329,9 +326,11 @@ function digCurrent() {
   else result += collectCell(cell);
   if (state.over) { renderGame(); speak(result); return; }
   result += ` ${passiveClue()}`;
-  if (state._newFrozen) { tickTurn(state._newFrozen); delete state._newFrozen; } else tickTurn();
+  const turnEffect = state._newFrozen ? tickTurn(state._newFrozen) : tickTurn();
+  delete state._newFrozen;
+  if (turnEffect) result += ` ${turnEffect}`;
   renderGame();
-  if (state.over) return;
+  if (state.over) { speak(result); return; }
   if (state.exitFound) { speak(result); showExitChoice(); }
   else if (state.stamina <= 0) rescueToGuild();
   else speak(result);
@@ -342,10 +341,11 @@ function move(dx, dy) {
   if (nx < 0 || ny < 0 || nx >= state.board.size || ny >= state.board.size) { speak(lang === 'en' ? 'Edge of the map.' : 'Limite do mapa.'); return; }
   if (!consumeCost('move')) return;
   state.player = { x: nx, y: ny }; state.cursor = { x: nx, y: ny }; state.facing = directionFromDelta(dx, dy);
-  playSound('step'); tickTurn(); renderGame();
-  if (state.over) return;
+  playSound('step'); const turnEffect = tickTurn(); renderGame();
+  const moveReport = `${t('move')} ${coord(nx,ny)}. ${t('facing')}: ${facingName()}.${turnEffect ? ` ${turnEffect}` : ''}`;
+  if (state.over) { speak(moveReport); return; }
   if (state.stamina <= 0) rescueToGuild();
-  else speak(`${t('move')} ${coord(nx,ny)}. ${t('facing')}: ${facingName()}.`);
+  else speak(moveReport);
 }
 function moveCursor(dx, dy) {
   const x = Math.max(0, Math.min(state.board.size - 1, state.cursor.x + dx));
