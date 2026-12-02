@@ -1,0 +1,1 @@
+{"out":"dig-exit.wav","sr":44100,"bpm":120,"beats":1,"tail":0.14,"layers":[{"type":"seq","inst":"bell","step":1,"steps":"C5:.2 E5:.2 G5:.2 C6:.4","gain":0.32,"vel":0.55}],"fx":[{"type":"reverb","mix":0.08,"size":0.25}],"normalize":-4,"max_loudness":-8}

@@ -24,6 +24,15 @@ Não invente dados que não foram observados. Se a causa ainda não estiver comp
 - **Correção aplicada:** dependências temporárias foram usadas apenas para a renderização e os arquivos de áudio resultantes foram verificados.
 - **Como evitar a repetição:** para geração futura, evitar instalações duplicadas no workspace; usar ambiente temporário e não incluir Python/Genny no pacote entregue ao jogador.
 
+### 2026-12-02 — Build de produção não concluiu no ambiente de trabalho
+
+- **Tarefa ou comando:** instalar dependências do protótipo e executar o build Vite de produção após a atualização.
+- **Esperado:** concluir a instalação local temporária e depois executar o build de produção para verificar a nova renderização SVG.
+- **Observado:** o processo do ambiente foi encerrado com código 137 durante a sequência `npm install && npm run build`; a saída terminou após indicar a instalação de dependências e não apresentou resultado do Vite. Portanto, não há confirmação de que o build tenha começado nem de que a aplicação compile.
+- **Causa confirmada ou hipótese:** desconhecida; o encerramento foi observado no ambiente de trabalho, não no computador de Anderson.
+- **Correção aplicada:** limpeza dos artefatos temporários; a atualização não será descrita como build aprovado. A validação disponível limita-se às verificações de sintaxe, renderizador SVG em DOM simulado, traduções, referências de interface/áudio e inspeção de WAVs.
+- **Como evitar a repetição:** executar `npm run build` no ambiente local após atualizar as dependências; registrar a saída antes de afirmar que compilou.
+
 ## Modelo para novas entradas
 
 ### [Data] — [Resumo curto do erro]

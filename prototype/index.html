@@ -38,6 +38,16 @@
       <div id="screen-options" class="screen" hidden>
         <section class="panel options-panel" aria-labelledby="options-title">
           <h1 id="options-title"></h1>
+          <nav id="options-categories" class="menu-list" aria-label="Categorias de opções">
+            <button type="button" data-action="options-language" id="options-language-button"></button>
+            <button type="button" data-action="options-audio" id="options-audio-button"></button>
+          </nav>
+          <button type="button" data-action="back" id="options-back"></button>
+        </section>
+      </div>
+      <div id="screen-options-language" class="screen" hidden>
+        <section class="panel options-panel" aria-labelledby="language-category-title">
+          <h1 id="language-category-title"></h1>
           <div class="option-block">
             <h2 id="language-option-title"></h2>
             <div class="button-row">
@@ -45,12 +55,17 @@
               <button type="button" data-set-language="en">English</button>
             </div>
           </div>
+          <button type="button" data-action="options-category-back" id="language-category-back"></button>
+        </section>
+      </div>
+      <div id="screen-options-audio" class="screen" hidden>
+        <section class="panel options-panel" aria-labelledby="audio-category-title">
+          <h1 id="audio-category-title"></h1>
           <div class="option-block">
-            <h2 id="audio-option-title"></h2>
             <label class="slider-row"><span id="music-volume-label"></span><input id="music-volume" type="range" min="0" max="100" step="1"></label>
             <label class="slider-row"><span id="sfx-volume-label"></span><input id="sfx-volume" type="range" min="0" max="100" step="1"></label>
           </div>
-          <button type="button" data-action="back" id="options-back"></button>
+          <button type="button" data-action="options-category-back" id="audio-category-back"></button>
         </section>
       </div>
 
@@ -81,10 +96,11 @@
           <section class="board-section" aria-labelledby="board-title">
             <h2 id="board-title"></h2>
             <div class="board-frame">
-              <div id="phaser-board" aria-hidden="true"></div>
-              <div id="cell-grid" class="cell-grid" role="grid" aria-label="Tabuleiro de escavação" tabindex="0"></div>
+              <div id="board-illustration" aria-hidden="true"></div>
+              <div id="cell-grid" class="cell-grid" role="grid" aria-label="Tabuleiro de escavação" aria-describedby="board-help" aria-rowcount="9" aria-colcount="9" tabindex="0"></div>
             </div>
             <p id="board-help" class="board-help"></p>
+            <details class="board-legend"><summary id="board-legend-title"></summary><ul id="board-legend-list"></ul></details>
           </section>
           <aside class="side-panel">
             <section class="panel compact-panel">

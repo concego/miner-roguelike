@@ -15,7 +15,7 @@
 - Na primeira execução, apresentar a tela de seleção de idioma, com inglês e português disponíveis, e salvar a escolha nas preferências. Nas execuções seguintes, usar o idioma salvo; o jogador pode alterá-lo em **Opções > Idioma**.
 - Após a seleção, levar o jogador ao menu inicial.
 - O menu inicial terá as opções: **Novo jogo**, **Carregar jogo**, **Opções**, **Créditos** e **Sair**.
-- Em **Opções**, haverá inicialmente as seções **Áudio** e **Idioma**.
+- **Opções** apresenta categorias separadas: **Áudio** e **Idioma**. Cada categoria abre sua própria tela de configurações, com retorno à lista de categorias.
 - Em **Idioma**, o jogador poderá trocar o idioma selecionado.
 - Em **Áudio**, o jogador poderá ajustar separadamente os volumes da música e dos efeitos sonoros.
 
@@ -90,7 +90,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Na versão para PC, a tecla **Tab** alterna entre os modos de exploração e visualização.
 - Na versão para celular, um botão executa a mesma alternância.
 - O modo de exploração permite mover o personagem pelo tabuleiro; para escavar uma célula, o jogador precisa andar até ela.
-- O modo de visualização serve para observar o tabuleiro; o personagem não se move e não gasta estamina. As únicas ações disponíveis nesse modo são as consultas informativas da placa de runas e, se o jogador já a tiver obtido, da bússola.
+- O modo de visualização serve para observar o tabuleiro; o personagem não se move e não gasta estamina. A placa de runas pode ser consultada em qualquer modo; a bússola, se obtida, continua sendo consultada no modo de visualização.
 
 ## Controles de PC acordados
 
@@ -101,7 +101,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **Enter:** confirma a opção selecionada em menus; com o inventário aberto, usa o consumível selecionado.
 - **Esc:** retorna ao menu anterior; durante a partida, abre o menu de pausa com as opções **Opções**, **Continuar** e **Sair**.
 - **Tab:** alterna entre exploração e visualização.
-- **P:** no modo de visualização, ativa a placa de runas para revelar e marcar o conteúdo das três células no triângulo à frente, à direita e à esquerda do personagem; não escava nem ativa os efeitos das células.
+- **P:** ativa a placa de runas em qualquer modo para revelar e marcar o conteúdo das três células no triângulo à frente, à direita e à esquerda do personagem; não escava nem ativa os efeitos das células.
 - **N:** no modo de visualização, consulta a bússola, caso o jogador já a tenha obtido.
 - **I:** abre o inventário de consumíveis.
 - **C:** consulta a coordenada atual.
@@ -112,19 +112,19 @@ A lista de equipamentos pode ser ampliada futuramente.
 
 ## Direção de interface e apresentação visual acordada
 
-- Usar elementos DOM semânticos para textos, células, controles e demais informações que precisam ser acessíveis a leitores de tela; conteúdo essencial não deve depender de Canvas.
+- Gerar o tabuleiro visual com SVG por código e manter uma grade DOM semântica sincronizada para interação e leitura por tecnologias assistivas. Textos, estados, controles e informações essenciais devem estar disponíveis sem depender de interpretação visual do SVG.
 - Criar identidade visual própria com CSS, para que a interface do jogo não pareça uma página web convencional.
-- Gerar ilustrações e elementos gráficos em SVG por código, priorizando formas, componentes e efeitos reutilizáveis em vez de desenhar cada elemento isoladamente.
+- Gerar ilustrações e elementos gráficos do jogo em SVG por código, priorizando formas, componentes e efeitos reutilizáveis em vez de desenhar cada elemento isoladamente.
 - Revisar o resultado visual com capturas de tela e descrições concretas de composição, cor, contraste, hierarquia e espaçamento. A avaliação visual automatizada não substitui o feedback direto de pessoas que possam avaliar a aparência.
-- Phaser e Tauri foram escolhidos como tecnologias do projeto. A implementação ainda não foi iniciada.
+- A experiência deve oferecer o mesmo conteúdo e as mesmas mecânicas a jogadores cegos e videntes. Cor não pode ser o único sinal de um estado visual; ícones e estados do tabuleiro também têm descrições semânticas na camada DOM. O teste manual com leitor de tela e a avaliação visual de pessoas videntes continuam necessários.
 
 ## Tecnologias acordadas
 
-- **Phaser** será usado para desenvolver o jogo.
-- **Tauri** será usado para empacotar as versões de aplicativo, incluindo os alvos planejados de Windows e Android.
+- **SVG gerado em tempo de execução** compõe os gráficos do tabuleiro, sem depender de um Canvas para a informação ou apresentação gráfica principal.
+- **Tauri** será usado para empacotar as versões de aplicativo, incluindo os alvos planejados de Windows e Android. A base de empacotamento continua planejada, mas ainda não foi compilada ou testada.
 - A versão web será executada diretamente no navegador.
 - É aceitável aumentar o tamanho do ZIP de distribuição para incluir os componentes necessários ao funcionamento da versão Tauri.
-- Esta é uma decisão tecnológica; ainda não há integração ou implementação no repositório.
+- A renderização visual inicial com Phaser/Canvas foi substituída por SVG para cumprir a decisão visual e preservar um tabuleiro visualmente atraente, separado da grade semântica acessível.
 
 ## Direção de áudio acordada
 
@@ -133,11 +133,11 @@ A lista de equipamentos pode ser ampliada futuramente.
 - O jogo controla quando cada WAV começa, para, repete ou tem seu volume ajustado, conforme o estado e os eventos do jogo.
 - O plano completo prevê uma faixa musical para cada contexto: menu inicial, níveis e guilda (onde ocorrem as melhorias). Uma faixa por contexto é suficiente.
 - Para o primeiro teste, incluir a música do level; a música do menu inicial será acrescentada depois.
-- Todas as ações e todos os eventos do jogo devem ter sons correspondentes, para que o áudio acompanhe a interação e o estado da partida.
-- Para o primeiro teste, preparar sons para passos, coleta, cada tipo de armadilha incluído e escavação; os demais sons serão adicionados conforme os eventos entrarem no jogo.
+- Todas as ações e todos os eventos do jogo devem ter sons correspondentes, para que o áudio acompanhe a interação e o estado da partida. Navegação entre opções, confirmação e voltar/cancelar devem ter sons próprios; resultados da escavação (célula vazia, moedas, tesouro, consumível e saída) também devem ser distinguíveis entre si.
+- Para o primeiro teste, preparar sons para passos, coleta, cada tipo de armadilha incluído, escavação, resultados de escavação e ações básicas dos menus; os demais sons serão adicionados conforme os eventos entrarem no jogo.
 - O jogador não precisa ter Python nem Genny instalado: o jogo distribui e reproduz os arquivos de áudio já gerados.
 - Não haverá falas sintetizadas no jogo; os textos serão apresentados para leitura pelo leitor de tela.
-- Esta direção define o fluxo pretendido, mas ainda não houve integração, geração de assets nem teste de reprodução.
+- As receitas e os WAVs do primeiro protótipo foram gerados e estão integrados. Ainda faltam teste auditivo do jogador e validação da mixagem; a música de menu e guilda continua pendente.
 
 ## Base inicial de balanceamento para testes
 

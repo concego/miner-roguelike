@@ -1,0 +1,1 @@
+{"out":"ui-move.wav","sr":44100,"bpm":140,"beats":1,"tail":0.04,"layers":[{"type":"seq","inst":"chip","step":1,"steps":"C6:0.12","gain":0.2,"vel":0.55,"params":{"width":0.3}}],"fx":[{"type":"reverb","mix":0.08,"size":0.25}],"normalize":-4,"max_loudness":-8}

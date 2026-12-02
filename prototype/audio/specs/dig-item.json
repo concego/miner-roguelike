@@ -1,0 +1,1 @@
+{"out":"dig-item.wav","sr":44100,"bpm":120,"beats":1,"tail":0.08,"layers":[{"type":"seq","inst":"pluck","step":1,"steps":"G4:.25 C5:.45","gain":0.27,"vel":0.55}],"fx":[{"type":"reverb","mix":0.08,"size":0.25}],"normalize":-4,"max_loudness":-8}

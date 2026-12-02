@@ -1,0 +1,1 @@
+{"out":"ui-cancel.wav","sr":44100,"bpm":120,"beats":1,"tail":0.08,"layers":[{"type":"seq","inst":"bell","step":1,"steps":"G4:.25 E4:.25 C4:.5","gain":0.24,"vel":0.55}],"fx":[{"type":"reverb","mix":0.08,"size":0.25}],"normalize":-4,"max_loudness":-8}

@@ -1,0 +1,1 @@
+{"out":"dig-empty.wav","sr":44100,"bpm":100,"beats":1,"tail":0.08,"layers":[{"type":"seq","inst":"sine","step":1,"steps":"C3:.45 -:.15","gain":0.25,"vel":0.55}],"fx":[{"type":"reverb","mix":0.08,"size":0.25}],"normalize":-4,"max_loudness":-8}

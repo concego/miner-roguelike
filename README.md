@@ -17,15 +17,15 @@ Ao encontrar uma armadilha, o jogador pode sofrer efeitos diferentes; encontrar 
 
 ## Tecnologias
 
-O jogo será desenvolvido com **Phaser**. **Tauri** será usado para empacotar as versões de aplicativo para Windows e Android; a versão web será executada diretamente no navegador.
+O tabuleiro usa gráficos vetoriais **SVG** gerados por código e uma grade DOM semântica para as informações e interações acessíveis. **Tauri** está planejado para empacotar versões de aplicativo para Windows e Android; a versão web será executada diretamente no navegador.
 
 ## Desenvolvimento
 
-O projeto está em fase inicial de definição. As mecânicas e os detalhes ainda em discussão não são decisões finais. O devlog e os documentos internos de desenvolvimento não fazem parte da apresentação pública nem dos pacotes de distribuição.
+O projeto está em fase de protótipo inicial. O tabuleiro visual é gerado em SVG e tem uma camada DOM semântica para oferecer as mesmas informações e mecânicas a jogadores cegos e videntes. A experiência ainda precisa de testes manuais de acessibilidade, visual e áudio; mecânicas e valores provisórios podem mudar com o feedback. O devlog e os documentos internos de desenvolvimento não fazem parte da apresentação pública nem dos pacotes de distribuição.
 
 ## Créditos e agradecimentos
 
-O jogo é desenvolvido por Anderson e sua equipe, **Euconcegojogar**.
+O jogo é desenvolvido pela equipe **Euconcegojogar**.
 
 Agradecemos a **Oriol Gómez Sentís**, criador do [Genny](https://github.com/ogomez92/genny), ferramenta que pretendemos usar para criar as receitas e gerar músicas e efeitos sonoros do jogo.
 

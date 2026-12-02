@@ -1,4 +1,3 @@
-import Phaser from 'phaser';
 import BoardScene from './game-scene.js';
 import { SIZE, CENTER, generateBoard, cellAt, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
 import { strings } from './i18n.js';
@@ -21,9 +20,10 @@ let usedRunes = 0;
 let cellElements = [];
 let inventoryModalReturn = 'game';
 let lastPoisonSourceAction = 0;
-let game;
+let boardScene;
+let lastFocusedControl = null;
 
-const screens = ['language','menu','options','credits','game','exit','guild','pause','inventory','equipment'];
+const screens = ['language','menu','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment'];
 const t = (key) => strings[lang]?.[key] ?? strings['pt-BR'][key] ?? key;
 function persistPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch {} }
 function speak(message) {
@@ -34,11 +34,11 @@ function speak(message) {
 }
 function showScreen(name) {
   for (const screen of screens) $(`#screen-${screen}`).hidden = screen !== name;
-  if (name === 'game') window.setTimeout(() => { game?.scale.resize($('#phaser-board').clientWidth, $('#phaser-board').clientHeight); $('#cell-grid').focus(); }, 50);
+  if (name === 'game') window.setTimeout(() => $('#cell-grid').focus(), 50);
 }
 function playSound(name) {
-  if (!audioUnlocked || !state) return;
-  const audio = new Audio(new URL(`../audio/${name}.wav`, import.meta.url).href);
+  if (!audioUnlocked) return;
+  const audio = new Audio(new URL(`audio/${name}.wav`, document.baseURI).href);
   audio.volume = Math.max(0, Math.min(1, prefs.sfxVolume / 100));
   audio.play().catch(() => {});
 }
@@ -46,14 +46,17 @@ function stopTrack() {
   if (currentTrack) { currentTrack.pause(); currentTrack.currentTime = 0; currentTrack = null; }
 }
 function playLevelTrack() {
-  if (currentTrack) return;
-  currentTrack = new Audio(new URL('../audio/level-theme.wav', import.meta.url).href);
-  currentTrack.loop = true;
+  if (!audioUnlocked || prefs.musicVolume <= 0) return;
+  if (!currentTrack) {
+    currentTrack = new Audio(new URL('audio/level-theme.wav', document.baseURI).href);
+    currentTrack.loop = true;
+  }
   currentTrack.volume = Math.max(0, Math.min(1, prefs.musicVolume / 100));
-  currentTrack.play().catch(() => {});
+  if (currentTrack.paused) currentTrack.play().catch(() => {});
 }
 function updateVolumes() {
-  if (currentTrack) currentTrack.volume = prefs.musicVolume / 100;
+  if (currentTrack) currentTrack.volume = Math.max(0, Math.min(1, prefs.musicVolume / 100));
+  if (prefs.musicVolume > 0 && state && !state.paused && !state.over) playLevelTrack();
 }
 function unlockAudio() { audioUnlocked = true; if (state && !state.paused && !state.over) playLevelTrack(); }
 
@@ -78,25 +81,19 @@ function cellDescription(cell) {
   if (cell.clueDanger) parts.push(t('clueDanger'));
   return parts.join(', ');
 }
-function getGlyph(cell) {
-  if (cell.burned) return '×';
-  if (!cell.revealed && !cell.marked) return '';
-  if (cell.kind === 'trap') return ({ damage:'!', ice:'✳', poison:'≈', fire:'▲', tremor:'◆' })[cell.trap] || '!';
-  if (cell.kind === 'coins') return '$';
-  if (cell.kind === 'treasure') return '◇';
-  if (cell.kind === 'consumable') return '+';
-  if (cell.kind === 'exit') return '↗';
-  return '·';
-}
 function renderGrid() {
   if (!state) return;
   const grid = $('#cell-grid');
   if (cellElements.length !== state.board.cells.length) {
     grid.replaceChildren(); cellElements = [];
-    for (const cell of state.board.cells) {
-      const el = document.createElement('div');
-      el.id = `cell-${cell.y}-${cell.x}`; el.className = 'cell-hit'; el.setAttribute('role', 'gridcell'); el.tabIndex = -1;
-      const glyph = document.createElement('span'); glyph.className = 'cell-glyph'; el.append(glyph); grid.append(el); cellElements.push(el);
+    for (let y = 0; y < SIZE; y++) {
+      const row = document.createElement('div'); row.className = 'cell-row'; row.setAttribute('role', 'row'); row.setAttribute('aria-label', `${lang === 'en' ? 'Row' : 'Linha'} ${y + 1}`); grid.append(row);
+      for (let x = 0; x < SIZE; x++) {
+        const cell = state.board.cells[y * SIZE + x];
+        const el = document.createElement('div');
+        el.id = `cell-${cell.y}-${cell.x}`; el.className = 'cell-hit'; el.setAttribute('role', 'gridcell'); el.tabIndex = -1;
+        row.append(el); cellElements.push(el);
+      }
     }
   }
   for (const cell of state.board.cells) {
@@ -104,11 +101,11 @@ function renderGrid() {
     el.setAttribute('aria-label', cellDescription(cell));
     el.setAttribute('aria-selected', String(state.cursor.x === cell.x && state.cursor.y === cell.y));
     el.className = `cell-hit${cell.revealed ? ' revealed' : ''}${cell.marked ? ' marked' : ''}${cell.frozenTurns ? ' frozen-cell' : ''}${cell.clueDanger ? ' danger-clue' : ''}${state.player.x === cell.x && state.player.y === cell.y ? ' player-cell' : ''}${state.mode === 'view' && state.cursor.x === cell.x && state.cursor.y === cell.y ? ' cursor-cell' : ''}`;
-    el.firstElementChild.textContent = getGlyph(cell);
   }
   const cursorCell = cellAt(state.board, state.cursor.x, state.cursor.y);
   grid.setAttribute('aria-activedescendant', cursorCell ? `cell-${cursorCell.y}-${cursorCell.x}` : '');
   grid.setAttribute('aria-label', `${t('boardTitle')}, ${SIZE} by ${SIZE}. ${state.mode === 'view' ? t('viewMode') : t('exploreMode')}`);
+  boardScene?.drawBoard(state);
 }
 function renderGame() {
   if (!state) return;
@@ -128,18 +125,36 @@ function renderGame() {
   const consumables = state.inventory.filter((item) => item.kind === 'consumable').length;
   $('#inventory-readout').textContent = `${t('inventory')}: ${consumables} / ${5 + state.backpackLevel * 2}`;
   $('#view-toggle-button').textContent = state.mode === 'view' ? t('exploreMode') : t('viewMode');
-  $('#rune-button').textContent = t('activeRune'); $('#rune-button').disabled = state.mode !== 'view' || state.runeUses <= 0;
+  $('#rune-button').textContent = t('activeRune'); $('#rune-button').disabled = state.runeUses <= 0;
   $('#compass-button').textContent = t('checkCompass'); $('#compass-button').hidden = !state.hasCompass; $('#compass-button').disabled = state.mode !== 'view';
   $('#inventory-button').disabled = state.mode === 'view';
   $('#screen-game').classList.toggle('mode-view', state.mode === 'view');
   renderGrid();
-  game?.events.emit('model-updated', state);
+}
+function renderBoardLegend() {
+  const list = $('#board-legend-list');
+  if (!list || !boardScene) return;
+  const entries = [
+    {kind:'empty',label:'cellEmpty'}, {kind:'coins',label:'cellCoins'}, {kind:'treasure',label:'cellTreasure'},
+    {kind:'consumable',label:'cellConsumable'}, {kind:'exit',label:'cellExit'},
+    {kind:'trap',trap:'damage',label:'trapNameDamage'}, {kind:'trap',trap:'ice',label:'trapNameIce'},
+    {kind:'trap',trap:'poison',label:'trapNamePoison'}, {kind:'trap',trap:'fire',label:'trapNameFire'}, {kind:'trap',trap:'tremor',label:'trapNameTremor'},
+  ];
+  list.replaceChildren();
+  for (const entry of entries) {
+    const item = document.createElement('li'); item.append(boardScene.createLegendIcon(entry));
+    const label = document.createElement('span'); label.textContent = t(entry.label); item.append(label); list.append(item);
+  }
 }
 function applyStrings() {
   document.documentElement.lang = lang;
   $('#language-prompt').textContent = t('languagePrompt'); $('#menu-subtitle').textContent = t('menuSubtitle');
-  const labels = { 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'language-option-title':'language', 'audio-option-title':'audio', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'inventory-title':'inventoryTitle', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
+  $('#main-menu').setAttribute('aria-label', t('mainMenuLabel'));
+  $('#options-categories').setAttribute('aria-label', t('optionsCategories'));
+  $('.status-strip').setAttribute('aria-label', t('playerStatus'));
+  const labels = { 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'board-legend-title':'boardLegend', 'options-language-button':'languageCategory', 'options-audio-button':'audioCategory', 'language-category-title':'languageCategory', 'language-option-title':'language', 'audio-category-title':'audioCategory', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'language-category-back':'back', 'audio-category-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'inventory-title':'inventoryTitle', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
   for (const [id, key] of Object.entries(labels)) { const el = document.getElementById(id); if (el) el.textContent = t(key); }
+  renderBoardLegend();
   $('#music-volume').value = String(prefs.musicVolume); $('#sfx-volume').value = String(prefs.sfxVolume);
   renderGame();
 }
@@ -226,17 +241,17 @@ function collectCell(cell) {
   const capacity = 5 + state.backpackLevel * 2;
   if (cell.kind === 'coins') {
     const amount = Math.floor((3 + Math.floor(Math.random() * 6)) * (1 + .1 * (state.level - 1)));
-    state.gold += amount; cell.contentsCollected = true; playSound('collect'); return `${t('coinsFound')} +${amount}.`;
+    state.gold += amount; cell.contentsCollected = true; playSound('dig-coins'); return `${t('coinsFound')} +${amount}.`;
   }
   if (cell.kind === 'treasure') {
     if (state.inventory.length >= capacity) { speak(t('inventoryFull')); return t('inventoryFull'); }
     const value = Math.floor(treasureValue(cell.rarity) * (1 + 0.1 * (state.level - 1)));
-    state.inventory.push({ kind: 'treasure', rarity: cell.rarity, value }); cell.contentsCollected = true; playSound('collect');
+    state.inventory.push({ kind: 'treasure', rarity: cell.rarity, value }); cell.contentsCollected = true; playSound('dig-treasure');
     return `${t('treasureFound')} ${t(`rarity${cell.rarity[0].toUpperCase()}${cell.rarity.slice(1)}`)}.`;
   }
   if (cell.kind === 'consumable') {
     if (state.inventory.length >= capacity) { speak(t('inventoryFull')); return t('inventoryFull'); }
-    state.inventory.push({ kind: 'consumable', item: cell.item }); cell.contentsCollected = true; playSound('collect'); return `${t('itemFound')} ${itemLabel(cell.item)}.`;
+    state.inventory.push({ kind: 'consumable', item: cell.item }); cell.contentsCollected = true; playSound('dig-item'); return `${t('itemFound')} ${itemLabel(cell.item)}.`;
   }
   return '';
 }
@@ -271,8 +286,8 @@ function digCurrent() {
   cell.revealed = true; cell.marked = false; playSound('dig');
   let result = `${t('dig')} ${coord(cell.x, cell.y)}. `;
   if (cell.kind === 'trap') result += `${triggerTrap(cell)} `;
-  else if (cell.kind === 'exit') { result += t('foundExit'); state.exitFound = true; }
-  else if (cell.kind === 'empty') result += t('emptyCell');
+  else if (cell.kind === 'exit') { playSound('dig-exit'); result += t('foundExit'); state.exitFound = true; }
+  else if (cell.kind === 'empty') { playSound('dig-empty'); result += t('emptyCell'); }
   else result += collectCell(cell);
   if (state.over) { renderGame(); return; }
   result += ` ${passiveClue()}`;
@@ -295,7 +310,7 @@ function moveCursor(dx, dy) {
   const cell = cellAt(state.board, x, y); speak(cellDescription(cell));
 }
 function activeRune() {
-  if (!state || state.mode !== 'view') { speak(lang === 'en' ? 'Switch to viewing mode to use the rune plate.' : 'Alterne para o modo de visualização para usar a placa de runas.'); return; }
+  if (!state || state.paused || state.over) return;
   if (state.runeUses <= 0) { speak(t('runeEmptyUse')); return; }
   state.runeUses -= 1;
   const cells = threeAheadCells(state.board, state.player, state.facing);
@@ -328,7 +343,7 @@ function showDialog(message, buttons) {
   const card = document.createElement('section'); card.className = 'dialog-card'; card.setAttribute('role','dialog'); card.setAttribute('aria-modal','true');
   const h = document.createElement('h2'); h.textContent = message; card.append(h);
   const row = document.createElement('div'); row.className = 'button-row';
-  for (const item of buttons) { const b = document.createElement('button'); b.type='button'; b.textContent=item.label; b.addEventListener('click', () => { layer.hidden = true; layer.replaceChildren(); item.action(); }); row.append(b); }
+  for (const item of buttons) { const b = document.createElement('button'); b.type='button'; b.textContent=item.label; b.addEventListener('click', () => { playSound('ui-confirm'); layer.hidden = true; layer.replaceChildren(); item.action(); }); row.append(b); }
   card.append(row); layer.append(card); row.querySelector('button')?.focus();
 }
 function showExitChoice() {
@@ -431,11 +446,12 @@ function openEquipment() {
   for (const line of lines) { const p = document.createElement('p'); p.className = 'equipment-entry'; p.textContent = line; $('#equipment-list').append(p); }
   showScreen('equipment');
 }
-function openOptions(from = 'menu') { returnAfterOptions = from; showScreen('options'); }
+function openOptions(from = 'menu') { returnAfterOptions = from; showScreen('options'); $('#options-language-button').focus(); }
 function backFromModal() {
   if (!$('#dialog-layer').hidden) { $('#dialog-layer').hidden = true; $('#dialog-layer').replaceChildren(); state.paused = false; playLevelTrack(); return; }
   if (!$('#screen-inventory').hidden) { showScreen(inventoryModalReturn); renderGame(); return; }
   if (!$('#screen-equipment').hidden) { showScreen('game'); renderGame(); return; }
+  if (!$('#screen-options-language').hidden || !$('#screen-options-audio').hidden) { showScreen('options'); $('#options-language-button').focus(); return; }
   if (!$('#screen-options').hidden) { showScreen(returnAfterOptions); if (returnAfterOptions === 'game') renderGame(); return; }
   if (!$('#screen-credits').hidden || !$('#screen-exit').hidden || !$('#screen-guild').hidden) { showScreen('menu'); return; }
   if (!$('#screen-pause').hidden) { showScreen('game'); state.paused = false; playLevelTrack(); return; }
@@ -448,10 +464,14 @@ function quit() { stopTrack(); showScreen('exit'); $('#exit-back').focus(); }
 function beginOptions() { openOptions('menu'); }
 function handleAction(action) {
   unlockAudio();
+  playSound(['back','options-category-back','return-menu','quit-run'].includes(action) ? 'ui-cancel' : 'ui-confirm');
   switch (action) {
     case 'new-game': createNewRun(1); break;
     case 'load-game': speak(t('noSave')); break;
     case 'options': beginOptions(); break;
+    case 'options-language': showScreen('options-language'); document.querySelector('[data-set-language="pt-BR"]').focus(); break;
+    case 'options-audio': showScreen('options-audio'); $('#music-volume').focus(); break;
+    case 'options-category-back': showScreen('options'); $('#options-language-button').focus(); break;
     case 'credits': showScreen('credits'); $('#credits-back').focus(); break;
     case 'quit': quit(); break;
     case 'back': backFromModal(); break;
@@ -484,9 +504,9 @@ function focusMenu(delta) {
 }
 function handleKeyDown(event) {
   const screen = currentScreen();
-  if (event.target instanceof HTMLInputElement) return;
   const key = event.key.toLowerCase();
-  if (key === 'escape') { event.preventDefault(); backFromModal(); return; }
+  if (key === 'escape') { event.preventDefault(); unlockAudio(); playSound('ui-cancel'); backFromModal(); return; }
+  if (event.target instanceof HTMLInputElement) return;
   if (screen === 'game' && state) {
     if (key === 'tab') { event.preventDefault(); toggleMode(); return; }
     if (key === 'arrowup' || key === 'arrowdown' || key === 'arrowleft' || key === 'arrowright') {
@@ -514,15 +534,24 @@ function handleKeyDown(event) {
 
 function startApp() {
   for (const screen of screens) $(`#screen-${screen}`).hidden = true;
+  boardScene = new BoardScene($('#board-illustration'));
+  document.addEventListener('pointerdown', () => { audioUnlocked = true; }, { capture: true });
+  document.addEventListener('keydown', (event) => { if (!event.ctrlKey && !event.altKey && !event.metaKey) audioUnlocked = true; }, { capture: true });
+  $('#app').addEventListener('focusin', (event) => {
+    const button = event.target.closest('button, input[type="range"]');
+    if (!button || button === lastFocusedControl) return;
+    lastFocusedControl = button;
+    if (audioUnlocked && !$('#screen-game').hidden) return;
+    if (audioUnlocked) playSound('ui-move');
+  });
   $('#music-volume').addEventListener('input', (event) => { prefs.musicVolume = Number(event.target.value); persistPrefs(); updateVolumes(); });
   $('#sfx-volume').addEventListener('input', (event) => { prefs.sfxVolume = Number(event.target.value); persistPrefs(); });
-  $$('[data-language-choice]').forEach((button) => button.addEventListener('click', () => { setLanguage(button.dataset.languageChoice); showScreen('menu'); $('#menu-new').focus(); }));
-  $$('[data-set-language]').forEach((button) => button.addEventListener('click', () => { setLanguage(button.dataset.setLanguage); speak(t('savedLanguage')); }));
+  $$('[data-language-choice]').forEach((button) => button.addEventListener('click', () => { unlockAudio(); playSound('ui-confirm'); setLanguage(button.dataset.languageChoice); showScreen('menu'); $('#menu-new').focus(); }));
+  $$('[data-set-language]').forEach((button) => button.addEventListener('click', () => { unlockAudio(); playSound('ui-confirm'); setLanguage(button.dataset.setLanguage); speak(t('savedLanguage')); }));
   $$('[data-action]').forEach((button) => button.addEventListener('click', () => handleAction(button.dataset.action)));
   document.addEventListener('keydown', handleKeyDown);
   $('#cell-grid').addEventListener('click', () => $('#cell-grid').focus());
   $('#screen-guild').addEventListener('click', (event) => { if (event.target.id === 'guild-summary') return; });
-  game = new Phaser.Game({ type: Phaser.CANVAS, parent: 'phaser-board', width: 486, height: 486, backgroundColor: '#101922', audio: { noAudio: true }, scale: { mode: Phaser.Scale.RESIZE, width: 486, height: 486 }, scene: [BoardScene], render: { antialias: true, pixelArt: false, roundPixels: true } });
   applyStrings();
   $('#menu-new').addEventListener('focus', () => { menuSelection = 0; });
   if (!prefs.language) { showScreen('language'); $('#screen-language button')?.focus(); } else { showScreen('menu'); $('#menu-new').focus(); }

@@ -14,9 +14,7 @@
     "android:dev": "tauri android dev",
     "android:build": "tauri android build"
   },
-  "dependencies": {
-    "phaser": "^3.90.0"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@tauri-apps/cli": "^2.5.0",
     "vite": "^6.2.0"

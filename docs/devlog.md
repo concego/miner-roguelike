@@ -14,7 +14,7 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 
 ## 2026-12-01 — Primeiro protótipo jogável (implementação)
 
-- Criado o protótipo web em Phaser/Vite, com estrutura inicial de empacotamento Tauri para desktop e Android. O pacote contém o código-fonte e assets, mas ainda não foi configurado ou testado no computador do jogador.
+- Criado o protótipo web inicial em Phaser/Vite e uma estrutura inicial de empacotamento Tauri para desktop e Android. Na revisão de 2026-12-02, a renderização do tabuleiro em Canvas foi substituída por gráficos SVG e uma grade DOM semântica sincronizada. O pacote contém o código-fonte e assets, mas ainda não foi configurado ou testado no computador do jogador.
 - Implementadas telas de seleção inicial de idioma, menu principal, opções de idioma/volumes, créditos, pausa, inventário e consulta de equipamentos. Idioma e volumes são salvos nas preferências locais; o salvamento/carregamento de runs ainda não foi implementado e “Carregar jogo” permanece indisponível no teste.
 - Implementado tabuleiro aleatório 9×9: posição inicial central segura; 2 ocorrências de cada tipo das cinco armadilhas, uma saída, cinco células de moedas, três tesouros, quatro consumíveis e 58 células vazias por mapa. Não há padrões fixos de mapas neste protótipo.
 - Implementados movimento com orientação conforme a direção do último passo, escavação apenas na posição do jogador, custo inicial de um ponto de estamina por passo/escavação, estado de visualização sem movimento, placa passiva/ativa e recarga ativa por nível. A placa ativa marca as três células à frente, à direita e à esquerda, sem escavá-las.
@@ -29,3 +29,18 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - As nove receitas do Genny foram renderizadas para WAV; durações e taxas de amostragem verificadas com ffprobe.
 - **Ainda não validado:** build Vite de produção, execução local no CMD, build Tauri/Android, funcionamento visual em navegador real, testes com leitor de tela NVDA/TalkBack e playtest manual. A geração de som foi renderizada, mas a mixagem/audibilidade não foi aprovada por teste auditivo.
 - Nenhuma release de teste, backup ou distribuição foi criada ou publicada.
+
+
+## 2026-12-02 — Ajustes após o primeiro feedback do jogador
+
+- Separadas as opções em categorias navegáveis **Idioma** e **Áudio**, cada uma em sua própria tela; os controles de volume e idioma não ficam mais soltos na tela raiz.
+- Corrigido o crédito para atribuir o desenvolvimento à equipe **Euconcegojogar**, sem apresentar Anderson como líder/diretor.
+- Substituída a renderização Canvas/Phaser do tabuleiro por ilustração SVG vetorial feita por código, com formas reutilizáveis para terreno, moedas, tesouros, consumíveis, saída, armadilhas, gelo e personagem. A camada SVG é decorativa e fica separada da grade DOM.
+- Organizada a grade acessível com `role=grid`, linhas e células, posição ativa e descrições semânticas. O SVG não é a fonte única de informação; conteúdos revelados, coordenadas, estados e instruções continuam expostos no DOM. Ainda é necessário teste prático com leitor de tela e feedback visual de pessoas videntes.
+- A tecla **P** ativa a placa de runas sem exigir modo de visualização; continua sem escavar ou gastar turno.
+- Corrigido o reinício da música após avançar de level: se a faixa existente estiver pausada, agora é retomada. A música recebeu novas camadas de cordas, flauta e piano elétrico além das duas partes retrô originais.
+- Incluídos efeitos próprios para navegação de foco, confirmação e cancelamento/retorno; criados sons diferentes para célula vazia, moedas, tesouro, consumível e saída. Mantidos efeitos separados das cinco armadilhas, passo e escavação.
+- As 17 receitas do Genny estão em JSON e foram renderizadas em 17 WAVs; incluem os novos sons de menu/resultados. A avaliação de Anderson sobre a música e os efeitos dessa revisão continua pendente.
+- Validação técnica desta revisão: sintaxe dos módulos JS, teste da cena SVG com DOM simulado (81 tiles e ícones da legenda), integridade de chaves de tradução/IDs/referências sonoras e metadados dos 17 WAVs. Ainda não houve build Vite no navegador, teste em execução, teste com leitor de tela, avaliação visual humana ou avaliação auditiva.
+- Caminhos de reprodução do áudio usam a raiz do documento para servir os WAVs do diretório público, tanto em desenvolvimento quanto no pacote web/Tauri.
+- As alterações são uma atualização do protótipo de teste, não uma release. Ainda exigem build no computador local, teste manual, validação de áudio, NVDA/TalkBack e revisão de acessibilidade/visual.
