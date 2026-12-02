@@ -51,6 +51,10 @@ export function generateBoard(level = 1) {
   return { size, cells, start, level, tutorial, seedLabel: Math.random().toString(36).slice(2, 8) };
 }
 
+export function isExitCell(cell) {
+  return cell?.kind === 'exit';
+}
+
 export function cellAt(board, x, y) {
   if (x < 0 || y < 0 || x >= board.size || y >= board.size) return null;
   return board.cells[y * board.size + x];

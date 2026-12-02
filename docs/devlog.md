@@ -64,3 +64,11 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - Implementados anúncios numéricos para dano puro, fogo, tremor e cada turno de veneno, incluindo dano reduzido por armadura, dano limitado à saúde restante e dano evitado por imunidade. A fala também preserva o resultado do golpe fatal.
 - Ajustados os valores-base provisórios: dano puro 18, fogo 14, tremor 10 e veneno 6 por turno. Gelo permanece sem dano inicial. Com 50 de vida no início, uma única armadilha não deve retirar a vida inteira; o jogador deve sentir incentivo a evitar ameaças. O dano escala +15% a cada três levels, limitado a 30 por aplicação, e a armadura continua reduzindo todo dano de armadilha, incluindo veneno. Valores aguardam playtest para calibração final.
 - Sintaxe JavaScript e testes de tabuleiro, economia e SVG foram reexecutados; falta build local e teste de fala/reader com Anderson. Nenhuma publicação/release foi feita além do commit no repositório de teste.
+
+## 2026-12-02 — A saída aparecia após escavações que não eram nela
+
+- **Relato:** Anderson informou que o jogo oferecia a saída ao escavar qualquer lugar.
+- **Causa encontrada no código:** ao escavar a célula de saída, o estado `state.exitFound` ficava verdadeiro. Se o jogador escolhesse “continuar explorando”, esse estado continuava na partida, e a condição da escavação seguinte voltava a abrir a escolha, mesmo quando a célula era de outro tipo.
+- **Correção:** a escavação calcula `foundExitThisDig` a partir da célula que está sendo escavada naquele momento; a opção de saída só aparece para aquela ação. Removido o indicador persistente da run.
+- **Verificação:** testes em 1.000 mapas confirmaram que há uma única célula de saída e só ela aciona o gatilho; verificações de sintaxe e suítes anteriores também passaram. O teste manual no navegador ainda está pendente.
+- **Nenhuma release foi criada ou publicada.**

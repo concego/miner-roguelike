@@ -1,5 +1,5 @@
 import BoardScene from './game-scene.js';
-import { generateBoard, cellAt, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
+import { generateBoard, cellAt, isExitCell, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
 import { salvageHalfLoot } from './economy.js';
 import { TRAP_BASE_DAMAGE, effectiveDamage } from './combat.js';
 import { strings } from './i18n.js';
@@ -318,10 +318,11 @@ function digCurrent() {
   if (!cell) return;
   if (cell.frozenTurns > 0) { speak(lang === 'en' ? 'This cell is frozen. Use the bear elixir to dig it.' : 'Esta célula está congelada. Use o Elixir do urso para escavá-la.'); return; }
   if (!consumeCost('dig')) return;
+  const foundExitThisDig = isExitCell(cell);
   cell.revealed = true; cell.marked = false; playSound('dig');
   let result = `${t('dig')} ${coord(cell.x, cell.y)}. `;
   if (cell.kind === 'trap') result += `${triggerTrap(cell)} `;
-  else if (cell.kind === 'exit') { playSound('dig-exit'); result += t('foundExit'); state.exitFound = true; }
+  else if (foundExitThisDig) { playSound('dig-exit'); result += t('foundExit'); }
   else if (cell.kind === 'empty') { playSound('dig-empty'); result += t('emptyCell'); }
   else result += collectCell(cell);
   if (state.over) { renderGame(); speak(result); return; }
@@ -331,7 +332,7 @@ function digCurrent() {
   if (turnEffect) result += ` ${turnEffect}`;
   renderGame();
   if (state.over) { speak(result); return; }
-  if (state.exitFound) { speak(result); showExitChoice(); }
+  if (foundExitThisDig) { speak(result); showExitChoice(); }
   else if (state.stamina <= 0) rescueToGuild();
   else speak(result);
 }
