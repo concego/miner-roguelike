@@ -1,0 +1,1 @@
+{"out":"rune-active.wav","sr":44100,"bpm":120,"beats":1,"tail":0.12,"layers":[{"type":"seq","inst":"bell","step":1,"steps":"C5:.15 E5:.15 G5:.15 C6:.35","gain":0.3,"vel":0.6}],"fx":[{"type":"reverb","mix":0.1,"size":0.3}],"normalize":-4,"max_loudness":-8}

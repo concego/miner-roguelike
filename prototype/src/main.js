@@ -1,5 +1,6 @@
 import BoardScene from './game-scene.js';
-import { SIZE, CENTER, generateBoard, cellAt, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
+import { generateBoard, cellAt, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
+import { salvageHalfLoot } from './economy.js';
 import { strings } from './i18n.js';
 import './style.css';
 
@@ -20,10 +21,11 @@ let usedRunes = 0;
 let cellElements = [];
 let inventoryModalReturn = 'game';
 let lastPoisonSourceAction = 0;
+let descriptionReturn = 'game';
 let boardScene;
 let lastFocusedControl = null;
 
-const screens = ['language','menu','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment'];
+const screens = ['language','menu','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment','descriptions'];
 const t = (key) => strings[lang]?.[key] ?? strings['pt-BR'][key] ?? key;
 function persistPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch {} }
 function speak(message) {
@@ -84,12 +86,15 @@ function cellDescription(cell) {
 function renderGrid() {
   if (!state) return;
   const grid = $('#cell-grid');
+  const size = state.board.size;
+  grid.setAttribute('aria-rowcount', String(size)); grid.setAttribute('aria-colcount', String(size));
+  grid.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
   if (cellElements.length !== state.board.cells.length) {
     grid.replaceChildren(); cellElements = [];
-    for (let y = 0; y < SIZE; y++) {
-      const row = document.createElement('div'); row.className = 'cell-row'; row.setAttribute('role', 'row'); row.setAttribute('aria-label', `${lang === 'en' ? 'Row' : 'Linha'} ${y + 1}`); grid.append(row);
-      for (let x = 0; x < SIZE; x++) {
-        const cell = state.board.cells[y * SIZE + x];
+    for (let y = 0; y < size; y++) {
+      const row = document.createElement('div'); row.className = 'cell-row'; row.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`; row.setAttribute('role', 'row'); row.setAttribute('aria-label', `${lang === 'en' ? 'Row' : 'Linha'} ${y + 1}`); grid.append(row);
+      for (let x = 0; x < size; x++) {
+        const cell = state.board.cells[y * size + x];
         const el = document.createElement('div');
         el.id = `cell-${cell.y}-${cell.x}`; el.className = 'cell-hit'; el.setAttribute('role', 'gridcell'); el.tabIndex = -1;
         row.append(el); cellElements.push(el);
@@ -97,14 +102,14 @@ function renderGrid() {
     }
   }
   for (const cell of state.board.cells) {
-    const el = cellElements[cell.y * SIZE + cell.x];
+    const el = cellElements[cell.y * state.board.size + cell.x];
     el.setAttribute('aria-label', cellDescription(cell));
     el.setAttribute('aria-selected', String(state.cursor.x === cell.x && state.cursor.y === cell.y));
     el.className = `cell-hit${cell.revealed ? ' revealed' : ''}${cell.marked ? ' marked' : ''}${cell.frozenTurns ? ' frozen-cell' : ''}${cell.clueDanger ? ' danger-clue' : ''}${state.player.x === cell.x && state.player.y === cell.y ? ' player-cell' : ''}${state.mode === 'view' && state.cursor.x === cell.x && state.cursor.y === cell.y ? ' cursor-cell' : ''}`;
   }
   const cursorCell = cellAt(state.board, state.cursor.x, state.cursor.y);
   grid.setAttribute('aria-activedescendant', cursorCell ? `cell-${cursorCell.y}-${cursorCell.x}` : '');
-  grid.setAttribute('aria-label', `${t('boardTitle')}, ${SIZE} by ${SIZE}. ${state.mode === 'view' ? t('viewMode') : t('exploreMode')}`);
+  grid.setAttribute('aria-label', `${state.board.tutorial ? t('tutorialLevel') : t('boardTitle')}, ${size} by ${size}. ${state.mode === 'view' ? t('viewMode') : t('exploreMode')}`);
   boardScene?.drawBoard(state);
 }
 function renderGame() {
@@ -113,9 +118,10 @@ function renderGame() {
   $('#hp-label').textContent = t('hp'); $('#hp-value').textContent = `${state.hp}/${state.maxHp}`;
   $('#stamina-label').textContent = t('stamina'); $('#stamina-value').textContent = `${state.stamina}/${state.maxStamina}`;
   $('#gold-label').textContent = t('gold'); $('#gold-value').textContent = `${state.gold}`;
-  $('#level-label').textContent = t('levelLabel'); $('#level-value').textContent = `${state.level}`;
+  $('#level-label').textContent = t('levelLabel'); $('#level-value').textContent = state.board.tutorial ? t('tutorialLevel') : `${state.level}`;
   $('#tools-title').textContent = t('tools'); $('#status-title').textContent = t('status'); $('#messages-title').textContent = t('messages');
-  $('#board-title').textContent = t('boardTitle'); $('#board-help').textContent = t('boardHelp');
+  $('#board-title').textContent = state.board.tutorial ? t('tutorialLevel') : t('boardTitle'); $('#board-help').textContent = t('boardHelp');
+  $('#cell-grid').setAttribute('aria-rowcount', String(state.board.size)); $('#cell-grid').setAttribute('aria-colcount', String(state.board.size));
   $('#facing-readout').textContent = `${t('facing')}: ${facingName()}`;
   $('#rune-readout').textContent = `${t('rune')}: ${Math.max(0, state.runeUses)}`;
   $('#compass-readout').textContent = state.hasCompass ? `${t('compass')}: ${state.compassLevel ? '↑'.repeat(state.compassLevel) : '≈'}` : t('compassUnavailable');
@@ -152,7 +158,7 @@ function applyStrings() {
   $('#main-menu').setAttribute('aria-label', t('mainMenuLabel'));
   $('#options-categories').setAttribute('aria-label', t('optionsCategories'));
   $('.status-strip').setAttribute('aria-label', t('playerStatus'));
-  const labels = { 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'board-legend-title':'boardLegend', 'options-language-button':'languageCategory', 'options-audio-button':'audioCategory', 'language-category-title':'languageCategory', 'language-option-title':'language', 'audio-category-title':'audioCategory', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'language-category-back':'back', 'audio-category-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'inventory-title':'inventoryTitle', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
+  const labels = { 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'board-legend-title':'boardLegend', 'options-language-button':'languageCategory', 'options-audio-button':'audioCategory', 'language-category-title':'languageCategory', 'language-option-title':'language', 'audio-category-title':'audioCategory', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'language-category-back':'back', 'audio-category-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'descriptions-button':'descriptionsButton', 'inventory-title':'inventoryTitle', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-back':'back', 'descriptions-title':'descriptionsTitle', 'descriptions-help':'descriptionsHelp', 'descriptions-items-title':'descriptionItemsHeading', 'descriptions-equipment-title':'descriptionEquipmentHeading', 'descriptions-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
   for (const [id, key] of Object.entries(labels)) { const el = document.getElementById(id); if (el) el.textContent = t(key); }
   renderBoardLegend();
   $('#music-volume').value = String(prefs.musicVolume); $('#sfx-volume').value = String(prefs.sfxVolume);
@@ -163,17 +169,20 @@ function setLanguage(value) { lang = value; prefs.language = value; persistPrefs
 function createNewRun(level = 1) {
   unlockAudio();
   const continuing = level > 1 ? state : null;
+  const board = generateBoard(level);
   state = {
-    board: generateBoard(level), level, player: { ...CENTER }, cursor: { ...CENTER }, facing: 'north',
+    board, level, player: { ...board.start }, cursor: { ...board.start }, facing: 'north',
     hp: continuing?.hp ?? 50, maxHp: continuing?.maxHp ?? 50, stamina: continuing?.maxStamina ?? 50, maxStamina: continuing?.maxStamina ?? 50,
     gold: continuing?.gold ?? 0, inventory: continuing?.inventory ?? [], runeUses: 1, mode: 'explore', turns: 0, paused: false, over: false,
+    levelLootGoldStart: continuing?.gold ?? 0,
+    levelLootTreasureRefs: new Set((continuing?.inventory ?? []).filter((item) => item.kind === 'treasure')),
     hasCompass: continuing?.hasCompass ?? false, compassLevel: continuing?.compassLevel ?? 0,
     armorLevel: continuing?.armorLevel ?? 0, backpackLevel: continuing?.backpackLevel ?? 0, pickaxeLevel: continuing?.pickaxeLevel ?? 0, runeLevel: continuing?.runeLevel ?? 0,
     immunity: { fire: 0, poison: 0 }, poisonZones: [], currentClue: false, digs: 0,
   };
   cellElements = []; usedRunes = 0; lastPoisonSourceAction = 0;
   showScreen('game'); renderGame(); playLevelTrack();
-  speak(level === 1 ? `${t('level')} 1. ${t('boardTitle')}. ${t('coordinates')}: ${coord(state.player.x,state.player.y)}.` : t('levelComplete'));
+  speak(level === 1 ? `${t('tutorialIntro')} ${t('coordinates')}: ${coord(state.player.x,state.player.y)}.` : t('levelComplete'));
 }
 function actionCost(type) {
   if (type === 'dig' && state.pickaxeLevel > 0) {
@@ -185,10 +194,36 @@ function actionCost(type) {
 }
 function consumeCost(type) {
   const cost = actionCost(type);
-  if (state.stamina < cost) { speak(t('staminaZero')); return false; }
+  if (state.stamina < cost) {
+    if (state.stamina <= 0) rescueToGuild();
+    else speak(t('staminaZero'));
+    return false;
+  }
   state.stamina -= cost;
   if (type === 'dig') state.digs = (state.digs || 0) + 1;
   return true;
+}
+function levelLoot() {
+  const priorTreasures = state.levelLootTreasureRefs ?? new Set();
+  const newTreasures = state.inventory.filter((item) => item.kind === 'treasure' && !priorTreasures.has(item));
+  return {
+    gold: Math.max(0, state.gold - (state.levelLootGoldStart ?? state.gold)),
+    treasures: newTreasures.length,
+    treasureValue: newTreasures.reduce((sum, item) => sum + item.value, 0),
+    items: newTreasures,
+  };
+}
+function rescueToGuild() {
+  if (!state || state.over) return;
+  const loot = levelLoot();
+  const salvaged = salvageHalfLoot(loot.gold, loot.items);
+  const savedTreasures = new Map(loot.items.map((item, index) => [item, salvaged.treasures[index]]));
+  state.inventory = state.inventory.map((item) => savedTreasures.get(item) ?? item);
+  state.gold = (state.levelLootGoldStart ?? state.gold) + salvaged.gold;
+  state.paused = true;
+  state.mode = 'explore';
+  enterGuild();
+  speak(`${t('staminaRescued')} ${t('gold')}: ${keptGold}. ${t('cellTreasure')}: ${loot.treasures}, ${t('treasureValue')}: ${keptTreasureValue}.`);
 }
 function directionFromDelta(dx, dy) {
   if (dx < 0) return 'west'; if (dx > 0) return 'east'; if (dy < 0) return 'north'; return 'south';
@@ -292,20 +327,26 @@ function digCurrent() {
   if (state.over) { renderGame(); return; }
   result += ` ${passiveClue()}`;
   if (state._newFrozen) { tickTurn(state._newFrozen); delete state._newFrozen; } else tickTurn();
-  renderGame(); speak(result);
-  if (state.exitFound && !state.over) showExitChoice();
+  renderGame();
+  if (state.over) return;
+  if (state.exitFound) { speak(result); showExitChoice(); }
+  else if (state.stamina <= 0) rescueToGuild();
+  else speak(result);
 }
 function move(dx, dy) {
   if (!state || state.paused || state.over || state.mode !== 'explore') return;
   const nx = state.player.x + dx, ny = state.player.y + dy;
-  if (nx < 0 || ny < 0 || nx >= SIZE || ny >= SIZE) { speak(lang === 'en' ? 'Edge of the map.' : 'Limite do mapa.'); return; }
+  if (nx < 0 || ny < 0 || nx >= state.board.size || ny >= state.board.size) { speak(lang === 'en' ? 'Edge of the map.' : 'Limite do mapa.'); return; }
   if (!consumeCost('move')) return;
   state.player = { x: nx, y: ny }; state.cursor = { x: nx, y: ny }; state.facing = directionFromDelta(dx, dy);
-  playSound('step'); tickTurn(); renderGame(); speak(`${t('move')} ${coord(nx,ny)}. ${t('facing')}: ${facingName()}.`);
+  playSound('step'); tickTurn(); renderGame();
+  if (state.over) return;
+  if (state.stamina <= 0) rescueToGuild();
+  else speak(`${t('move')} ${coord(nx,ny)}. ${t('facing')}: ${facingName()}.`);
 }
 function moveCursor(dx, dy) {
-  const x = Math.max(0, Math.min(SIZE - 1, state.cursor.x + dx));
-  const y = Math.max(0, Math.min(SIZE - 1, state.cursor.y + dy));
+  const x = Math.max(0, Math.min(state.board.size - 1, state.cursor.x + dx));
+  const y = Math.max(0, Math.min(state.board.size - 1, state.cursor.y + dy));
   state.cursor = { x, y }; renderGrid();
   const cell = cellAt(state.board, x, y); speak(cellDescription(cell));
 }
@@ -313,6 +354,7 @@ function activeRune() {
   if (!state || state.paused || state.over) return;
   if (state.runeUses <= 0) { speak(t('runeEmptyUse')); return; }
   state.runeUses -= 1;
+  playSound('rune-active');
   const cells = threeAheadCells(state.board, state.player, state.facing);
   for (const cell of cells) cell.marked = true;
   renderGame(); speak(t('runeResult') + ' ' + cells.map((cell) => `${coord(cell.x,cell.y)}: ${visibleContents(cell)}.`).join(' '));
@@ -434,6 +476,35 @@ function useInventoryItem(index) {
   if ($('#screen-inventory').hidden === false) renderInventory();
   else showScreen(inventoryModalReturn);
 }
+function openDescriptions() {
+  descriptionReturn = 'game'; state.paused = true; if (currentTrack) currentTrack.pause();
+  renderDescriptions(); showScreen('descriptions'); $('#descriptions-back').focus();
+}
+function renderDescriptions() {
+  const itemEntries = [
+    ['itemStamina','descriptionStamina'], ['itemSalamander','descriptionSalamander'],
+    ['itemBear','descriptionBear'], ['itemHorse','descriptionHorse'],
+  ];
+  const itemList = $('#descriptions-items'); itemList.replaceChildren();
+  for (const [name, description] of itemEntries) { const li=document.createElement('li'); li.textContent=`${t(name)}: ${t(description)}`; itemList.append(li); }
+  const backpack = 5 + state.backpackLevel * 2;
+  const armor = Math.min(30, state.armorLevel * 10);
+  const pickaxeFreeEvery = state.pickaxeLevel ? [5,4,3][Math.min(state.pickaxeLevel - 1,2)] : 0;
+  const equipmentEntries = [
+    ['equipmentBackpack',t('descriptionBackpack').replace('{slots}',backpack)],
+    ['equipmentSuit',t('descriptionSuit').replace('{percent}',armor)],
+    ['equipmentPickaxe',pickaxeFreeEvery ? t('descriptionPickaxeActive').replace('{interval}',pickaxeFreeEvery) : t('descriptionPickaxe')],
+    ['equipmentRune',state.runeLevel ? t('descriptionRuneImproved') : t('descriptionRune')],
+    ['equipmentCompass',state.hasCompass ? (state.compassLevel ? t('descriptionCompassImproved') : t('descriptionCompass')) : t('descriptionCompassMissing')],
+    ['hp',t('descriptionHealth').replace('{value}',state.maxHp)],
+    ['stamina',t('descriptionStaminaMax').replace('{value}',state.maxStamina)],
+  ];
+  const equipmentList=$('#descriptions-equipment'); equipmentList.replaceChildren();
+  for (const [name,description] of equipmentEntries) { const li=document.createElement('li'); li.textContent=`${t(name)}: ${description}`; equipmentList.append(li); }
+}
+function closeDescriptions() {
+  showScreen(descriptionReturn); if (state) { state.paused=false; renderGame(); playLevelTrack(); $('#cell-grid').focus(); }
+}
 function openEquipment() {
   const lines = [
     `${t('equipmentBackpack')}: ${5 + state.backpackLevel * 2} spaces`,
@@ -451,6 +522,7 @@ function backFromModal() {
   if (!$('#dialog-layer').hidden) { $('#dialog-layer').hidden = true; $('#dialog-layer').replaceChildren(); state.paused = false; playLevelTrack(); return; }
   if (!$('#screen-inventory').hidden) { showScreen(inventoryModalReturn); renderGame(); return; }
   if (!$('#screen-equipment').hidden) { showScreen('game'); renderGame(); return; }
+  if (!$('#screen-descriptions').hidden) { closeDescriptions(); return; }
   if (!$('#screen-options-language').hidden || !$('#screen-options-audio').hidden) { showScreen('options'); $('#options-language-button').focus(); return; }
   if (!$('#screen-options').hidden) { showScreen(returnAfterOptions); if (returnAfterOptions === 'game') renderGame(); return; }
   if (!$('#screen-credits').hidden || !$('#screen-exit').hidden || !$('#screen-guild').hidden) { showScreen('menu'); return; }
@@ -482,7 +554,9 @@ function handleAction(action) {
     case 'inventory': openInventory(); break;
     case 'close-inventory': showScreen(inventoryModalReturn); renderGame(); break;
     case 'equipment': openEquipment(); break;
+    case 'descriptions': openDescriptions(); break;
     case 'close-equipment': showScreen('game'); renderGame(); break;
+    case 'close-descriptions': closeDescriptions(); break;
     case 'view-toggle': toggleMode(); break;
     case 'rune': activeRune(); break;
     case 'compass': showCompass(); break;
@@ -521,7 +595,8 @@ function handleKeyDown(event) {
     if (key === 'i') { event.preventDefault(); if (state.mode === 'view') speak(lang === 'en' ? 'Inventory is available in exploration mode.' : 'O inventário fica disponível no modo de exploração.'); else openInventory(); return; }
     if (key === 'e') { event.preventDefault(); openEquipment(); return; }
     if (key === 'c') { speak(`${t('coordinates')}: ${coord(state.player.x,state.player.y)}.`); return; }
-    if (key === 'g') { const treasures=state.inventory.filter((item)=>item.kind==='treasure'); speak(`${t('gold')}: ${state.gold}. ${t('cellTreasure')}: ${treasures.length}.`); return; }
+    if (key === 'g') { const loot=levelLoot(); speak(`${t('levelLoot')}: ${t('gold')}: ${loot.gold}. ${t('cellTreasure')}: ${loot.treasures}, ${t('treasureValue')}: ${loot.treasureValue}.`); return; }
+    if (key === 'd') { event.preventDefault(); openDescriptions(); return; }
     if (key === 'h') { speak(`${t('hp')}: ${state.hp}/${state.maxHp}. ${t('stamina')}: ${state.stamina}/${state.maxStamina}.`); return; }
     if (key === 'l') { speak(`${t('level')}: ${state.level}.`); return; }
     return;

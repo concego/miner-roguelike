@@ -18,8 +18,14 @@ function makeCell(x, y) {
 }
 
 export function generateBoard(level = 1) {
-  const cells = Array.from({ length: SIZE * SIZE }, (_, index) => makeCell(index % SIZE, Math.floor(index / SIZE)));
-  const startIndex = CENTER.y * SIZE + CENTER.x;
+  const tutorial = level === 1;
+  const size = tutorial ? 4 : SIZE;
+  const start = tutorial ? { x: 1, y: 1 } : { ...CENTER };
+  const trapsPerType = tutorial ? 1 : 2;
+  const coinCells = tutorial ? 2 : 5;
+  const treasureCells = tutorial ? 1 : 3;
+  const cells = Array.from({ length: size * size }, (_, index) => makeCell(index % size, Math.floor(index / size)));
+  const startIndex = start.y * size + start.x;
   const available = shuffled(cells.map((_, index) => index).filter((index) => index !== startIndex));
   let cursor = 0;
   const place = (kind, count, extra = {}) => {
@@ -29,11 +35,11 @@ export function generateBoard(level = 1) {
     }
   };
 
-  // Every run shuffles the available positions; the approved first-test counts stay fixed.
-  for (const trap of TRAPS) place('trap', 2, { trap, trapLevel: 1 });
+  // Level one is a compact tutorial map; later levels use the full standard board.
+  for (const trap of TRAPS) place('trap', trapsPerType, { trap, trapLevel: 1 });
   place('exit', 1);
-  place('coins', 5);
-  place('treasure', 3, { rarity: null });
+  place('coins', coinCells);
+  place('treasure', treasureCells, { rarity: null });
   for (const item of CONSUMABLES) place('consumable', 1, { item });
 
   for (const cell of cells) {
@@ -42,7 +48,7 @@ export function generateBoard(level = 1) {
       cell.rarity = roll < 0.6 ? 'common' : roll < 0.9 ? 'uncommon' : 'rare';
     }
   }
-  return { size: SIZE, cells, start: { ...CENTER }, level, seedLabel: Math.random().toString(36).slice(2, 8) };
+  return { size, cells, start, level, tutorial, seedLabel: Math.random().toString(36).slice(2, 8) };
 }
 
 export function cellAt(board, x, y) {

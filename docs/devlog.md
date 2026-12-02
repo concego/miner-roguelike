@@ -44,3 +44,15 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - Validação técnica desta revisão: sintaxe dos módulos JS, teste da cena SVG com DOM simulado (81 tiles e ícones da legenda), integridade de chaves de tradução/IDs/referências sonoras e metadados dos 17 WAVs. Ainda não houve build Vite no navegador, teste em execução, teste com leitor de tela, avaliação visual humana ou avaliação auditiva.
 - Caminhos de reprodução do áudio usam a raiz do documento para servir os WAVs do diretório público, tanto em desenvolvimento quanto no pacote web/Tauri.
 - As alterações são uma atualização do protótipo de teste, não uma release. Ainda exigem build no computador local, teste manual, validação de áudio, NVDA/TalkBack e revisão de acessibilidade/visual.
+
+
+## 2026-12-02 — Tutorial compacto, resgate de estamina e consulta de efeitos
+
+- A música do level e sua retomada foram testadas pelo jogador e consideradas agradáveis/corretas.
+- O level 1 passou a usar um tabuleiro de tutorial aleatório 4×4, começando em célula segura (2,2), com uma armadilha de cada tipo, uma saída, duas células de moedas, um tesouro, um consumível de cada tipo (incluindo Poção de estamina) e três células vazias contando o início. Do level 2 em diante, permanece o tabuleiro aleatório 9×9 com a distribuição já usada nos testes anteriores. A distribuição reduzida do tutorial é provisória.
+- Quando um passo ou escavação conclui deixando estamina em zero, a ação é resolvida e o jogador é enviado à guilda. Preserva-se metade, arredondada para baixo, do ouro ganho no level e metade, arredondada para baixo por tesouro, do valor de venda dos novos tesouros. Consumíveis são mantidos. Morte por saúde zero permanece independente.
+- A consulta G passou a informar apenas ganhos de ouro e tesouros do level corrente; os valores de base acumulados da run não entram no anúncio. O contador se renova ao começar o próximo level.
+- A tecla D (e um botão equivalente) abre uma consulta semântica dos efeitos de consumíveis, equipamento e melhorias, com os valores atuais da partida.
+- Adicionado som próprio para ativação da placa de runas, em receita JSON Genny e WAV.
+- Testes automatizados: 1.000 mapas tutorial e level 2 com dimensão/contagens/início seguro/Poção verificados; política matemática do resgate testada, incluindo isolamento de tesouro anterior; renderizador SVG verificado para o tabuleiro 4×4; sintaxe JavaScript, traduções, IDs e referências de áudio verificadas.
+- Ainda não feito: build Vite completo, teste local após atualizar, validação manual das novas regras, leitor de tela, aparência da grade 4×4 e avaliação sonora do efeito da placa. Nenhuma release foi criada ou publicada.

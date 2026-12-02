@@ -21,7 +21,7 @@
 
 ## Fluxo de exploração e placa de runas acordados
 
-- Cada área (também chamada de level ou nível) é a fase/mapa do jogo: tem um tabuleiro gerado proceduralmente de **9×9 células**, usando como referência o tamanho padrão do Campo Minado iniciante, com armadilhas, tesouros, moedas, consumíveis, células vazias e uma célula que esconde a saída, distribuídos aleatoriamente.
+- O level 1 é um tutorial compacto com tabuleiro **4×4**; a partir do level 2, os mapas usam **9×9 células**, usando como referência o tamanho padrão do Campo Minado iniciante. Em todos há armadilhas, tesouros, moedas, consumíveis, células vazias e uma saída.
 - Não há bloqueios que impeçam o avanço do jogador pelo mapa. Ele pode tentar escavar diretamente até encontrar a saída, sem precisar explorar ou recolher outros conteúdos.
 - Avançar dessa forma é permitido, mas a dificuldade aumenta nos níveis seguintes e o jogador deixa de obter os tesouros que não escavou.
 
@@ -30,7 +30,7 @@
 - O jogador usa um equipamento chamado **placa de runas**, com um efeito passivo e um ativo.
 - **Efeito passivo:** depois que o jogador escava uma célula, a placa analisa as células à frente, à direita e à esquerda do personagem e informa apenas se há perigo entre as células analisadas; não identifica o tipo de perigo nem revela qual célula o contém. O triângulo de análise aponta sempre para a frente do personagem. A placa é a justificativa dentro do mundo para as pistas de proximidade do Campo Minado. Melhorias da placa aumentam a eficiência das informações que ela fornece.
 - **Efeito ativo:** pode ser acionado sem escavar e usa a posição e a orientação atuais do personagem para analisar as células à frente, à direita e à esquerda. O triângulo aponta para a frente do personagem; a placa revela e marca o conteúdo dessas células, sem escavá-las nem ativar seus efeitos.
-- Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso, e os usos voltam quando o jogador finaliza um nível.
+- Os usos do efeito ativo são limitados. A placa inicial tem apenas um uso, e os usos voltam quando o jogador finaliza um nível. O atalho P pode ativá-la sem alternar o modo de visualização, e o efeito tem feedback sonoro.
 - A bússola aponta aproximadamente na direção da saída conforme o jogador se move pelo tabuleiro. O jogo começa sem bússola; quando o jogador a obtiver, poderá consultá-la no modo de visualização. Inicialmente, a indicação não é exata; melhorias tornam a direção indicada mais precisa.
 - O jogador deve escavar até encontrar a saída do nível. Para sair da área, precisa concluir o level ou falhar nele.
 - Se a vida do personagem chegar a zero, ele morre e a run termina. Ainda não foi decidido o que, entre os itens, recursos e progresso obtidos na run, permanece ou é perdido após a morte.
@@ -101,14 +101,15 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **Enter:** confirma a opção selecionada em menus; com o inventário aberto, usa o consumível selecionado.
 - **Esc:** retorna ao menu anterior; durante a partida, abre o menu de pausa com as opções **Opções**, **Continuar** e **Sair**.
 - **Tab:** alterna entre exploração e visualização.
-- **P:** ativa a placa de runas em qualquer modo para revelar e marcar o conteúdo das três células no triângulo à frente, à direita e à esquerda do personagem; não escava nem ativa os efeitos das células.
+- **P:** ativa a placa de runas em qualquer modo para revelar e marcar o conteúdo das três células no triângulo à frente, à direita e à esquerda do personagem; não escava nem ativa os efeitos das células. A ativação tem efeito sonoro próprio.
 - **N:** no modo de visualização, consulta a bússola, caso o jogador já a tenha obtido.
 - **I:** abre o inventário de consumíveis.
 - **C:** consulta a coordenada atual.
-- **G:** consulta o ouro e os tesouros atuais.
+- **G:** anuncia somente o ouro e os tesouros obtidos no level atual, incluindo o valor de venda dos tesouros; não anuncia o saldo acumulado de outros levels.
 - **H:** consulta a saúde e a estamina atuais.
 - **L:** consulta o level atual.
 - **E:** abre um menu de consulta que mostra os equipamentos e upgrades atuais; não permite alterá-los.
+- **D:** abre a consulta dos efeitos de consumíveis, equipamentos e melhorias disponíveis na partida.
 
 ## Direção de interface e apresentação visual acordada
 
@@ -139,11 +140,23 @@ A lista de equipamentos pode ser ampliada futuramente.
 - Não haverá falas sintetizadas no jogo; os textos serão apresentados para leitura pelo leitor de tela.
 - As receitas e os WAVs do primeiro protótipo foram gerados e estão integrados. Ainda faltam teste auditivo do jogador e validação da mixagem; a música de menu e guilda continua pendente.
 
+## Resgate ao zerar estamina
+
+- Quando a estamina chega a zero após concluir um passo ou uma escavação, o jogador é resgatado para a guilda em vez de morrer por falta de estamina.
+- O resgate preserva metade (arredondada para baixo) do ouro obtido no level e reduz pela metade (arredondada para baixo, por tesouro) o valor de venda dos novos tesouros. Consumíveis coletados não são cortados pelo resgate.
+- O atalho **G** acompanha apenas os ganhos do level corrente; ao iniciar outro level, seu contador começa novamente.
+- A perda de saúde até zero continua sendo uma condição independente que encerra a run.
+
 ## Base inicial de balanceamento para testes
 
 Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade, não números finais. Devem ser revistos conforme os resultados dos testes.
 
 ### Geração do primeiro tabuleiro de teste
+
+### Configuração atual do tutorial compacto
+
+- O level 1 usa uma grade **4×4** com posição inicial segura em (2, 2) e conteúdos embaralhados. Nos levels a partir do 2, volta a grade 9×9 e a distribuição padrão abaixo.
+- Na implementação atual do tutorial há uma armadilha de cada tipo, uma saída, duas células de moedas, um tesouro e um consumível de cada tipo (garantindo uma Poção de estamina); três células ficam vazias, contando a posição inicial segura. Essa proporção compacta é configuração de teste e ainda pode ser revista.
 
 - O tabuleiro tem **9×9 células**, com o jogador iniciando no centro em uma célula vazia e segura.
 - A posição da saída e dos conteúdos é sorteada novamente para cada level; por enquanto não há mapas predefinidos ou padrões fixos.
