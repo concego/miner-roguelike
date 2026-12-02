@@ -82,4 +82,13 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Efeitos ativos:** células congeladas exibem marcação provisória até descongelarem; a área de veneno é marcada enquanto a zona de veneno existir. As marcas são limpas pelo próprio estado de efeito, sem persistência após o fim dele. Armadilhas de dano e fogo não mantêm um efeito de área depois da resolução imediata; fogo deixa as células queimadas/reveladas.
 - **Acessibilidade:** a descrição das células informa quando já foram escavadas, reveladas pelo tremor ou estão em área ativa. A recusa de escavação repetida é anunciada em português e inglês.
 - **Verificação:** sintaxe dos módulos e teste de regras de escavação, marcações e 1.000 mapas gerados passaram. Suítes existentes de saída, composição de mapas, resgate, SVG e dano também passaram. Teste manual no navegador e validação com leitor de tela continuam pendentes.
-- **Nenhuma release foi criada ou publicada.**
+- **Nenhuma release foi criada ou publicada até este ponto do histórico.**
+
+## 2026-12-02 — Releases iniciais
+
+- Anderson informou que testou o estado atual e autorizou a criação das três releases iniciais.
+- O repositório foi tornado público, conforme autorização de Anderson.
+- Criadas `v0.1.0` (Distribuição), `v0.1.0-test` (Teste) e `v0.1.0-backup` (Backup). Todas partem do código do commit testado `455d0416b50851fb74267415f05a5fec5e91f982`.
+- Para manter documentos internos fora dos arquivos de release, as três tags apontam para o snapshot `2c7769a80230b056e2f8fdf56b952a29781cd19d`: o mesmo README e diretório do protótipo, sem a pasta `docs/`. Esse commit de snapshot não foi colocado na branch `main`.
+- Teste e Backup são releases marcadas como pré-lançamento; Distribuição é a release principal. O GitHub fornece arquivos-fonte ZIP/TAR; não há executáveis de Windows ou Android anexados.
+- Os documentos internos continuam no repositório público e podem ser consultados na branch `main`; estão excluídos apenas dos snapshots/arquivos das releases. A política futura para avançar cada canal continua pendente.

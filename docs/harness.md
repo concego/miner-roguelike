@@ -17,7 +17,10 @@ Estas regras orientam o trabalho no repositório e nos testes locais do Miner Ro
   - **Distribuição:** versão destinada ao público.
   - **Teste:** versão de trabalho para implementar e testar funcionalidades novas que possam oferecer risco ao código.
   - **Backup:** reset seguro para recuperação caso algo dê errado.
-- Não misture as finalidades dessas três releases. A estratégia técnica para criá-las, atualizá-las e manter seus backups ainda depende de decisão explícita de Anderson.
+- Não misture as finalidades dessas três releases. Releases do GitHub usam tags `vX.Y.Z` para Distribuição, `vX.Y.Z-test` para Teste e `vX.Y.Z-backup` para Backup.
+- Cada release deve apontar para um snapshot de código que preserve o estado de teste escolhido, mas exclua a pasta `docs/`, destinada a documentos internos. A branch principal pode manter a documentação interna; ela não deve entrar nos arquivos-fonte ZIP/TAR das releases.
+- A primeira criação usou o mesmo código testado como base para as três finalidades; Teste e Backup são marcadas como pré-lançamentos, e Distribuição como a release principal. Releases iniciais são de código-fonte, sem binários instaláveis.
+- A política de quando avançar a Distribuição, atualizar o Backup e sincronizar os canais continua pendente de decisão explícita de Anderson.
 
 ## Testes locais e CMD
 
