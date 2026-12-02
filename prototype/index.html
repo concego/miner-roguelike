@@ -127,7 +127,6 @@
             <div class="quick-controls">
               <button type="button" data-action="inventory" id="inventory-button"></button>
               <button type="button" data-action="equipment" id="equipment-button"></button>
-              <button type="button" data-action="descriptions" id="descriptions-button"></button>
             </div>
           </aside>
         </div>
@@ -136,9 +135,8 @@
       <div id="screen-exit" class="screen" hidden><section class="panel"><h1 id="exit-title"></h1><p id="exit-copy"></p><button data-action="back" id="exit-back"></button></section></div>
       <div id="screen-guild" class="screen" hidden><section class="panel guild-panel"><h1 id="guild-title"></h1><p id="guild-summary"></p><div id="guild-upgrades" class="upgrade-list"></div><div class="button-row"><button type="button" data-action="continue-level" id="guild-continue"></button><button type="button" data-action="return-menu" id="guild-menu"></button></div></section></div>
       <div id="screen-pause" class="screen modal-screen" hidden><section class="panel menu-panel" aria-labelledby="pause-title"><h1 id="pause-title"></h1><nav class="menu-list"><button type="button" data-action="pause-options" id="pause-options"></button><button type="button" data-action="resume" id="pause-resume"></button><button type="button" data-action="quit-run" id="pause-quit"></button></nav></section></div>
-      <div id="screen-inventory" class="screen modal-screen" hidden><section class="panel" aria-labelledby="inventory-title"><h1 id="inventory-title"></h1><p id="inventory-capacity"></p><div id="inventory-list" class="menu-list"></div><button type="button" data-action="close-inventory" id="inventory-back"></button></section></div>
-      <div id="screen-equipment" class="screen modal-screen" hidden><section class="panel" aria-labelledby="equipment-title"><h1 id="equipment-title"></h1><div id="equipment-list"></div><button type="button" data-action="close-equipment" id="equipment-back"></button></section></div>
-      <div id="screen-descriptions" class="screen modal-screen" hidden><section class="panel descriptions-panel" aria-labelledby="descriptions-title"><h1 id="descriptions-title"></h1><p id="descriptions-help"></p><h2 id="descriptions-items-title"></h2><ul id="descriptions-items"></ul><h2 id="descriptions-equipment-title"></h2><ul id="descriptions-equipment"></ul><button type="button" data-action="close-descriptions" id="descriptions-back"></button></section></div>
+      <div id="screen-inventory" class="screen modal-screen" hidden><section class="panel" aria-labelledby="inventory-title"><h1 id="inventory-title"></h1><p id="inventory-capacity"></p><p id="inventory-help"></p><div id="inventory-list" class="menu-list"></div><button type="button" data-action="close-inventory" id="inventory-back"></button></section></div>
+      <div id="screen-equipment" class="screen modal-screen" hidden><section class="panel" aria-labelledby="equipment-title"><h1 id="equipment-title"></h1><p id="equipment-help"></p><div id="equipment-list"></div><button type="button" data-action="close-equipment" id="equipment-back"></button></section></div>
       <div id="live-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
     <script type="module" src="/src/main.js"></script>

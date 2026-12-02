@@ -21,11 +21,10 @@ let usedRunes = 0;
 let cellElements = [];
 let inventoryModalReturn = 'game';
 let lastPoisonSourceAction = 0;
-let descriptionReturn = 'game';
 let boardScene;
 let lastFocusedControl = null;
 
-const screens = ['language','menu','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment','descriptions'];
+const screens = ['language','menu','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment'];
 const t = (key) => strings[lang]?.[key] ?? strings['pt-BR'][key] ?? key;
 function persistPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch {} }
 function speak(message) {
@@ -158,7 +157,7 @@ function applyStrings() {
   $('#main-menu').setAttribute('aria-label', t('mainMenuLabel'));
   $('#options-categories').setAttribute('aria-label', t('optionsCategories'));
   $('.status-strip').setAttribute('aria-label', t('playerStatus'));
-  const labels = { 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'board-legend-title':'boardLegend', 'options-language-button':'languageCategory', 'options-audio-button':'audioCategory', 'language-category-title':'languageCategory', 'language-option-title':'language', 'audio-category-title':'audioCategory', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'language-category-back':'back', 'audio-category-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'descriptions-button':'descriptionsButton', 'inventory-title':'inventoryTitle', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-back':'back', 'descriptions-title':'descriptionsTitle', 'descriptions-help':'descriptionsHelp', 'descriptions-items-title':'descriptionItemsHeading', 'descriptions-equipment-title':'descriptionEquipmentHeading', 'descriptions-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
+  const labels = { 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'board-legend-title':'boardLegend', 'options-language-button':'languageCategory', 'options-audio-button':'audioCategory', 'language-category-title':'languageCategory', 'language-option-title':'language', 'audio-category-title':'audioCategory', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'language-category-back':'back', 'audio-category-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'inventory-title':'inventoryTitle', 'inventory-help':'descriptionHint', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-help':'descriptionHint', 'equipment-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
   for (const [id, key] of Object.entries(labels)) { const el = document.getElementById(id); if (el) el.textContent = t(key); }
   renderBoardLegend();
   $('#music-volume').value = String(prefs.musicVolume); $('#sfx-volume').value = String(prefs.sfxVolume);
@@ -429,9 +428,10 @@ function renderGuild() {
     const cost = upgradeCost(level + 1);
     const button = document.createElement('button'); button.type='button'; button.className='upgrade-card';
     button.textContent=`${t(def.item)} ${level} → ${level+1}: ${def.desc} — ${cost} ${t('gold')}`;
-    button.disabled=state.gold<cost;
+    button.dataset.effectName=t(def.item); button.dataset.effectDescription=def.desc;
+    button.setAttribute('aria-disabled', String(state.gold < cost));
     button.addEventListener('click',()=>{
-      if(state.gold<cost)return;
+      if(state.gold<cost) { speak(t('notEnoughGold')); return; }
       state.gold-=cost; def.apply(); playSound('collect'); speak(`${t(def.item)}: ${def.desc}. ${t('gold')}: ${state.gold}.`); enterGuild();
     });
     wrap.append(button);
@@ -454,6 +454,7 @@ function renderInventory() {
   usableItems.forEach(({item,index}, visibleIndex) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'inventory-entry';
     b.textContent = itemLabel(item.item);
+    b.dataset.inventoryIndex = String(index);
     b.setAttribute('aria-current', String(visibleIndex === inventorySelection)); b.addEventListener('focus', () => { inventorySelection = visibleIndex; });
     b.addEventListener('click', () => { inventorySelection = visibleIndex; useInventoryItem(index); }); list.append(b);
   });
@@ -476,53 +477,50 @@ function useInventoryItem(index) {
   if ($('#screen-inventory').hidden === false) renderInventory();
   else showScreen(inventoryModalReturn);
 }
-function openDescriptions() {
-  descriptionReturn = 'game'; state.paused = true; if (currentTrack) currentTrack.pause();
-  renderDescriptions(); showScreen('descriptions'); $('#descriptions-back').focus();
+function describeItem(item) {
+  const descriptions = {
+    staminaPotion: 'descriptionStamina', salamander: 'descriptionSalamander',
+    bear: 'descriptionBear', horse: 'descriptionHorse',
+  };
+  return item?.kind === 'consumable' ? t(descriptions[item.item] || 'actionBlocked') : null;
 }
-function renderDescriptions() {
-  const itemEntries = [
-    ['itemStamina','descriptionStamina'], ['itemSalamander','descriptionSalamander'],
-    ['itemBear','descriptionBear'], ['itemHorse','descriptionHorse'],
-  ];
-  const itemList = $('#descriptions-items'); itemList.replaceChildren();
-  for (const [name, description] of itemEntries) { const li=document.createElement('li'); li.textContent=`${t(name)}: ${t(description)}`; itemList.append(li); }
-  const backpack = 5 + state.backpackLevel * 2;
-  const armor = Math.min(30, state.armorLevel * 10);
-  const pickaxeFreeEvery = state.pickaxeLevel ? [5,4,3][Math.min(state.pickaxeLevel - 1,2)] : 0;
-  const equipmentEntries = [
-    ['equipmentBackpack',t('descriptionBackpack').replace('{slots}',backpack)],
-    ['equipmentSuit',t('descriptionSuit').replace('{percent}',armor)],
-    ['equipmentPickaxe',pickaxeFreeEvery ? t('descriptionPickaxeActive').replace('{interval}',pickaxeFreeEvery) : t('descriptionPickaxe')],
-    ['equipmentRune',state.runeLevel ? t('descriptionRuneImproved') : t('descriptionRune')],
-    ['equipmentCompass',state.hasCompass ? (state.compassLevel ? t('descriptionCompassImproved') : t('descriptionCompass')) : t('descriptionCompassMissing')],
-    ['hp',t('descriptionHealth').replace('{value}',state.maxHp)],
-    ['stamina',t('descriptionStaminaMax').replace('{value}',state.maxStamina)],
-  ];
-  const equipmentList=$('#descriptions-equipment'); equipmentList.replaceChildren();
-  for (const [name,description] of equipmentEntries) { const li=document.createElement('li'); li.textContent=`${t(name)}: ${description}`; equipmentList.append(li); }
-}
-function closeDescriptions() {
-  showScreen(descriptionReturn); if (state) { state.paused=false; renderGame(); playLevelTrack(); $('#cell-grid').focus(); }
+function describeFocusedEffect() {
+  if (currentScreen() === 'inventory') {
+    const index = Number(document.activeElement?.dataset?.inventoryIndex);
+    const item = Number.isInteger(index) ? state.inventory[index] : null;
+    if (item?.kind === 'consumable') { speak(`${itemLabel(item.item)}. ${describeItem(item)}`); return; }
+  }
+  const focused = document.activeElement?.closest?.('[data-effect-description]');
+  if (focused) { speak(`${focused.dataset.effectName || focused.textContent}. ${focused.dataset.effectDescription}`); return; }
+  speak(t('descriptionHint'));
 }
 function openEquipment() {
-  const lines = [
-    `${t('equipmentBackpack')}: ${5 + state.backpackLevel * 2} spaces`,
-    `${t('equipmentSuit')}: ${Math.min(30,state.armorLevel*10)}%`,
-    `${t('equipmentPickaxe')}: ${state.pickaxeLevel ? `${[5,4,3][Math.min(state.pickaxeLevel-1,2)]}` : '1'} / 1`,
-    `${t('equipmentRune')}: ${state.runeLevel}`,
-    `${t('equipmentCompass')}: ${state.hasCompass ? t('compass') : t('compassUnavailable')}`,
+  const backpack = 5 + state.backpackLevel * 2;
+  const armor = Math.min(30, state.armorLevel * 10);
+  const interval = state.pickaxeLevel ? [5,4,3][Math.min(state.pickaxeLevel - 1, 2)] : 0;
+  const entries = [
+    ['equipmentBackpack', `${backpack} ${t('inventorySlots')}`, t('descriptionBackpack').replace('{slots}',backpack)],
+    ['equipmentSuit', `${armor}%`, t('descriptionSuit').replace('{percent}',armor)],
+    ['equipmentPickaxe', interval ? `${t('every')} ${interval}` : '1 / 1', interval ? t('descriptionPickaxeActive').replace('{interval}',interval) : t('descriptionPickaxe')],
+    ['equipmentRune', `${state.runeLevel}`, state.runeLevel ? t('descriptionRuneImproved') : t('descriptionRune')],
+    ['equipmentCompass', state.hasCompass ? t('compass') : t('compassUnavailable'), state.hasCompass ? (state.compassLevel ? t('descriptionCompassImproved') : t('descriptionCompass')) : t('descriptionCompassMissing')],
+    ['hp', `${state.maxHp}`, t('descriptionHealth').replace('{value}',state.maxHp)],
+    ['stamina', `${state.maxStamina}`, t('descriptionStaminaMax').replace('{value}',state.maxStamina)],
   ];
   $('#equipment-title').textContent = t('equipmentTitle'); $('#equipment-list').replaceChildren();
-  for (const line of lines) { const p = document.createElement('p'); p.className = 'equipment-entry'; p.textContent = line; $('#equipment-list').append(p); }
-  showScreen('equipment');
+  for (const [name,value,description] of entries) {
+    const button = document.createElement('button'); button.type='button'; button.className='equipment-entry';
+    button.textContent=`${t(name)}: ${value}`; button.dataset.effectName=t(name); button.dataset.effectDescription=description;
+    button.addEventListener('click',()=>speak(`${t(name)}. ${description}`));
+    $('#equipment-list').append(button);
+  }
+  showScreen('equipment'); $('#equipment-list button')?.focus();
 }
 function openOptions(from = 'menu') { returnAfterOptions = from; showScreen('options'); $('#options-language-button').focus(); }
 function backFromModal() {
   if (!$('#dialog-layer').hidden) { $('#dialog-layer').hidden = true; $('#dialog-layer').replaceChildren(); state.paused = false; playLevelTrack(); return; }
   if (!$('#screen-inventory').hidden) { showScreen(inventoryModalReturn); renderGame(); return; }
   if (!$('#screen-equipment').hidden) { showScreen('game'); renderGame(); return; }
-  if (!$('#screen-descriptions').hidden) { closeDescriptions(); return; }
   if (!$('#screen-options-language').hidden || !$('#screen-options-audio').hidden) { showScreen('options'); $('#options-language-button').focus(); return; }
   if (!$('#screen-options').hidden) { showScreen(returnAfterOptions); if (returnAfterOptions === 'game') renderGame(); return; }
   if (!$('#screen-credits').hidden || !$('#screen-exit').hidden || !$('#screen-guild').hidden) { showScreen('menu'); return; }
@@ -554,9 +552,7 @@ function handleAction(action) {
     case 'inventory': openInventory(); break;
     case 'close-inventory': showScreen(inventoryModalReturn); renderGame(); break;
     case 'equipment': openEquipment(); break;
-    case 'descriptions': openDescriptions(); break;
     case 'close-equipment': showScreen('game'); renderGame(); break;
-    case 'close-descriptions': closeDescriptions(); break;
     case 'view-toggle': toggleMode(); break;
     case 'rune': activeRune(); break;
     case 'compass': showCompass(); break;
@@ -594,15 +590,16 @@ function handleKeyDown(event) {
     if (key === 'n') { event.preventDefault(); showCompass(); return; }
     if (key === 'i') { event.preventDefault(); if (state.mode === 'view') speak(lang === 'en' ? 'Inventory is available in exploration mode.' : 'O inventário fica disponível no modo de exploração.'); else openInventory(); return; }
     if (key === 'e') { event.preventDefault(); openEquipment(); return; }
+    if (key === 'd') { event.preventDefault(); describeFocusedEffect(); return; }
     if (key === 'c') { speak(`${t('coordinates')}: ${coord(state.player.x,state.player.y)}.`); return; }
     if (key === 'g') { const loot=levelLoot(); speak(`${t('levelLoot')}: ${t('gold')}: ${loot.gold}. ${t('cellTreasure')}: ${loot.treasures}, ${t('treasureValue')}: ${loot.treasureValue}.`); return; }
-    if (key === 'd') { event.preventDefault(); openDescriptions(); return; }
     if (key === 'h') { speak(`${t('hp')}: ${state.hp}/${state.maxHp}. ${t('stamina')}: ${state.stamina}/${state.maxStamina}.`); return; }
     if (key === 'l') { speak(`${t('level')}: ${state.level}.`); return; }
     return;
   }
   if (key === 'arrowup') { event.preventDefault(); focusMenu(-1); return; }
   if (key === 'arrowdown') { event.preventDefault(); focusMenu(1); return; }
+  if (key === 'd' && state && ['inventory','equipment','guild'].includes(screen)) { event.preventDefault(); describeFocusedEffect(); return; }
   if (key === 'enter' && screen === 'inventory') { event.preventDefault(); const visible = [...$('#inventory-list').querySelectorAll('button')]; visible[Math.min(inventorySelection, visible.length - 1)]?.click(); return; }
   if (key === 'enter' && screen === 'game') { return; }
 }

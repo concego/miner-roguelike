@@ -109,7 +109,7 @@ A lista de equipamentos pode ser ampliada futuramente.
 - **H:** consulta a saúde e a estamina atuais.
 - **L:** consulta o level atual.
 - **E:** abre um menu de consulta que mostra os equipamentos e upgrades atuais; não permite alterá-los.
-- **D:** abre a consulta dos efeitos de consumíveis, equipamentos e melhorias disponíveis na partida.
+- **D:** anuncia o efeito do consumível, equipamento ou melhoria que estiver selecionado/em foco; não abre uma tela separada. No inventário, descreve o consumível focado; na tela de equipamentos ou na guilda, descreve o equipamento ou melhoria focados.
 
 ## Direção de interface e apresentação visual acordada
 
