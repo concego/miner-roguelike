@@ -14,7 +14,7 @@ function shuffled(items) {
 }
 
 function makeCell(x, y) {
-  return { x, y, kind: 'empty', revealed: false, burned: false, marked: false, frozenTurns: 0, contentsCollected: false, trapTriggered: false, trapLevel: 1 };
+  return { x, y, kind: 'empty', revealed: false, dug: false, tremorMarked: false, burned: false, marked: false, frozenTurns: 0, contentsCollected: false, trapTriggered: false, trapLevel: 1 };
 }
 
 export function generateBoard(level = 1) {
@@ -53,6 +53,10 @@ export function generateBoard(level = 1) {
 
 export function isExitCell(cell) {
   return cell?.kind === 'exit';
+}
+
+export function canDigCell(cell) {
+  return Boolean(cell) && !cell.dug;
 }
 
 export function cellAt(board, x, y) {

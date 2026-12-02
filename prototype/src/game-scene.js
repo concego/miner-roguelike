@@ -52,9 +52,11 @@ export default class BoardScene {
     for (const cell of cells) {
       const x = margin + cell.x * (tile + gap), y = margin + cell.y * (tile + gap);
       const shown = cell.revealed || cell.marked;
+      const inPoisonZone = (model.poisonZones || []).some((zone) => Math.abs(zone.x - cell.x) + Math.abs(zone.y - cell.y) <= zone.radius);
+      const activeTrapArea = cell.frozenTurns > 0 || inPoisonZone;
       const type = cell.kind === 'trap' ? cell.trap : cell.kind;
       const color = cell.burned ? COLORS.burned : cell.frozenTurns > 0 ? '#2a6176' : shown ? (cell.kind === 'empty' ? COLORS.emptyDug : COLORS[type] || COLORS.emptyDug) : 'url(#cavern-tile)';
-      const tileGroup = make('g', { class: `svg-cell${shown ? ' is-revealed' : ''}${cell.frozenTurns ? ' is-frozen' : ''}${cell.marked ? ' is-marked' : ''}` });
+      const tileGroup = make('g', { class: `svg-cell${shown ? ' is-revealed' : ''}${cell.dug ? ' is-dug' : ''}${cell.tremorMarked ? ' is-tremor-marked' : ''}${activeTrapArea ? ' is-active-trap-area' : ''}${inPoisonZone ? ' is-poisoned' : ''}${cell.frozenTurns ? ' is-frozen' : ''}${cell.marked ? ' is-marked' : ''}` });
       tileGroup.append(make('rect', { x: x + 2, y: y + 7, width: tile - 5, height: tile - 5, rx: 13, fill: '#050b10', opacity: '.72' }));
       tileGroup.append(make('rect', { x, y, width: tile - 5, height: tile - 5, rx: 13, fill: color, stroke: shown ? '#9fc3d1' : '#456474', 'stroke-width': shown ? 3 : 2 }));
       if (!shown && !cell.frozenTurns) {
@@ -67,6 +69,16 @@ export default class BoardScene {
         tileGroup.append(make('path', { d:`M${cx} ${cy-16} L${cx} ${cy+16} M${cx-14} ${cy-8} L${cx+14} ${cy+8} M${cx-14} ${cy+8} L${cx+14} ${cy-8}`, stroke:'#b8f0ff', 'stroke-width':5, 'stroke-linecap':'round' }));
       }
       if (cell.clueDanger) tileGroup.append(make('rect', { x:x+5,y:y+5,width:tile-15,height:tile-15,rx:10,fill:'none',stroke:'#ff8173','stroke-width':7 }));
+      if (activeTrapArea) {
+        const hazardColor = cell.frozenTurns > 0 ? '#a9efff' : '#c9f58b';
+        tileGroup.append(make('rect', { x:x+8,y:y+8,width:tile-21,height:tile-21,rx:11,fill:'none',stroke:hazardColor,'stroke-width':7,'stroke-dasharray':'14 9' }));
+      }
+      if (cell.tremorMarked) tileGroup.append(make('rect', { x:x+11,y:y+11,width:tile-27,height:tile-27,rx:9,fill:'none',stroke:COLORS.tremor,'stroke-width':7,'stroke-dasharray':'5 7' }));
+      if (cell.dug) {
+        const bx=x+tile*.78, by=y+tile*.22;
+        tileGroup.append(make('circle',{cx:bx,cy:by,r:tile*.095,fill:'#10221f',stroke:'#b7f0d9','stroke-width':3}));
+        tileGroup.append(make('path',{d:`M${bx-tile*.045} ${by} L${bx-tile*.01} ${by+tile*.035} L${bx+tile*.055} ${by-tile*.045}`,fill:'none',stroke:'#d5ffeb','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'}));
+      }
       if (model.cursor?.x===cell.x && model.cursor?.y===cell.y && model.mode==='view') tileGroup.append(make('rect',{x:x+5,y:y+5,width:tile-15,height:tile-15,rx:10,fill:'none',stroke:'#69e9c2','stroke-width':6,'stroke-dasharray':'12 8'}));
       this.tiles.append(tileGroup);
     }

@@ -72,3 +72,14 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Correção:** a escavação calcula `foundExitThisDig` a partir da célula que está sendo escavada naquele momento; a opção de saída só aparece para aquela ação. Removido o indicador persistente da run.
 - **Verificação:** testes em 1.000 mapas confirmaram que há uma única célula de saída e só ela aciona o gatilho; verificações de sintaxe e suítes anteriores também passaram. O teste manual no navegador ainda está pendente.
 - **Nenhuma release foi criada ou publicada.**
+
+
+## 2026-12-02 — Marcação persistente e temporária das células do mapa
+
+- **Pedido:** células escavadas permanecem marcadas e não podem ser escavadas de novo; saída descoberta permanece marcada; áreas reveladas pelo tremor ficam marcadas; áreas de efeito das demais armadilhas recebem marcação provisória enquanto ativas.
+- **Implementação:** cada célula agora registra se foi escavada. A tentativa de escavar novamente é barrada antes de consumir estamina ou turno. A saída usa a mesma marcação persistente de escavada/descoberta e continua visível se o jogador permanecer no level.
+- **Tremor:** além de revelar as células afetadas, deixa nelas uma marcação visual persistente e um estado anunciado ao percorrer o mapa.
+- **Efeitos ativos:** células congeladas exibem marcação provisória até descongelarem; a área de veneno é marcada enquanto a zona de veneno existir. As marcas são limpas pelo próprio estado de efeito, sem persistência após o fim dele. Armadilhas de dano e fogo não mantêm um efeito de área depois da resolução imediata; fogo deixa as células queimadas/reveladas.
+- **Acessibilidade:** a descrição das células informa quando já foram escavadas, reveladas pelo tremor ou estão em área ativa. A recusa de escavação repetida é anunciada em português e inglês.
+- **Verificação:** sintaxe dos módulos e teste de regras de escavação, marcações e 1.000 mapas gerados passaram. Suítes existentes de saída, composição de mapas, resgate, SVG e dano também passaram. Teste manual no navegador e validação com leitor de tela continuam pendentes.
+- **Nenhuma release foi criada ou publicada.**

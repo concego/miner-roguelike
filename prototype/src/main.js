@@ -1,5 +1,5 @@
 import BoardScene from './game-scene.js';
-import { generateBoard, cellAt, isExitCell, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
+import { generateBoard, cellAt, isExitCell, canDigCell, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
 import { salvageHalfLoot } from './economy.js';
 import { TRAP_BASE_DAMAGE, effectiveDamage } from './combat.js';
 import { strings } from './i18n.js';
@@ -74,12 +74,18 @@ function visibleContents(cell) {
   if (cell.kind === 'exit') return t('cellExit');
   return t('cellEmpty');
 }
+function cellHasActiveTrapMark(cell) {
+  return cell.frozenTurns > 0 || state.poisonZones.some((zone) => Math.abs(zone.x - cell.x) + Math.abs(zone.y - cell.y) <= zone.radius);
+}
 function cellDescription(cell) {
   const parts = [`${lang === 'en' ? 'Row' : 'Linha'} ${cell.y + 1}, ${lang === 'en' ? 'column' : 'coluna'} ${cell.x + 1}`];
   if (cell.x === state.player.x && cell.y === state.player.y) parts.push(t('playerHere'));
   if (cell.revealed || cell.marked) parts.push(visibleContents(cell));
-  else parts.push(lang === 'en' ? 'not dug' : 'não escavada');
+  else parts.push(t('cellNotDug'));
+  if (cell.dug) parts.push(t('cellDug'));
+  if (cell.tremorMarked) parts.push(t('cellTremorMarked'));
   if (cell.frozenTurns > 0) parts.push(t('cellFrozen'));
+  else if (cellHasActiveTrapMark(cell)) parts.push(t('cellActiveTrapArea'));
   if (cell.clueDanger) parts.push(t('clueDanger'));
   return parts.join(', ');
 }
@@ -105,7 +111,7 @@ function renderGrid() {
     const el = cellElements[cell.y * state.board.size + cell.x];
     el.setAttribute('aria-label', cellDescription(cell));
     el.setAttribute('aria-selected', String(state.cursor.x === cell.x && state.cursor.y === cell.y));
-    el.className = `cell-hit${cell.revealed ? ' revealed' : ''}${cell.marked ? ' marked' : ''}${cell.frozenTurns ? ' frozen-cell' : ''}${cell.clueDanger ? ' danger-clue' : ''}${state.player.x === cell.x && state.player.y === cell.y ? ' player-cell' : ''}${state.mode === 'view' && state.cursor.x === cell.x && state.cursor.y === cell.y ? ' cursor-cell' : ''}`;
+    el.className = `cell-hit${cell.revealed ? ' revealed' : ''}${cell.dug ? ' dug' : ''}${cell.tremorMarked ? ' tremor-marked' : ''}${cell.marked ? ' marked' : ''}${cellHasActiveTrapMark(cell) ? ' active-trap-area' : ''}${cell.frozenTurns ? ' frozen-cell' : ''}${cell.clueDanger ? ' danger-clue' : ''}${state.player.x === cell.x && state.player.y === cell.y ? ' player-cell' : ''}${state.mode === 'view' && state.cursor.x === cell.x && state.cursor.y === cell.y ? ' cursor-cell' : ''}`;
   }
   const cursorCell = cellAt(state.board, state.cursor.x, state.cursor.y);
   grid.setAttribute('aria-activedescendant', cursorCell ? `cell-${cursorCell.y}-${cursorCell.x}` : '');
@@ -307,7 +313,9 @@ function triggerTrap(cell) {
     for (const target of near) { revealCell(target); burnContents(target); }
     message = `${t('trapFire')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   } else if (cell.trap === 'tremor') {
-    const damage = applyDamage(TRAP_BASE_DAMAGE.tremor); playSound('trap-tremor'); for (const target of near) revealCell(target); message = `${t('trapTremor')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
+    const damage = applyDamage(TRAP_BASE_DAMAGE.tremor); playSound('trap-tremor');
+    for (const target of near) { revealCell(target); target.tremorMarked = true; }
+    message = `${t('trapTremor')} ${damageReport(damage)} ${t('hp')}: ${state.hp}.`;
   }
   return message;
 }
@@ -316,10 +324,11 @@ function digCurrent() {
   if (state.mode !== 'explore') { speak(lang === 'en' ? 'Viewing mode only allows map observation and information queries.' : 'No modo de visualização, só é possível observar o mapa e consultar informações.'); return; }
   const cell = cellAt(state.board, state.player.x, state.player.y);
   if (!cell) return;
+  if (!canDigCell(cell)) { speak(t('cellAlreadyDug')); return; }
   if (cell.frozenTurns > 0) { speak(lang === 'en' ? 'This cell is frozen. Use the bear elixir to dig it.' : 'Esta célula está congelada. Use o Elixir do urso para escavá-la.'); return; }
   if (!consumeCost('dig')) return;
   const foundExitThisDig = isExitCell(cell);
-  cell.revealed = true; cell.marked = false; playSound('dig');
+  cell.revealed = true; cell.dug = true; cell.marked = false; playSound('dig');
   let result = `${t('dig')} ${coord(cell.x, cell.y)}. `;
   if (cell.kind === 'trap') result += `${triggerTrap(cell)} `;
   else if (foundExitThisDig) { playSound('dig-exit'); result += t('foundExit'); }
