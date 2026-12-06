@@ -126,3 +126,13 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Evidência:** após atualizar o clone para o commit `89594544b5004f9af29b17a08fb78cbfc5db4db3`, Anderson testou o fluxo da guilda e informou: “Perfeito, tudo funciona como deveria”.
 - Isso valida o teste manual por Anderson da mudança de guilda descrita na entrada anterior: menu por personagem, apresentação dos diálogos e serviços, estoque de consumíveis da Wanda e transações dos demais personagens.
 - O feedback foi usado para autorizar a atualização do README e das releases de Distribuição e Backup. A release Teste não será alterada. A compilação Vite não foi executada por nós nesta etapa; não há afirmação adicional sobre build ou validação independente de leitor de tela.
+
+
+## 2026-12-06 — Criação de personagem e retratos SVG
+
+- **Pedido:** Novo jogo deve abrir criação breve de personagem com nome, gênero e escolha entre avatares com descrição e variantes femininas/masculinas; também foram especificadas as aparências dos quatro NPCs e a alteração de Kara para Karha.
+- **Fluxo implementado:** Novo jogo abre um formulário antes de gerar o tutorial. Nome é obrigatório (máximo 24 caracteres). Gênero oferece Feminino ou Masculino. A lista apresenta raposa, humano, anão e canário com retrato SVG e descrição; trocar gênero redesenha todas as variantes. Nome, gênero e avatar são guardados no estado e preservados ao avançar de level; o perfil aparece no cabeçalho de jogo.
+- **Retratos:** módulo `character-art.js` cria ilustrações vetoriais em runtime para as oito combinações de avatar e gênero e para Wanda, Blake, Felix e Karha. Os retratos são acompanhados de texto/nomes acessíveis; aparência importante também está descrita no menu e no serviço do NPC.
+- **NPCs:** Karha substitui Kara na lista de serviços; foram aplicadas as descrições visuais especificadas por Anderson.
+- **Verificação estática/automatizada:** sintaxe dos módulos; construção SVG simulada para oito variantes e quatro NPCs; integração do formulário, validação do nome, fluxo inicial, persistência do perfil entre levels e traduções pt-BR/inglês; verificação de IDs HTML e remoção das chaves antigas de Kara.
+- **Ainda não feito:** build Vite, teste manual do menu/criação no navegador e validação prática com leitor de tela/visual. Nenhuma release foi atualizada.

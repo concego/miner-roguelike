@@ -4,6 +4,7 @@ import { salvageHalfLoot } from './economy.js';
 import { TRAP_BASE_DAMAGE, effectiveDamage } from './combat.js';
 import { strings } from './i18n.js';
 import { GUILD_CONSUMABLES, GUILD_CHARACTERS, buyConsumable } from './guild-commerce.js';
+import { createCharacterPortrait } from './character-art.js';
 import './style.css';
 
 const SAVE_KEY = 'miner-roguelike.preferences.v1';
@@ -26,8 +27,11 @@ let lastPoisonSourceAction = 0;
 let boardScene;
 let lastFocusedControl = null;
 let guildPage = 'menu';
+let avatarChoice = 'fox';
+let genderChoice = 'female';
 
-const screens = ['language','menu','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment'];
+const AVATAR_IDS = ['fox','human','dwarf','canary'];
+const screens = ['language','menu','character-creation','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment'];
 const t = (key) => strings[lang]?.[key] ?? strings['pt-BR'][key] ?? key;
 function persistPrefs() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(prefs)); } catch {} }
 function speak(message) {
@@ -120,9 +124,21 @@ function renderGrid() {
   grid.setAttribute('aria-label', `${state.board.tutorial ? t('tutorialLevel') : t('boardTitle')}, ${size} by ${size}. ${state.mode === 'view' ? t('viewMode') : t('exploreMode')}`);
   boardScene?.drawBoard(state);
 }
+function renderPlayerProfile() {
+  const profile=$('#player-profile');
+  profile.replaceChildren();
+  if(!state?.character)return;
+  profile.append(createCharacterPortrait(state.character.avatar,{gender:state.character.gender,size:42}));
+  const text=document.createElement('span');
+  text.textContent=`${state.character.name} — ${t(`avatarName${cap(state.character.avatar)}`)}`;
+  profile.append(text);
+  profile.setAttribute('aria-label',`${t('playerCharacter')}: ${state.character.name}, ${t(`gender${cap(state.character.gender)}`)}, ${t(`avatarName${cap(state.character.avatar)}`)}.`);
+}
+function cap(value){return value[0].toUpperCase()+value.slice(1);}
 function renderGame() {
   if (!state) return;
   $('#game-heading').textContent = `${t('level')} ${state.level}`;
+  renderPlayerProfile();
   $('#hp-label').textContent = t('hp'); $('#hp-value').textContent = `${state.hp}/${state.maxHp}`;
   $('#stamina-label').textContent = t('stamina'); $('#stamina-value').textContent = `${state.stamina}/${state.maxStamina}`;
   $('#gold-label').textContent = t('gold'); $('#gold-value').textContent = `${state.gold}`;
@@ -166,20 +182,54 @@ function applyStrings() {
   $('#main-menu').setAttribute('aria-label', t('mainMenuLabel'));
   $('#options-categories').setAttribute('aria-label', t('optionsCategories'));
   $('.status-strip').setAttribute('aria-label', t('playerStatus'));
-  const labels = { 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'board-legend-title':'boardLegend', 'options-language-button':'languageCategory', 'options-audio-button':'audioCategory', 'language-category-title':'languageCategory', 'language-option-title':'language', 'audio-category-title':'audioCategory', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'language-category-back':'back', 'audio-category-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'inventory-title':'inventoryTitle', 'inventory-help':'descriptionHint', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-help':'descriptionHint', 'equipment-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
+  const labels = { 'character-creation-title':'characterCreationTitle', 'character-creation-intro':'characterCreationIntro', 'character-name-label':'characterNameLabel', 'gender-legend':'genderLabel', 'gender-female-label':'genderFemale', 'gender-male-label':'genderMale', 'avatar-selection-title':'avatarSelectionTitle', 'avatar-selection-help':'avatarSelectionHelp', 'character-creation-cancel':'back', 'character-creation-submit':'beginAdventure', 'menu-new':'newGame', 'menu-load':'loadGame', 'menu-options':'options', 'menu-credits':'credits', 'menu-quit':'quit', 'options-title':'optionsTitle', 'board-legend-title':'boardLegend', 'options-language-button':'languageCategory', 'options-audio-button':'audioCategory', 'language-category-title':'languageCategory', 'language-option-title':'language', 'audio-category-title':'audioCategory', 'music-volume-label':'musicVolume', 'sfx-volume-label':'sfxVolume', 'options-back':'back', 'language-category-back':'back', 'audio-category-back':'back', 'credits-title':'creditsTitle', 'credits-team':'creditsTeam', 'credits-genny':'creditsGenny', 'credits-arcadelux':'creditsArcadelux', 'credits-back':'back', 'pause-button':'pause', 'pause-title':'menuPause', 'pause-options':'pauseOptions', 'pause-resume':'resume', 'pause-quit':'pauseQuit', 'inventory-title':'inventoryTitle', 'inventory-help':'descriptionHint', 'inventory-back':'close', 'equipment-title':'equipmentTitle', 'equipment-help':'descriptionHint', 'equipment-back':'back', 'guild-title':'guildTitle', 'guild-continue':'guildContinue', 'guild-menu':'guildMenu', 'exit-title':'exitTitle', 'exit-copy':'exitCopy', 'exit-back':'back' };
   for (const [id, key] of Object.entries(labels)) { const el = document.getElementById(id); if (el) el.textContent = t(key); }
+  $('#character-name-input').placeholder=t('characterNamePlaceholder');
+  $('#avatar-options').setAttribute('aria-label',t('avatarOptionsLabel'));
+  renderAvatarOptions();
   renderBoardLegend();
   $('#music-volume').value = String(prefs.musicVolume); $('#sfx-volume').value = String(prefs.sfxVolume);
   renderGame();
 }
 function setLanguage(value) { lang = value; prefs.language = value; persistPrefs(); applyStrings(); }
 
-function createNewRun(level = 1) {
+function showCharacterCreation() {
+  avatarChoice='fox';genderChoice='female';
+  $('#character-name-input').value='';
+  $('input[name="characterGender"][value="female"]').checked=true;
+  renderAvatarOptions();
+  showScreen('character-creation');
+  $('#character-name-input').focus();
+}
+function renderAvatarOptions() {
+  const wrap=$('#avatar-options');
+  if(!wrap)return;
+  wrap.replaceChildren();
+  wrap.setAttribute('aria-label',t('avatarOptionsLabel'));
+  for(const avatar of AVATAR_IDS){
+    const button=document.createElement('button');button.type='button';button.className='avatar-option';button.dataset.avatar=avatar;
+    button.setAttribute('aria-pressed',String(avatarChoice===avatar));
+    button.setAttribute('aria-label',`${t(`avatarName${cap(avatar)}`)}. ${t(`avatarDescription${cap(avatar)}`)}${avatarChoice===avatar?`. ${t('avatarSelected')}`:''}`);
+    button.append(createCharacterPortrait(avatar,{gender:genderChoice,size:106}));
+    const name=document.createElement('strong');name.textContent=t(`avatarName${cap(avatar)}`);button.append(name);
+    const desc=document.createElement('span');desc.textContent=t(`avatarDescription${cap(avatar)}`);button.append(desc);
+    button.addEventListener('click',()=>{avatarChoice=avatar;renderAvatarOptions();$('#avatar-options [data-avatar="'+avatar+'"]').focus();});
+    wrap.append(button);
+  }
+  $('#selected-avatar-description').textContent=`${t('avatarName'+cap(avatarChoice))}. ${t('avatarDescription'+cap(avatarChoice))} ${t(`avatarGenderNote${cap(genderChoice)}`)}`;
+}
+function beginCharacterRun(event) {
+  event.preventDefault();
+  const name=$('#character-name-input').value.trim();
+  if(!name){$('#character-name-input').focus();speak(t('characterNameRequired'));return;}
+  createNewRun(1,{name,gender:genderChoice,avatar:avatarChoice});
+}
+function createNewRun(level = 1, playerCharacter = null) {
   unlockAudio();
   const continuing = level > 1 ? state : null;
   const board = generateBoard(level);
   state = {
-    board, level, player: { ...board.start }, cursor: { ...board.start }, facing: 'north',
+    board, level, character: continuing?.character ?? playerCharacter ?? {name:t('defaultPlayerName'),gender:'female',avatar:'fox'}, player: { ...board.start }, cursor: { ...board.start }, facing: 'north',
     hp: continuing?.hp ?? 50, maxHp: continuing?.maxHp ?? 50, stamina: continuing?.maxStamina ?? 50, maxStamina: continuing?.maxStamina ?? 50,
     gold: continuing?.gold ?? 0, inventory: continuing?.inventory ?? [], runeUses: 1, mode: 'explore', turns: 0, paused: false, over: false,
     levelLootGoldStart: continuing?.gold ?? 0,
@@ -455,21 +505,29 @@ function renderGuild() {
     menu.replaceChildren();
     for (const character of GUILD_CHARACTERS) {
       const button = document.createElement('button'); button.type='button'; button.className='guild-character'; button.dataset.guildCharacter=character;
-      button.textContent = `${t(`guildCharacter${character[0].toUpperCase()}${character.slice(1)}`)} — ${t(`guildRole${character[0].toUpperCase()}${character.slice(1)}`)}`;
-      menu.append(button);
+      const name=t(`guildCharacter${cap(character)}`);const role=t(`guildRole${cap(character)}`);const appearance=t(`guildAppearance${cap(character)}`);
+      button.setAttribute('aria-label',`${name} — ${role}. ${appearance}`);
+      button.append(createCharacterPortrait(character,{gender:character==='wanda'||character==='karha'?'female':'male',size:86}));
+      const text=document.createElement('span');text.className='guild-character-text';
+      const heading=document.createElement('strong');heading.textContent=`${name} — ${role}`;
+      const description=document.createElement('span');description.textContent=appearance;
+      text.append(heading,description);button.append(text);menu.append(button);
     }
     $('#guild-continue').hidden = false; $('#guild-menu').hidden = false;
     menu.querySelector('button')?.focus();
     return;
   }
   const character = guildPage;
-  $('#guild-character-title').textContent = t(`guildCharacter${character[0].toUpperCase()}${character.slice(1)}`);
-  $('#guild-dialogue').textContent = t(`guildDialogue${character[0].toUpperCase()}${character.slice(1)}`);
+  $('#guild-character-title').textContent = t(`guildCharacter${cap(character)}`);
+  $('#guild-service-portrait').setAttribute('aria-label',t(`guildAppearance${cap(character)}`));
+  $('#guild-appearance').textContent = t(`guildAppearance${cap(character)}`);
+  $('#guild-service-portrait').replaceChildren(createCharacterPortrait(character,{gender:character==='wanda'||character==='karha'?'female':'male',size:156,label:`${t(`guildCharacter${cap(character)}`)}. ${t(`guildAppearance${cap(character)}`)}`}));
+  $('#guild-dialogue').textContent = t(`guildDialogue${cap(character)}`);
   $('#guild-services-title').textContent = t(`guildServiceTitle${character[0].toUpperCase()}${character.slice(1)}`);
   const wrap = $('#guild-service-list'); wrap.replaceChildren();
   if (character === 'wanda') renderWandaStock(wrap);
   else if (character === 'blake' || character === 'felix') renderGuildUpgrades(wrap, character);
-  else renderKaraService(wrap);
+  else renderKarhaService(wrap);
   $('#guild-continue').hidden = true; $('#guild-menu').hidden = true;
   $('#guild-service-back').textContent=t('guildBackToCharacters');
   const firstService=$('#guild-service-list button');
@@ -503,7 +561,7 @@ function renderGuildUpgrades(wrap, character) {
     wrap.append(makeGuildButton({text,action:`upgrade:${character}:${def.id}`,effectName:t(def.item),effectDescription:def.desc,disabled:state.gold<cost}));
   }
 }
-function renderKaraService(wrap) {
+function renderKarhaService(wrap) {
   const treasures=state.inventory.filter(item=>item.kind==='treasure');
   const sellTotal=treasures.reduce((sum,item)=>sum+item.value,0);
   const summary=document.createElement('p');summary.textContent=`${t('guildTreasureCount')}: ${treasures.length}. ${t('guildTreasureValue')}: ${sellTotal} ${t('gold')}.`;wrap.append(summary);
@@ -625,6 +683,7 @@ function backFromModal() {
   if (!$('#dialog-layer').hidden) { $('#dialog-layer').hidden = true; $('#dialog-layer').replaceChildren(); state.paused = false; playLevelTrack(); return; }
   if (!$('#screen-inventory').hidden) { showScreen(inventoryModalReturn); renderGame(); return; }
   if (!$('#screen-equipment').hidden) { showScreen('game'); renderGame(); return; }
+  if (!$('#screen-character-creation').hidden) { showScreen('menu'); $('#menu-new').focus(); return; }
   if (!$('#screen-options-language').hidden || !$('#screen-options-audio').hidden) { showScreen('options'); $('#options-language-button').focus(); return; }
   if (!$('#screen-options').hidden) { showScreen(returnAfterOptions); if (returnAfterOptions === 'game') renderGame(); return; }
   if (!$('#screen-guild').hidden && guildPage !== 'menu') { guildPage='menu'; renderGuild(); $('#guild-characters button')?.focus(); return; }
@@ -641,7 +700,8 @@ function handleAction(action) {
   unlockAudio();
   playSound(['back','options-category-back','return-menu','quit-run'].includes(action) ? 'ui-cancel' : 'ui-confirm');
   switch (action) {
-    case 'new-game': createNewRun(1); break;
+    case 'new-game': showCharacterCreation(); break;
+    case 'cancel-creation': showScreen('menu'); $('#menu-new').focus(); break;
     case 'load-game': speak(t('noSave')); break;
     case 'options': beginOptions(); break;
     case 'options-language': showScreen('options-language'); document.querySelector('[data-set-language="pt-BR"]').focus(); break;
@@ -721,6 +781,9 @@ function startApp() {
     if (audioUnlocked && !$('#screen-game').hidden) return;
     if (audioUnlocked) playSound('ui-move');
   });
+  $('#character-creation-form').addEventListener('submit',beginCharacterRun);
+  $$('input[name="characterGender"]').forEach((input)=>input.addEventListener('change',()=>{if(!input.checked)return;genderChoice=input.value;renderAvatarOptions();}));
+  $('#screen-guild').addEventListener('click', (event) => { if (event.target.id === 'guild-summary') return; });
   $('#music-volume').addEventListener('input', (event) => { prefs.musicVolume = Number(event.target.value); persistPrefs(); updateVolumes(); });
   $('#sfx-volume').addEventListener('input', (event) => { prefs.sfxVolume = Number(event.target.value); persistPrefs(); });
   $$('[data-language-choice]').forEach((button) => button.addEventListener('click', () => { unlockAudio(); playSound('ui-confirm'); setLanguage(button.dataset.languageChoice); showScreen('menu'); $('#menu-new').focus(); }));

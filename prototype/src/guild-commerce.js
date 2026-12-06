@@ -6,7 +6,7 @@ export const GUILD_CONSUMABLES = Object.freeze([
   { id: 'bear', price: 10 },
 ]);
 
-export const GUILD_CHARACTERS = Object.freeze(['wanda', 'blake', 'felix', 'kara']);
+export const GUILD_CHARACTERS = Object.freeze(['wanda', 'blake', 'felix', 'karha']);
 
 export function buyConsumable(state, itemId, capacity) {
   const product = GUILD_CONSUMABLES.find((item) => item.id === itemId);

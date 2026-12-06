@@ -12,14 +12,20 @@ A profundidade começa em zero e aumenta a cada level concluído. O tutorial usa
 
 Se a estamina acabar durante a exploração, o personagem é resgatado: metade, arredondada para baixo, do ouro e do valor dos tesouros obtidos naquele level é preservada; consumíveis são mantidos. Se a saúde chegar a zero, a run termina.
 
+## Criação de personagem
+
+Ao selecionar **Novo jogo**, o jogador escolhe um nome, um gênero (feminino ou masculino) e um avatar. Há quatro opções, cada uma com uma versão visual correspondente ao gênero selecionado e uma descrição: raposa humanoide aventureira, humano de aparência confiante, anão destemido e canário humanoide curioso e cauteloso. O nome e o avatar acompanham o personagem durante a run.
+
+Os retratos do protótipo são ilustrações vetoriais SVG geradas pelo próprio jogo.
+
 ## A guilda
 
-Ao voltar à guilda, escolha um personagem para acessar seu diálogo e serviço:
+Ao voltar à guilda, escolha um personagem para ver seu retrato, descrição, diálogo e serviço:
 
 - **Wanda, a andarilha:** vende consumíveis. No protótipo, o estoque é ilimitado: Poção de vida (20 moedas), Poção de estamina (20), Elixir da salamandra (15), Elixir do cavalo (15) e Elixir do urso (10). A Poção de vida recupera até 20 pontos; os demais itens têm seus efeitos próprios.
 - **Blake, o ferreiro:** oferece melhorias de mochila, traje, picareta, saúde máxima e estamina máxima.
 - **Felix, o curioso:** oferece melhorias mágicas da placa de runas e da bússola.
-- **Kara, a esperta:** troca os tesouros carregados por moedas pelo valor indicado.
+- **Karha, a esperta:** troca os tesouros carregados por moedas pelo valor indicado.
 
 Os preços de consumíveis e as melhorias com custos de 40, 80 e 140 moedas são valores de teste, sujeitos a balanceamento. Compras também dependem do ouro e dos espaços disponíveis no inventário.
 
@@ -87,3 +93,11 @@ Desenvolvido pela equipe **Euconcegojogar**.
 ## Licença
 
 Este projeto é distribuído sob a [licença MIT](LICENSE).
+
+
+### Aparência dos personagens da guilda
+
+- **Wanda:** humana de meia-idade, com túnica e aparência de druida.
+- **Blake:** urso castanho humanoide, com avental de ferreiro e martelo; transmite determinação.
+- **Felix:** gato alaranjado humanoide, com robes de mago e cartola.
+- **Karha:** corvo humanoide, energética e sempre atenta a objetos brilhantes; usa acessórios reluzentes.

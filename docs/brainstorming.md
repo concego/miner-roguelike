@@ -232,5 +232,14 @@ As perguntas são pontos para discussão, não decisões nem propostas já aprov
 - **Wanda, a andarilha:** vende consumíveis em estoque ilimitado no teste inicial: Poção de vida (20 moedas), Poção de estamina (20), Elixir da salamandra (15), Elixir do cavalo (15) e Elixir do urso (10). A compra ocupa um espaço de inventário; os efeitos já usados no protótipo permanecem, e a Poção de vida recupera até 20 pontos.
 - **Blake, o ferreiro:** vende melhorias de mochila, traje, picareta, saúde máxima e estamina máxima. Custos provisórios: 40/80/140 moedas por nível individual de melhoria.
 - **Felix, o curioso:** vende as melhorias mágicas da placa de runas e da bússola, com custos provisórios de 40/80/140 moedas por nível individual.
-- **Kara, a esperta:** recebe os tesouros carregados pelo jogador e os troca por ouro pelo valor registrado em cada item.
+- **Karha, a esperta:** recebe os tesouros carregados pelo jogador e os troca por ouro pelo valor registrado em cada item.
 - Esses números e o estoque ilimitado são parâmetros de teste, não balanceamento final.
+
+
+## Criação de personagem e identidade visual da guilda
+
+- Ao acionar Novo jogo, antes de gerar o primeiro level, o jogador define um nome, escolhe gênero feminino ou masculino e seleciona um avatar. O nome é obrigatório; o avatar escolhido deve ter retrato e descrição correspondentes ao gênero selecionado.
+- Quatro linhas de avatar: raposa humanoide aventureira (mochila, roupa leve, cores vivas); humano de aparência arrojada e confiante; anão destemido de fantasia épica; canário humanoide curioso e cauteloso. Cada um tem versão masculina e feminina.
+- O perfil criado acompanha o jogador nos próximos levels. Os retratos do protótipo são vetoriais SVG gerados em runtime; devem continuar decorativos, com nome, gênero, avatar e descrição também disponíveis textualmente.
+- NPCs da guilda: Wanda é humana de meia-idade com túnica e aparência de druida; Blake é um urso castanho humanoide com avental e martelo, de aparência determinada; Felix é um gato alaranjado humanoide com robes de mago e cartola; Karha (nome atualizado de Kara) é uma corvo humanoide energética, atenta a objetos brilhantes e usando acessórios reluzentes.
+- Cada serviço da guilda apresenta retrato, descrição visual e diálogo do NPC, além da navegação acessível já definida.
