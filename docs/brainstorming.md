@@ -36,6 +36,7 @@
 - O jogador deve escavar até encontrar a saída do nível. Para sair da área, precisa concluir o level ou falhar nele.
 - Se a vida do personagem chegar a zero, ele morre e a run termina. Ainda não foi decidido o que, entre os itens, recursos e progresso obtidos na run, permanece ou é perdido após a morte.
 - Ao encontrar a saída, pode escolher voltar à guilda para vender os tesouros, fazer melhorias de equipamento e realizar outras atividades disponíveis.
+- Se o jogador escolher continuar explorando após descobrir a saída, Espaço sobre a saída já escavada reabre as opções de saída. Isso é uma interação com a saída descoberta, não uma nova escavação, e não consome estamina nem turno nem restaura novamente os recursos. Outras células escavadas continuam sem permitir nova escavação.
 - Se escolher continuar para o próximo nível, aplica-se um bônus à quantidade de moedas e ao valor dos tesouros nesse nível.
 
 ## Escavação, tesouros e melhorias acordados

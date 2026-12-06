@@ -101,3 +101,11 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Implementação:** adicionado `boardSizeForDepth`; o gerador atribui a cada mapa a profundidade `level - 1`. Os mapas abaixo de 9×9 usam composição compacta compatível com a grade; o mapa 9×9 mantém a composição padrão. O tutorial continua exclusivo do level 1; o level 2 é um mapa regular de 4×4. Toda geração mantém exatamente uma saída e posição inicial segura.
 - **Verificação automatizada:** 3.000 mapas em 30 profundidades, progressão de tamanho, saída única, posição inicial segura e contagens de armadilhas/consumíveis.
 - **Pendente:** probabilidades altas para poções de vida e estamina não foram aplicadas, porque os percentuais seguem indefinidos; no protótipo atual há apenas Poção de estamina na composição compacta. Build e teste manual desta alteração ainda pendentes. Nenhuma release foi atualizada.
+
+
+## 2026-12-06 — Reabrir as opções de uma saída já descoberta
+
+- **Relato de teste de Anderson:** depois de encontrar a saída e escolher continuar explorando, não havia como voltar a ela e avançar mais tarde.
+- **Causa confirmada:** a política correta bloqueia escavação repetida, inclusive na saída, mas o atalho Espaço tratava uma saída já escavada como qualquer outra célula já escavada e não oferecia uma interação alternativa.
+- **Correção:** Espaço sobre a saída descoberta reabre as opções de voltar à guilda, avançar ou continuar explorando. Isso não marca a célula como escavada novamente, não gasta estamina nem turno. A reabertura tampouco restaura saúde/estamina ou usos da placa; a restauração permanece apenas no primeiro encontro da saída. Outras células escavadas continuam bloqueadas.
+- **Verificação automatizada:** teste cobre saída escondida/descoberta, bloqueio de nova escavação, ativação sem custo e preservação dos recursos ao reabrir. Build e novo teste manual de Anderson ainda pendentes. Nenhuma release foi atualizada.

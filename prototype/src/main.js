@@ -1,5 +1,5 @@
 import BoardScene from './game-scene.js';
-import { generateBoard, cellAt, isExitCell, canDigCell, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
+import { generateBoard, cellAt, isExitCell, canDigCell, canActivateExit, threeAheadCells, areaCells, trapDamage, treasureValue } from './board.js';
 import { salvageHalfLoot } from './economy.js';
 import { TRAP_BASE_DAMAGE, effectiveDamage } from './combat.js';
 import { strings } from './i18n.js';
@@ -324,7 +324,13 @@ function digCurrent() {
   if (state.mode !== 'explore') { speak(lang === 'en' ? 'Viewing mode only allows map observation and information queries.' : 'No modo de visualização, só é possível observar o mapa e consultar informações.'); return; }
   const cell = cellAt(state.board, state.player.x, state.player.y);
   if (!cell) return;
-  if (!canDigCell(cell)) { speak(t('cellAlreadyDug')); return; }
+  if (!canDigCell(cell)) {
+    if (canActivateExit(cell)) {
+      speak(t('exitFound'));
+      showExitChoice({ restoreResources: false });
+    } else speak(t('cellAlreadyDug'));
+    return;
+  }
   if (cell.frozenTurns > 0) { speak(lang === 'en' ? 'This cell is frozen. Use the bear elixir to dig it.' : 'Esta célula está congelada. Use o Elixir do urso para escavá-la.'); return; }
   if (!consumeCost('dig')) return;
   const foundExitThisDig = isExitCell(cell);
@@ -401,9 +407,11 @@ function showDialog(message, buttons) {
   for (const item of buttons) { const b = document.createElement('button'); b.type='button'; b.textContent=item.label; b.addEventListener('click', () => { playSound('ui-confirm'); layer.hidden = true; layer.replaceChildren(); item.action(); }); row.append(b); }
   card.append(row); layer.append(card); row.querySelector('button')?.focus();
 }
-function showExitChoice() {
-  state.stamina = state.maxStamina;
-  state.runeUses = 1;
+function showExitChoice({ restoreResources = true } = {}) {
+  if (restoreResources) {
+    state.stamina = state.maxStamina;
+    state.runeUses = 1;
+  }
   state.paused = true; if (currentTrack) currentTrack.pause();
   showDialog(t('exitFound'), [
     { label: t('returnGuild'), action: () => { state.paused = false; enterGuild(); } },

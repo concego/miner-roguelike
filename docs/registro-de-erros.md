@@ -43,3 +43,12 @@ Não invente dados que não foram observados. Se a causa ainda não estiver comp
 - **Causa confirmada ou hipótese:**
 - **Correção aplicada:**
 - **Como evitar a repetição:**
+
+### 2026-12-06 — Saída descoberta não podia ser ativada novamente
+
+- **Tarefa ou comando:** teste manual do fluxo da saída; escolher continuar explorando e depois tentar avançar pelo mesmo level.
+- **Esperado:** a saída descoberta permanece acessível para voltar à guilda ou avançar quando o jogador decidir.
+- **Observado:** como células escavadas são bloqueadas, Espaço na saída já descoberta era recusado junto com as outras células, deixando sem opção de avançar depois.
+- **Causa confirmada ou hipótese:** confirmada no código: a validação de célula já escavada retornava antes de qualquer tratamento específico da saída.
+- **Correção aplicada:** Espaço sobre a saída descoberta abre novamente as opções, sem reescavar, consumir estamina/turno ou restaurar recursos outra vez.
+- **Como evitar a repetição:** ao bloquear novas escavações, manter explícita a ação contextual para interagir com uma saída já descoberta. Cobrir esse caso com teste separado de “já escavada”, custos de ação e persistência de recursos.

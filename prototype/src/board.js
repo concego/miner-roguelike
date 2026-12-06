@@ -67,6 +67,10 @@ export function canDigCell(cell) {
   return Boolean(cell) && !cell.dug;
 }
 
+export function canActivateExit(cell) {
+  return isExitCell(cell) && Boolean(cell.dug);
+}
+
 export function cellAt(board, x, y) {
   if (x < 0 || y < 0 || x >= board.size || y >= board.size) return null;
   return board.cells[y * board.size + x];
