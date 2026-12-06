@@ -8,9 +8,20 @@ O jogo está em **fase de protótipo jogável**. As regras, o balanceamento e a 
 
 Cada level tem um tabuleiro com células de conteúdo desconhecido. Mover-se e escavar consomem estamina. Ao escavar, você pode encontrar moedas, tesouros, consumíveis, uma saída ou uma armadilha. Células já escavadas não podem ser escavadas novamente.
 
-O tutorial usa um tabuleiro aleatório de 4×4; os levels seguintes usam tabuleiros de 9×9. A saída é descoberta ao escavar sua célula. Depois, você pode voltar à guilda, avançar para o próximo level ou continuar explorando o atual.
+A profundidade começa em zero e aumenta a cada level concluído. O tutorial usa um tabuleiro aleatório de 4×4; os levels seguintes crescem de tamanho a cada três pontos de profundidade: levels 1 a 3 usam 4×4; 4 a 6, 5×5; 7 a 9, 6×6; 10 a 12, 7×7; 13 a 15, 8×8; a partir do level 16, 9×9. Cada mapa tem uma saída. Ao descobri-la, você pode voltar à guilda, avançar ou continuar explorando; se continuar, pressione Espaço sobre a saída descoberta para abrir essas opções novamente.
 
-Na guilda, é possível vender tesouros e gastar ouro em melhorias. Se a estamina acabar durante a exploração, o personagem é resgatado: metade, arredondada para baixo, do ouro e do valor dos tesouros obtidos naquele level é preservada; consumíveis são mantidos. Se a saúde chegar a zero, a run termina.
+Se a estamina acabar durante a exploração, o personagem é resgatado: metade, arredondada para baixo, do ouro e do valor dos tesouros obtidos naquele level é preservada; consumíveis são mantidos. Se a saúde chegar a zero, a run termina.
+
+## A guilda
+
+Ao voltar à guilda, escolha um personagem para acessar seu diálogo e serviço:
+
+- **Wanda, a andarilha:** vende consumíveis. No protótipo, o estoque é ilimitado: Poção de vida (20 moedas), Poção de estamina (20), Elixir da salamandra (15), Elixir do cavalo (15) e Elixir do urso (10). A Poção de vida recupera até 20 pontos; os demais itens têm seus efeitos próprios.
+- **Blake, o ferreiro:** oferece melhorias de mochila, traje, picareta, saúde máxima e estamina máxima.
+- **Felix, o curioso:** oferece melhorias mágicas da placa de runas e da bússola.
+- **Kara, a esperta:** troca os tesouros carregados por moedas pelo valor indicado.
+
+Os preços de consumíveis e as melhorias com custos de 40, 80 e 140 moedas são valores de teste, sujeitos a balanceamento. Compras também dependem do ouro e dos espaços disponíveis no inventário.
 
 ## Armadilhas e recursos
 
@@ -22,22 +33,20 @@ Há cinco tipos de armadilha, com efeitos diferentes:
 - **Fogo:** causa dano, revela células próximas e queima o conteúdo atingido.
 - **Tremor:** causa dano e revela um círculo ao redor da armadilha.
 
-Também há moedas, tesouros e consumíveis. A placa de runas revela o conteúdo de células à frente e nas laterais; a bússola, quando encontrada, indica aproximadamente a direção da saída. Armadura, mochila, picareta e outros aprimoramentos podem ser comprados na guilda.
-
-Os danos e custos atuais são **valores provisórios de teste**, sujeitos a revisão com novos testes.
+Também há moedas, tesouros e consumíveis. A placa de runas revela o conteúdo de células à frente e nas laterais; a bússola, quando encontrada, indica aproximadamente a direção da saída. Os danos e demais números de jogo são provisórios e podem mudar conforme os testes.
 
 ## Controles no teclado
 
 - **Setas:** mover-se no modo de exploração; percorrer células no modo de visualização.
 - **Tab:** alternar entre exploração e visualização.
-- **Espaço:** escavar a célula ocupada no modo de exploração.
+- **Espaço:** escavar a célula ocupada no modo de exploração; sobre uma saída já descoberta, reabrir as opções de saída.
 - **P:** usar a placa de runas, sem escavar nem gastar turno.
 - **N:** consultar a bússola, quando encontrada.
 - **I:** abrir o inventário.
 - **E:** abrir equipamentos e melhorias.
 - **D:** ouvir o efeito do item ou melhoria em foco nas telas pertinentes.
 - **C:** consultar coordenadas; **G:** consultar os ganhos do level atual; **H:** consultar saúde e estamina; **L:** consultar o level.
-- **Esc:** voltar ou fechar a tela atual.
+- **Esc:** voltar ou fechar a tela atual; dentro de um serviço da guilda, voltar à lista de personagens.
 
 A versão web também oferece controles na interface. O idioma pode ser escolhido entre português do Brasil e inglês nas opções.
 
@@ -62,7 +71,7 @@ O protótipo atual é executado no navegador. Empacotamento com Tauri para Windo
 
 ## Releases
 
-As releases iniciais contêm o código-fonte do protótipo, não instaladores:
+As releases contêm o código-fonte do protótipo, não instaladores:
 
 - [Distribuição — v0.1.0](https://github.com/concego/miner-roguelike/releases/tag/v0.1.0)
 - [Teste — v0.1.0-test](https://github.com/concego/miner-roguelike/releases/tag/v0.1.0-test)

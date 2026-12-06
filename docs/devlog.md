@@ -119,3 +119,10 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Blake:** melhorias de mochila, traje, picareta, saúde máxima e estamina máxima. **Felix:** melhorias da placa de runas e bússola. Os custos de cada trilha continuam em 40/80/140 moedas por nível.
 - **Kara:** informa quantidade e valor dos tesouros e permite trocar todos por ouro; não oferece uma ação vazia quando o inventário não contém tesouros.
 - **Verificações:** sintaxe JavaScript, IDs únicos/estrutura HTML e testes da lista de preços, compra repetida (estoque ilimitado), bloqueio por falta de ouro/capacidade e presença dos quatro serviços/diálogos em pt-BR e inglês passaram. Não foi executado build Vite nem novo teste manual no navegador; não atualizar releases.
+
+
+## 2026-12-06 — Validação manual da guilda por Anderson
+
+- **Evidência:** após atualizar o clone para o commit `89594544b5004f9af29b17a08fb78cbfc5db4db3`, Anderson testou o fluxo da guilda e informou: “Perfeito, tudo funciona como deveria”.
+- Isso valida o teste manual por Anderson da mudança de guilda descrita na entrada anterior: menu por personagem, apresentação dos diálogos e serviços, estoque de consumíveis da Wanda e transações dos demais personagens.
+- O feedback foi usado para autorizar a atualização do README e das releases de Distribuição e Backup. A release Teste não será alterada. A compilação Vite não foi executada por nós nesta etapa; não há afirmação adicional sobre build ou validação independente de leitor de tela.
