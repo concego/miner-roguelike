@@ -224,3 +224,13 @@ Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade,
 - Que tarefas o harness deve automatizar ou facilitar?
 
 As perguntas são pontos para discussão, não decisões nem propostas já aprovadas.
+
+
+## Guilda e personagens
+
+- Após concluir um level, o jogador pode voltar à guilda e escolher entre quatro personagens; cada pessoa tem seu próprio diálogo e tela de serviços. A moeda usada em compras e trocas é o ouro acumulado pelo jogador.
+- **Wanda, a andarilha:** vende consumíveis em estoque ilimitado no teste inicial: Poção de vida (20 moedas), Poção de estamina (20), Elixir da salamandra (15), Elixir do cavalo (15) e Elixir do urso (10). A compra ocupa um espaço de inventário; os efeitos já usados no protótipo permanecem, e a Poção de vida recupera até 20 pontos.
+- **Blake, o ferreiro:** vende melhorias de mochila, traje, picareta, saúde máxima e estamina máxima. Custos provisórios: 40/80/140 moedas por nível individual de melhoria.
+- **Felix, o curioso:** vende as melhorias mágicas da placa de runas e da bússola, com custos provisórios de 40/80/140 moedas por nível individual.
+- **Kara, a esperta:** recebe os tesouros carregados pelo jogador e os troca por ouro pelo valor registrado em cada item.
+- Esses números e o estoque ilimitado são parâmetros de teste, não balanceamento final.

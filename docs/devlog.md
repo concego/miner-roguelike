@@ -109,3 +109,13 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Causa confirmada:** a política correta bloqueia escavação repetida, inclusive na saída, mas o atalho Espaço tratava uma saída já escavada como qualquer outra célula já escavada e não oferecia uma interação alternativa.
 - **Correção:** Espaço sobre a saída descoberta reabre as opções de voltar à guilda, avançar ou continuar explorando. Isso não marca a célula como escavada novamente, não gasta estamina nem turno. A reabertura tampouco restaura saúde/estamina ou usos da placa; a restauração permanece apenas no primeiro encontro da saída. Outras células escavadas continuam bloqueadas.
 - **Verificação automatizada:** teste cobre saída escondida/descoberta, bloqueio de nova escavação, ativação sem custo e preservação dos recursos ao reabrir. Build e novo teste manual de Anderson ainda pendentes. Nenhuma release foi atualizada.
+
+
+## 2026-12-06 — Guilda organizada por personagens e serviços
+
+- **Relato de teste de Anderson:** ao voltar à guilda, os consumíveis não apareciam; os serviços estavam em uma lista única, sem personagens, diálogos ou separação por função.
+- **Correção de estrutura:** a tela da guilda agora abre uma lista de quatro personagens. Cada seleção exibe o personagem, sua fala e somente o serviço correspondente. Esc fecha o serviço e retorna à lista de personagens. Acessibilidade inclui headings, navegação por botões e fala do diálogo.
+- **Wanda:** estoque ilimitado de Poção de vida (20), Poção de estamina (20), Elixir da salamandra (15), Elixir do cavalo (15) e Elixir do urso (10). Compras respeitam ouro e capacidade do inventário e são inseridas no inventário como consumíveis. Implementado o uso da Poção de vida, que recupera até 20 pontos.
+- **Blake:** melhorias de mochila, traje, picareta, saúde máxima e estamina máxima. **Felix:** melhorias da placa de runas e bússola. Os custos de cada trilha continuam em 40/80/140 moedas por nível.
+- **Kara:** informa quantidade e valor dos tesouros e permite trocar todos por ouro; não oferece uma ação vazia quando o inventário não contém tesouros.
+- **Verificações:** sintaxe JavaScript, IDs únicos/estrutura HTML e testes da lista de preços, compra repetida (estoque ilimitado), bloqueio por falta de ouro/capacidade e presença dos quatro serviços/diálogos em pt-BR e inglês passaram. Não foi executado build Vite nem novo teste manual no navegador; não atualizar releases.

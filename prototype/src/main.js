@@ -3,6 +3,7 @@ import { generateBoard, cellAt, isExitCell, canDigCell, canActivateExit, threeAh
 import { salvageHalfLoot } from './economy.js';
 import { TRAP_BASE_DAMAGE, effectiveDamage } from './combat.js';
 import { strings } from './i18n.js';
+import { GUILD_CONSUMABLES, GUILD_CHARACTERS, buyConsumable } from './guild-commerce.js';
 import './style.css';
 
 const SAVE_KEY = 'miner-roguelike.preferences.v1';
@@ -24,6 +25,7 @@ let inventoryModalReturn = 'game';
 let lastPoisonSourceAction = 0;
 let boardScene;
 let lastFocusedControl = null;
+let guildPage = 'menu';
 
 const screens = ['language','menu','options','options-language','options-audio','credits','game','exit','guild','pause','inventory','equipment'];
 const t = (key) => strings[lang]?.[key] ?? strings['pt-BR'][key] ?? key;
@@ -420,48 +422,125 @@ function showExitChoice({ restoreResources = true } = {}) {
   ]);
 }
 function enterGuild() {
-  stopTrack(); showScreen('guild');
-  const treasureCount = state.inventory.filter((item)=>item.kind==='treasure').length;
-  $('#guild-summary').textContent = `${t('gold')}: ${state.gold}. ${t('loot')}: ${treasureCount}. ${t('stamina')}: ${state.stamina}/${state.maxStamina}.`;
+  stopTrack(); guildPage = 'menu'; showScreen('guild');
   renderGuild();
 }
+function updateGuildSummary() {
+  const treasureCount = state.inventory.filter((item)=>item.kind==='treasure').length;
+  $('#guild-summary').textContent = `${t('gold')}: ${state.gold}. ${t('loot')}: ${treasureCount}. ${t('hp')}: ${state.hp}/${state.maxHp}. ${t('stamina')}: ${state.stamina}/${state.maxStamina}.`;
+}
 function upgradeCost(nextLevel) { return [40,80,140][Math.min(nextLevel - 1,2)]; }
-function renderGuild() {
-  const wrap = $('#guild-upgrades'); wrap.replaceChildren();
-  const title = document.createElement('h2'); title.textContent = lang === 'en' ? 'Sell treasure and improve equipment' : 'Venda de tesouros e melhorias de equipamentos'; wrap.append(title);
-  const equipment = document.createElement('div'); equipment.className = 'upgrade-card';
-  equipment.textContent = `${t('equipmentBackpack')}: ${5 + state.backpackLevel * 2}; ${t('equipmentSuit')}: ${Math.min(30,state.armorLevel*10)}%; ${t('equipmentPickaxe')}: ${state.pickaxeLevel}; ${t('equipmentRune')}: ${state.runeLevel}; ${t('equipmentCompass')}: ${state.hasCompass ? t('compass') : t('compassUnavailable')}.`;
-  wrap.append(equipment);
-  const treasures = state.inventory.filter((item) => item.kind === 'treasure');
-  const sellTotal = treasures.reduce((sum,item) => sum + item.value,0);
-  const sell = document.createElement('button'); sell.type='button'; sell.textContent=`${t('sellTreasures')} (${treasures.length}: ${sellTotal} ${t('gold')})`; sell.disabled = treasures.length === 0; sell.addEventListener('click', sellTreasures); wrap.append(sell);
-  const definitions = [
+function guildUpgradeDefinitions(character) {
+  const equipment = [
     { id:'backpackLevel', item:'equipmentBackpack', desc: lang==='en' ? '+2 inventory slots' : '+2 espaços no inventário', limit:Infinity, apply:()=>{state.backpackLevel+=1;} },
     { id:'armorLevel', item:'equipmentSuit', desc: lang==='en' ? '+10% trap damage reduction' : '+10% de redução do dano de armadilha', limit:3, apply:()=>{state.armorLevel+=1;} },
     { id:'pickaxeLevel', item:'equipmentPickaxe', desc: lang==='en' ? 'Next dig discount tier' : 'Próximo nível de economia de estamina ao escavar', limit:3, apply:()=>{state.pickaxeLevel+=1;} },
-    { id:'runeLevel', item:'equipmentRune', desc: lang==='en' ? 'Passive clue reports danger count' : 'Pista passiva passa a informar a quantidade de perigos', limit:1, apply:()=>{state.runeLevel+=1;} },
-    { id:'compassLevel', item:'equipmentCompass', desc: lang==='en' ? 'Acquire / improve exit direction accuracy' : 'Adquirir / melhorar a precisão da direção da saída', limit:Infinity, apply:()=>{state.hasCompass=true; state.compassLevel+=1;} },
     { id:'maxHp', item:'hp', desc: lang==='en' ? '+10 maximum health' : '+10 de saúde máxima', limit:Infinity, apply:()=>{state.maxHp+=10;state.hp+=10;} },
     { id:'maxStamina', item:'stamina', desc: lang==='en' ? '+10 maximum stamina' : '+10 de estamina máxima', limit:Infinity, apply:()=>{state.maxStamina+=10;state.stamina+=10;} },
   ];
-  const upgradeTitle = document.createElement('h2'); upgradeTitle.textContent = lang==='en' ? 'Upgrades' : 'Melhorias'; wrap.append(upgradeTitle);
-  for (const def of definitions) {
-    const level = state[def.id] || 0; if (level >= def.limit) continue;
-    const cost = upgradeCost(level + 1);
-    const button = document.createElement('button'); button.type='button'; button.className='upgrade-card';
-    button.textContent=`${t(def.item)} ${level} → ${level+1}: ${def.desc} — ${cost} ${t('gold')}`;
-    button.dataset.effectName=t(def.item); button.dataset.effectDescription=def.desc;
-    button.setAttribute('aria-disabled', String(state.gold < cost));
-    button.addEventListener('click',()=>{
-      if(state.gold<cost) { speak(t('notEnoughGold')); return; }
-      state.gold-=cost; def.apply(); playSound('collect'); speak(`${t(def.item)}: ${def.desc}. ${t('gold')}: ${state.gold}.`); enterGuild();
-    });
+  const magic = [
+    { id:'runeLevel', item:'equipmentRune', desc: lang==='en' ? 'Passive clue reports danger count' : 'Pista passiva passa a informar a quantidade de perigos', limit:1, apply:()=>{state.runeLevel+=1;} },
+    { id:'compassLevel', item:'equipmentCompass', desc: lang==='en' ? 'Acquire / improve exit direction accuracy' : 'Adquirir / melhorar a precisão da direção da saída', limit:Infinity, apply:()=>{state.hasCompass=true; state.compassLevel+=1;} },
+  ];
+  return character === 'blake' ? equipment : magic;
+}
+function renderGuild() {
+  updateGuildSummary();
+  const menu = $('#guild-characters');
+  const service = $('#guild-service');
+  menu.hidden = guildPage !== 'menu';
+  service.hidden = guildPage === 'menu';
+  if (guildPage === 'menu') {
+    menu.setAttribute('aria-label',t('guildCharacterMenuLabel'));
+    menu.replaceChildren();
+    for (const character of GUILD_CHARACTERS) {
+      const button = document.createElement('button'); button.type='button'; button.className='guild-character'; button.dataset.guildCharacter=character;
+      button.textContent = `${t(`guildCharacter${character[0].toUpperCase()}${character.slice(1)}`)} — ${t(`guildRole${character[0].toUpperCase()}${character.slice(1)}`)}`;
+      menu.append(button);
+    }
+    $('#guild-continue').hidden = false; $('#guild-menu').hidden = false;
+    menu.querySelector('button')?.focus();
+    return;
+  }
+  const character = guildPage;
+  $('#guild-character-title').textContent = t(`guildCharacter${character[0].toUpperCase()}${character.slice(1)}`);
+  $('#guild-dialogue').textContent = t(`guildDialogue${character[0].toUpperCase()}${character.slice(1)}`);
+  $('#guild-services-title').textContent = t(`guildServiceTitle${character[0].toUpperCase()}${character.slice(1)}`);
+  const wrap = $('#guild-service-list'); wrap.replaceChildren();
+  if (character === 'wanda') renderWandaStock(wrap);
+  else if (character === 'blake' || character === 'felix') renderGuildUpgrades(wrap, character);
+  else renderKaraService(wrap);
+  $('#guild-continue').hidden = true; $('#guild-menu').hidden = true;
+  $('#guild-service-back').textContent=t('guildBackToCharacters');
+  const firstService=$('#guild-service-list button');
+  (firstService || $('#guild-service-back')).focus();
+}
+function makeGuildButton({ text, action, effectName, effectDescription, disabled = false }) {
+  const button=document.createElement('button'); button.type='button'; button.className='upgrade-card'; button.textContent=text;
+  button.dataset.guildAction=action; button.setAttribute('aria-disabled',String(disabled));
+  if(effectName) button.dataset.effectName=effectName;
+  if(effectDescription) button.dataset.effectDescription=effectDescription;
+  return button;
+}
+function renderWandaStock(wrap) {
+  for (const product of GUILD_CONSUMABLES) {
+    const name=itemLabel(product.id);
+    const description=describeItem({kind:'consumable',item:product.id}) || t('guildConsumableDescription');
+    const full=state.inventory.length >= 5 + state.backpackLevel * 2;
+    const button=makeGuildButton({text:`${name}: ${description} — ${product.price} ${t('gold')}`,action:`buy:${product.id}`,effectName:name,effectDescription:description,disabled:full || state.gold < product.price});
     wrap.append(button);
   }
 }
+function renderGuildUpgrades(wrap, character) {
+  const definitions=guildUpgradeDefinitions(character);
+  const equipment=document.createElement('p');
+  if(character==='blake') equipment.textContent=`${t('equipmentBackpack')}: ${5+state.backpackLevel*2}; ${t('equipmentSuit')}: ${Math.min(30,state.armorLevel*10)}%; ${t('equipmentPickaxe')}: ${state.pickaxeLevel}.`;
+  else equipment.textContent=`${t('equipmentRune')}: ${state.runeLevel}; ${t('equipmentCompass')}: ${state.hasCompass ? t('compass') : t('compassUnavailable')}.`;
+  equipment.className='guild-current-status';wrap.append(equipment);
+  for(const def of definitions){
+    const level=state[def.id]||0;if(level>=def.limit)continue;
+    const cost=upgradeCost(level+1);const text=`${t(def.item)} ${level} → ${level+1}: ${def.desc} — ${cost} ${t('gold')}`;
+    wrap.append(makeGuildButton({text,action:`upgrade:${character}:${def.id}`,effectName:t(def.item),effectDescription:def.desc,disabled:state.gold<cost}));
+  }
+}
+function renderKaraService(wrap) {
+  const treasures=state.inventory.filter(item=>item.kind==='treasure');
+  const sellTotal=treasures.reduce((sum,item)=>sum+item.value,0);
+  const summary=document.createElement('p');summary.textContent=`${t('guildTreasureCount')}: ${treasures.length}. ${t('guildTreasureValue')}: ${sellTotal} ${t('gold')}.`;wrap.append(summary);
+  if(treasures.length===0){const empty=document.createElement('p');empty.textContent=t('guildNoTreasures');wrap.append(empty);return;}
+  wrap.append(makeGuildButton({text:`${t('sellTreasures')} — ${sellTotal} ${t('gold')}`,action:'sell-treasures'}));
+}
+function purchaseFromWanda(itemId) {
+  const capacity=5+state.backpackLevel*2;
+  const result=buyConsumable(state,itemId,capacity);
+  if(!result.ok){
+    speak(result.reason==='not-enough-gold'?t('notEnoughGold'):result.reason==='inventory-full'?t('inventoryFull'):t('actionBlocked'));
+    return;
+  }
+  playSound('collect');speak(`${t('guildPurchaseConfirmed').replace('{item}',itemLabel(itemId)).replace('{price}',result.price)} ${t('gold')}.`);renderGuild();
+}
+function performGuildUpgrade(character, upgradeId) {
+  const def=guildUpgradeDefinitions(character).find(item=>item.id===upgradeId);
+  if(!def)return;
+  const level=state[def.id]||0;if(level>=def.limit)return;
+  const cost=upgradeCost(level+1);
+  if(state.gold<cost){speak(t('notEnoughGold'));return;}
+  state.gold-=cost;def.apply();playSound('collect');speak(`${t(def.item)}: ${def.desc}. ${t('gold')}: ${state.gold}.`);renderGuild();
+}
 function sellTreasures() {
   let total = 0; state.inventory = state.inventory.filter((item) => { if (item.kind === 'treasure') { total += item.value; return false; } return true; }); state.gold += total;
-  speak(`${t('sellTreasures')}: ${total} ${t('gold')}.`); enterGuild();
+  playSound('collect');speak(`${t('sellTreasures')}: ${total} ${t('gold')}.`);renderGuild();
+}
+function openGuildCharacter(character) {
+  if (!GUILD_CHARACTERS.includes(character)) return;
+  guildPage = character;
+  renderGuild();
+  speak($('#guild-dialogue').textContent);
+}
+function handleGuildAction(action) {
+  if(action.startsWith('buy:')){purchaseFromWanda(action.slice(4));return;}
+  if(action==='sell-treasures'){sellTreasures();return;}
+  if(action.startsWith('upgrade:')){const [,character,id]=action.split(':');performGuildUpgrade(character,id);}
 }
 function openInventory() {
   if (!state) return;
@@ -485,7 +564,10 @@ function renderInventory() {
 }
 function useInventoryItem(index) {
   const item = state?.inventory[index]; if (!item || item.kind !== 'consumable') { speak(t('actionBlocked')); return; }
-  if (item.item === 'staminaPotion') {
+  if (item.item === 'healthPotion') {
+    if (state.hp >= state.maxHp) { speak(t('healthAlreadyFull')); return; }
+    state.hp = Math.min(state.maxHp, state.hp + 20); state.inventory.splice(index,1); speak(t('healthPotionUsed'));
+  } else if (item.item === 'staminaPotion') {
     if (state.stamina >= state.maxStamina) { speak(lang === 'en' ? 'Stamina is already full.' : 'A estamina já está cheia.'); return; }
     state.stamina = Math.min(state.maxStamina, state.stamina + 20); state.inventory.splice(index,1); speak(t('staminaUsed'));
   } else if (item.item === 'salamander') { state.immunity.fire = 3; state.inventory.splice(index,1); speak(t('salamanderUsed')); }
@@ -501,7 +583,7 @@ function useInventoryItem(index) {
 }
 function describeItem(item) {
   const descriptions = {
-    staminaPotion: 'descriptionStamina', salamander: 'descriptionSalamander',
+    healthPotion: 'descriptionHealthPotion', staminaPotion: 'descriptionStamina', salamander: 'descriptionSalamander',
     bear: 'descriptionBear', horse: 'descriptionHorse',
   };
   return item?.kind === 'consumable' ? t(descriptions[item.item] || 'actionBlocked') : null;
@@ -545,6 +627,7 @@ function backFromModal() {
   if (!$('#screen-equipment').hidden) { showScreen('game'); renderGame(); return; }
   if (!$('#screen-options-language').hidden || !$('#screen-options-audio').hidden) { showScreen('options'); $('#options-language-button').focus(); return; }
   if (!$('#screen-options').hidden) { showScreen(returnAfterOptions); if (returnAfterOptions === 'game') renderGame(); return; }
+  if (!$('#screen-guild').hidden && guildPage !== 'menu') { guildPage='menu'; renderGuild(); $('#guild-characters button')?.focus(); return; }
   if (!$('#screen-credits').hidden || !$('#screen-exit').hidden || !$('#screen-guild').hidden) { showScreen('menu'); return; }
   if (!$('#screen-pause').hidden) { showScreen('game'); state.paused = false; playLevelTrack(); return; }
   if (!$('#screen-game').hidden) openPause();
@@ -645,7 +728,13 @@ function startApp() {
   $$('[data-action]').forEach((button) => button.addEventListener('click', () => handleAction(button.dataset.action)));
   document.addEventListener('keydown', handleKeyDown);
   $('#cell-grid').addEventListener('click', () => $('#cell-grid').focus());
-  $('#screen-guild').addEventListener('click', (event) => { if (event.target.id === 'guild-summary') return; });
+  $('#screen-guild').addEventListener('click', (event) => {
+    const characterButton=event.target.closest('[data-guild-character]');
+    if(characterButton){openGuildCharacter(characterButton.dataset.guildCharacter);return;}
+    const actionButton=event.target.closest('[data-guild-action]');
+    if(actionButton){handleGuildAction(actionButton.dataset.guildAction);return;}
+    if(event.target.closest('#guild-service-back')){guildPage='menu';renderGuild();$('#guild-characters button')?.focus();}
+  });
   applyStrings();
   $('#menu-new').addEventListener('focus', () => { menuSelection = 0; });
   if (!prefs.language) { showScreen('language'); $('#screen-language button')?.focus(); } else { showScreen('menu'); $('#menu-new').focus(); }
