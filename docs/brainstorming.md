@@ -21,7 +21,8 @@
 
 ## Fluxo de exploração e placa de runas acordados
 
-- O level 1 é um tutorial compacto com tabuleiro **4×4**; a partir do level 2, os mapas usam **9×9 células**, usando como referência o tamanho padrão do Campo Minado iniciante. Em todos há armadilhas, tesouros, moedas, consumíveis, células vazias e uma saída.
+- A profundidade conta os níveis concluídos: a primeira geração começa em profundidade **0**, e cada nível concluído aumenta a profundidade em **1**. A dificuldade deve crescer com a profundidade. O level 1 é o tutorial; o level 2 é um mapa regular, mas também **4×4**. O tamanho aumenta uma célula por lado a cada três profundidades: profundidades 0–2 usam 4×4; 3–5, 5×5; 6–8, 6×6; 9–11, 7×7; 12–14, 8×8; e 15 em diante, 9×9. O tamanho máximo inicial é 9×9.
+- Todo mapa gerado deve ter exatamente uma saída. Poções de estamina e de vida devem ter chances altas de aparecer, sem excluir outras consumíveis; os percentuais exatos ainda não foram definidos e a regra de probabilidades ainda não está implementada.
 - Não há bloqueios que impeçam o avanço do jogador pelo mapa. Ele pode tentar escavar diretamente até encontrar a saída, sem precisar explorar ou recolher outros conteúdos.
 - Avançar dessa forma é permitido, mas a dificuldade aumenta nos níveis seguintes e o jogador deixa de obter os tesouros que não escavou.
 
@@ -155,12 +156,12 @@ Os valores abaixo são a base aprovada para os primeiros testes de jogabilidade,
 
 ### Configuração atual do tutorial compacto
 
-- O level 1 usa uma grade **4×4** com posição inicial segura em (2, 2) e conteúdos embaralhados. Nos levels a partir do 2, volta a grade 9×9 e a distribuição padrão abaixo.
-- Na implementação atual do tutorial há uma armadilha de cada tipo, uma saída, duas células de moedas, um tesouro e um consumível de cada tipo (garantindo uma Poção de estamina); três células ficam vazias, contando a posição inicial segura. Essa proporção compacta é configuração de teste e ainda pode ser revista.
+- Os levels 1–3 usam grade **4×4**; apenas o level 1 é o tutorial. O segundo mapa é uma geração regular de 4×4. Depois, o tabuleiro cresce conforme a profundidade acordada até 9×9. A posição inicial é segura e os conteúdos são embaralhados.
+- Nos mapas compactos atuais abaixo de 9×9, a composição mantém uma armadilha de cada tipo, uma saída, duas células de moedas, um tesouro e um consumível de cada tipo inicial; as células restantes ficam vazias, incluindo a posição inicial segura. A Poção de estamina fica presente nesta configuração. A chance alta de poções de vida/estamina é uma regra de design ainda pendente de implementação e de percentuais.
 
-- O tabuleiro tem **9×9 células**, com o jogador iniciando no centro em uma célula vazia e segura.
-- A posição da saída e dos conteúdos é sorteada novamente para cada level; por enquanto não há mapas predefinidos ou padrões fixos.
-- A composição de teste é: **2** armadilhas de dano puro, **2** bombas de gelo, **2** bombas de veneno, **2** bombas de fogo, **2** tremores, **1** saída, **5** células de moedas, **3** tesouros, **4** consumíveis (um de cada tipo inicial) e **58** células vazias, incluindo a posição inicial segura.
+- Ao chegar ao tamanho máximo, o tabuleiro tem **9×9 células**, com o jogador iniciando no centro em uma célula vazia e segura.
+- A posição da saída e dos conteúdos é sorteada novamente para cada mapa; não há mapas predefinidos ou padrões fixos.
+- A composição de teste do mapa 9×9 é: **2** armadilhas de dano puro, **2** bombas de gelo, **2** bombas de veneno, **2** bombas de fogo, **2** tremores, **1** saída, **5** células de moedas, **3** tesouros, **4** consumíveis (um de cada tipo inicial) e **58** células vazias, incluindo a posição inicial segura.
 - Se a estamina chegar a zero, o jogador não pode andar nem escavar; ainda pode usar uma Poção de estamina, se tiver uma.
 - Esses são parâmetros para o primeiro teste; poderão ser revistos depois de jogarmos.
 

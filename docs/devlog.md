@@ -92,3 +92,12 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - Para manter documentos internos fora dos arquivos de release, as três tags apontam para o snapshot `2c7769a80230b056e2f8fdf56b952a29781cd19d`: o mesmo README e diretório do protótipo, sem a pasta `docs/`. Esse commit de snapshot não foi colocado na branch `main`.
 - Teste e Backup são releases marcadas como pré-lançamento; Distribuição é a release principal. O GitHub fornece arquivos-fonte ZIP/TAR; não há executáveis de Windows ou Android anexados.
 - Os documentos internos continuam no repositório público e podem ser consultados na branch `main`; estão excluídos apenas dos snapshots/arquivos das releases. A política futura para avançar cada canal continua pendente.
+
+
+## 2026-12-06 — Progressão de tamanho dos mapas
+
+- **Pedido:** adicionar um segundo mapa 4×4 após o tutorial, de acordo com a progressão de tamanho definida por profundidade.
+- **Regra registrada:** profundidade começa em 0 no tutorial e representa níveis concluídos; a cada três profundidades, o lado do mapa aumenta em uma célula, começando em 4×4 e chegando a 9×9 na profundidade 15; o tamanho fica limitado a 9×9. Assim, os níveis 1–3 têm 4×4, 4–6 têm 5×5, 7–9 têm 6×6, 10–12 têm 7×7, 13–15 têm 8×8 e 16 em diante têm 9×9.
+- **Implementação:** adicionado `boardSizeForDepth`; o gerador atribui a cada mapa a profundidade `level - 1`. Os mapas abaixo de 9×9 usam composição compacta compatível com a grade; o mapa 9×9 mantém a composição padrão. O tutorial continua exclusivo do level 1; o level 2 é um mapa regular de 4×4. Toda geração mantém exatamente uma saída e posição inicial segura.
+- **Verificação automatizada:** 3.000 mapas em 30 profundidades, progressão de tamanho, saída única, posição inicial segura e contagens de armadilhas/consumíveis.
+- **Pendente:** probabilidades altas para poções de vida e estamina não foram aplicadas, porque os percentuais seguem indefinidos; no protótipo atual há apenas Poção de estamina na composição compacta. Build e teste manual desta alteração ainda pendentes. Nenhuma release foi atualizada.

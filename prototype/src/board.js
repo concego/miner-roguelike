@@ -17,13 +17,21 @@ function makeCell(x, y) {
   return { x, y, kind: 'empty', revealed: false, dug: false, tremorMarked: false, burned: false, marked: false, frozenTurns: 0, contentsCollected: false, trapTriggered: false, trapLevel: 1 };
 }
 
+export function boardSizeForDepth(depth) {
+  const completedLevels = Math.max(0, Math.floor(Number(depth) || 0));
+  return Math.min(SIZE, 4 + Math.floor(completedLevels / 3));
+}
+
 export function generateBoard(level = 1) {
-  const tutorial = level === 1;
-  const size = tutorial ? 4 : SIZE;
-  const start = tutorial ? { x: 1, y: 1 } : { ...CENTER };
-  const trapsPerType = tutorial ? 1 : 2;
-  const coinCells = tutorial ? 2 : 5;
-  const treasureCells = tutorial ? 1 : 3;
+  const currentLevel = Math.max(1, Math.floor(Number(level) || 1));
+  const depth = currentLevel - 1;
+  const tutorial = currentLevel === 1;
+  const size = boardSizeForDepth(depth);
+  const start = size === 4 ? { x: 1, y: 1 } : { x: Math.floor(size / 2), y: Math.floor(size / 2) };
+  const compact = size < SIZE;
+  const trapsPerType = compact ? 1 : 2;
+  const coinCells = compact ? 2 : 5;
+  const treasureCells = compact ? 1 : 3;
   const cells = Array.from({ length: size * size }, (_, index) => makeCell(index % size, Math.floor(index / size)));
   const startIndex = start.y * size + start.x;
   const available = shuffled(cells.map((_, index) => index).filter((index) => index !== startIndex));
@@ -35,7 +43,7 @@ export function generateBoard(level = 1) {
     }
   };
 
-  // Level one is a compact tutorial map; later levels use the full standard board.
+  // Compact early-depth maps keep the tutorial's content counts; the standard 9x9 map uses its full composition.
   for (const trap of TRAPS) place('trap', trapsPerType, { trap, trapLevel: 1 });
   place('exit', 1);
   place('coins', coinCells);
@@ -48,7 +56,7 @@ export function generateBoard(level = 1) {
       cell.rarity = roll < 0.6 ? 'common' : roll < 0.9 ? 'uncommon' : 'rare';
     }
   }
-  return { size, cells, start, level, tutorial, seedLabel: Math.random().toString(36).slice(2, 8) };
+  return { size, cells, start, level: currentLevel, depth, tutorial, seedLabel: Math.random().toString(36).slice(2, 8) };
 }
 
 export function isExitCell(cell) {
