@@ -135,4 +135,12 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Retratos:** módulo `character-art.js` cria ilustrações vetoriais em runtime para as oito combinações de avatar e gênero e para Wanda, Blake, Felix e Karha. Os retratos são acompanhados de texto/nomes acessíveis; aparência importante também está descrita no menu e no serviço do NPC.
 - **NPCs:** Karha substitui Kara na lista de serviços; foram aplicadas as descrições visuais especificadas por Anderson.
 - **Verificação estática/automatizada:** sintaxe dos módulos; construção SVG simulada para oito variantes e quatro NPCs; integração do formulário, validação do nome, fluxo inicial, persistência do perfil entre levels e traduções pt-BR/inglês; verificação de IDs HTML e remoção das chaves antigas de Kara.
-- **Ainda não feito:** build Vite, teste manual do menu/criação no navegador e validação prática com leitor de tela/visual. Nenhuma release foi atualizada.
+- **Pendente após implementação:** build Vite e validação prática com leitor de tela/visual. O teste manual da criação de personagem e da guilda foi concluído por Anderson em 2026-12-07; ver entrada de validação abaixo. Nenhuma release foi atualizada.
+
+
+## 2026-12-07 — Validação manual da criação de personagem e da guilda
+
+- **Criação:** Anderson testou o fluxo e confirmou que “a criação funciona certinha”.
+- **Guilda:** após executar e testar a versão atualizada, Anderson confirmou: “a guilda funciona”.
+- Esses relatos contam como validação manual real do jogador para os fluxos de criação e guilda implementados no commit `0e26efdf42986f13021eba4294f35ae402a0b42c`. Nenhum problema foi relatado.
+- Build Vite e validação prática independente com leitor de tela/visual permanecem sem confirmação. Nenhuma release foi atualizada.
