@@ -243,3 +243,14 @@ As perguntas são pontos para discussão, não decisões nem propostas já aprov
 - O perfil criado acompanha o jogador nos próximos levels. Os retratos do protótipo são vetoriais SVG gerados em runtime; devem continuar decorativos, com nome, gênero, avatar e descrição também disponíveis textualmente.
 - NPCs da guilda: Wanda é humana de meia-idade com túnica e aparência de druida; Blake é um urso castanho humanoide com avental e martelo, de aparência determinada; Felix é um gato alaranjado humanoide com robes de mago e cartola; Karha (nome atualizado de Kara) é uma corvo humanoide energética, atenta a objetos brilhantes e usando acessórios reluzentes.
 - Cada serviço da guilda apresenta retrato, descrição visual e diálogo do NPC, além da navegação acessível já definida.
+
+
+## Combate e melhorias da picareta — ideias para discussão futura
+
+**Status: conceitos aprovados para registrar e considerar depois; não implementados e ainda sem valores, fórmulas ou balanceamento definidos.**
+
+- A picareta é equipamento fixo, usado essencialmente para minerar, e também é a arma padrão quando o jogador não definiu/equipou outra arma de combate. A picareta não ocupa espaço do inventário.
+- Armas alternativas de combate podem ocupar um espaço do inventário. Carregar uma é uma escolha estratégica, trocando capacidade para outros itens por propriedades diferentes de combate.
+- O jogador pode especializar a picareta com melhorias de combate, para investir em sua arma padrão em vez de carregar uma arma extra. Essas propriedades de combate formam uma trilha conceitualmente distinta das melhorias de mineração da picareta já existentes.
+- Propriedades candidatas para melhorias de combate da picareta: **Dano** (aumenta o poder dos golpes); **Eficiência** (reduz a estamina gasta por golpe); **Impacto** (chance de desequilibrar ou interromper um inimigo); **Perfuração** (ignora/reduz parte da defesa do alvo). Anderson aprovou esses pontos para consideração futura.
+- Ainda não decidido: operação detalhada de cada propriedade, valores e custos, se e como cada arma alternativa modifica essas propriedades, uso da picareta contra obstáculos, combate e atributos complementares. Não implementar antes de discussão e aprovação das regras específicas.
