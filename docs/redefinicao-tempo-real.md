@@ -305,6 +305,21 @@ onde houver conflito.
   marco, a reserva cai e o item volta a girar.
 - Limite: UMA reserva por vez. "Já tamo sendo gente boa."
 
+## Tutorial — parte 1: as boas-vindas (roteiro do Anderson)
+
+- Pós-criação do personagem: o personagem está na guilda. Armando se
+  apresenta, apresenta os demais e dá as boas-vindas; os demais
+  também cumprimentam o jogador, cada um na sua voz:
+- WANDA: acolhedora — recebe o jogador como se fosse da família.
+- BLAKE: forte e animado — diz que o que o metal puder fazer, ele
+  aprende para ajudar a guilda.
+- KARHA: faz um trocadilho — diz que vê um futuro BRILHANTE para o
+  jogador.
+- FELIX: diz que os gatos podem ser curiosos porque têm muitas vidas,
+  mas que o jogador pode ser curioso porque as invenções dele vão
+  ajudar. (Traço felino confirmado no Felix.)
+- (Continuação do roteiro vem do Anderson em seguida.)
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
