@@ -87,6 +87,7 @@ export function createState() {
       sinceSpend: REGEN_DELAY, // tempo desde o último gasto de energia
       digCell: null, // célula sendo cavada agora ({ col, row })
       digAccum: 0, // tempo acumulado cavando a célula atual (para os ticks)
+      cell: cellOf(SPAWN.x, SPAWN.y), // célula ocupada (para detectar entradas)
     },
   };
 }
@@ -125,12 +126,14 @@ function circleHitsSolid(grid, x, y, radius) {
   return false;
 }
 
-// O terreno sob os pés, para o som do passo: terra em célula escavável
-// ou já cavada; pedra em qualquer outro chão.
+// O terreno sob os pés, para o som do passo, em três valores:
+// 'earth' — terra escavável por cavar; 'dug' — buraco já aberto;
+// 'stone' — qualquer outro chão. Cada um tem um passo próprio.
 function terrainAt(grid, x, y) {
   const { col, row } = cellOf(x, y);
   const cell = cellAt(grid, col, row);
-  if (cell && (cell.type === 'diggable' || cell.type === 'dug')) return 'earth';
+  if (cell && cell.type === 'diggable') return 'earth';
+  if (cell && cell.type === 'dug') return 'dug';
   return 'stone';
 }
 
@@ -241,6 +244,22 @@ export function update(state, input, dt) {
           player.stepAccum -= PLAYER_STEP_DISTANCE;
           events.push({ type: 'player-step', terrain: terrainAt(grid, player.x, player.y) });
         }
+      }
+    }
+  }
+
+  // --- Entrada em célula escavável: um aviso por entrada ---
+  // Cavar é só sob os pés (intencional), então pisar numa célula que
+  // cava merece confirmação própria: o evento dispara UMA vez quando o
+  // jogador muda para uma célula 'diggable' — andar dentro da mesma
+  // célula não repete; sair e voltar dispara de novo.
+  {
+    const nowCell = cellOf(player.x, player.y);
+    if (nowCell.col !== player.cell.col || nowCell.row !== player.cell.row) {
+      player.cell = nowCell;
+      const entered = cellAt(grid, nowCell.col, nowCell.row);
+      if (entered && entered.type === 'diggable') {
+        events.push({ type: 'enter-diggable', cell: { col: nowCell.col, row: nowCell.row } });
       }
     }
   }

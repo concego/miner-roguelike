@@ -93,9 +93,15 @@ function handleEvents(events) {
         announce('Você recuperou o fôlego.');
         break;
       case 'player-step':
-        // O terreno sob os pés muda o passo: terra escavável soa terrosa.
+        // O terreno sob os pés muda o passo: pedra seca, terra por
+        // cavar com baque de terra, buraco já aberto oco e fundo.
         if (ev.terrain === 'earth') audio.earthStep();
+        else if (ev.terrain === 'dug') audio.dugStep();
         else audio.playerStep();
+        break;
+      case 'enter-diggable':
+        // Confirmação da célula: este chão cava (uma vez por entrada).
+        audio.diggableCue();
         break;
       case 'wall-bump':
         audio.wallBump();
@@ -164,9 +170,11 @@ function render() {
 
 // ---- Laço principal: acumula tempo real, consome em passos fixos ----
 const NAV_SCAN_INTERVAL = 0.4; // segundos entre varreduras de navegação
+const BEACON_INTERVAL = 2.5; // segundos entre sininhos do farol da saída
 let lastTime = performance.now();
 let accumulator = 0;
 let navTimer = 0;
+let beaconTimer = 0;
 let lastFacing = { x: 0, y: -1 };
 function frame(now) {
   // Agenda o próximo quadro ANTES de qualquer trabalho: se algo no corpo
@@ -187,6 +195,22 @@ function frame(now) {
 
   audio.setListener(state.player);
 
+  // Farol da saída: depois de revelada, um sininho nasce na posição
+  // dela a cada BEACON_INTERVAL — dá para se afastar, explorar e
+  // voltar pelo ouvido. Para quando o nível conclui.
+  if (state.exit.revealed && !state.complete) {
+    beaconTimer += delta;
+    if (beaconTimer >= BEACON_INTERVAL) {
+      beaconTimer = 0;
+      audio.beaconCue(
+        { x: (state.exit.col + 0.5) * CELL, y: (state.exit.row + 0.5) * CELL },
+        state.player
+      );
+    }
+  } else {
+    beaconTimer = 0;
+  }
+
   // Varredura de navegação: a cada intervalo ou quando o olhar muda.
   navTimer += delta;
   const f = state.player.facing;
@@ -205,6 +229,7 @@ resetButton.addEventListener('click', async () => {
   await unlockOnce();
   state = createState();
   statusWasHeld = false;
+  beaconTimer = 0;
   nav.reset();
   announce('Mina reiniciada. Cave até achar a saída.', true);
 });
