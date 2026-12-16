@@ -183,6 +183,13 @@ onde houver conflito.
 - Ficha base — Corpo: Vida, Estamina, Velocidade de movimento.
   Ofício: Eficiência de escavação, Dano de ataque, Defesa (o traje).
   Carga: Mochila.
+- Mochila inicial: 8 espaços (a antiga, 5, era apertada demais).
+  TESOUROS ocupam espaço no inventário: carregar tesouro compete com
+  carregar suprimento, e é aí que mora a decisão de campo.
+- Karha ensina AVALIAR: com a skill, o jogador avalia o tesouro na
+  hora, ainda na mina, e decide se vale o espaço ou se é melhor
+  procurar outro. Sem ela, o valor de um tesouro só se descobre na
+  guilda — a skill transforma triagem em decisão informada.
 - Crescimento HÍBRIDO, em duas moedas: o personagem precisa de
   EXPERIÊNCIA para poder aprender e de DINHEIRO para pagar para
   aprender. XP (ganho nas missões) destrava a elegibilidade; moedas
@@ -235,6 +242,9 @@ onde houver conflito.
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
+- Economia a derivar: os drops de moedas atuais são baixos demais
+  (decidido que sobem); faltam as âncoras — quanto rende uma missão
+  comum e quanto tempo de jogo custa uma melhoria.
 - Lista de Truques do Armando e de skills por membro da guilda.
 - A composição detalhada de cada bioma do kit inicial (materiais,
   armadilhas, temperamento de inimigos, sons) e o roteiro do tutorial
