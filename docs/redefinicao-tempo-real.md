@@ -434,11 +434,15 @@ alugada. Os três abaixo são a prateleira por enquanto:
   upgrades, skills, lojas etc. Os meta-sistemas são ensinados DEPOIS
   do exame de campo, na sede.
 
-## Pendentes (conceitos abertos, sem decisão ainda)
+## Números v1 — skills e Truques (aprovado)
 
-- Números finos: exaustão, dano ao item enterrado, colapso de parede,
-  custos e raios (barulho, contato), preços dos Truques.
-- Custos de energia das skills; mais Truques, se vierem, dentro da
-  régua estreita registrada acima; preços finos de cada Truque.
-- Materiais, sons e resistências de cada objeto dos reskins.
-- Integração da arena ao jogo principal segue em aberto, como antes.
+- Energia das skills-núcleo: Avaliar 3 por uso; Coletar 5 por coleta;
+  Ataque Poderoso 12 por golpe; Olho de Gato 8 para ativar + 1/s
+  enquanto ativo; Ouro de Tolo 20 por conjuração.
+- Preços dos Truques: Identificar 40; Fantasma 80; Resgate 150.
+
+## Pendentes (só implementação — o design fechou)
+
+- (As calibragens finas — exaustão, dano ao item enterrado, colapso
+  de parede, raios — nascem com os valores v1 deste documento e se
+  ajustam jogando.)

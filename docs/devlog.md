@@ -159,3 +159,7 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - Sessão de design: redefinição dos conceitos de turno para tempo
   real, novo personagem (Armando, o Tatu, líder da guilda) e a tese da
   guilda. Registro completo em `docs/redefinicao-tempo-real.md`.
+- Fechamento da sessão de design (16/12, tarde): todas as tabelas de
+  números v1 aprovadas (escavação, combate, energia, economia, skills
+  e Truques); pendente apenas a integração da arena ao jogo principal.
+  O documento `docs/redefinicao-tempo-real.md` é a referência.
