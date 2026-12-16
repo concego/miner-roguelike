@@ -320,6 +320,16 @@ onde houver conflito.
   ajudar. (Traço felino confirmado no Felix.)
 - (Continuação do roteiro vem do Anderson em seguida.)
 
+## Tutorial — parte 2: a mina de treinamento
+
+- Armando anuncia que vai levar o jogador à mina de treinamento, e o
+  tutorial começa nela.
+- Ele entrega ao jogador UMA poção de vida e UMA de estamina.
+- Armando acompanha por mensagens diretas ao jogador, instruindo
+  passo a passo ("aperte Espaço para cavar", etc.).
+- PRIMEIRO NÍVEL: só escavar até achar a saída — sem paredes e sem
+  inimigos ainda. Uma mecânica por vez, na ordem do jogo.
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
