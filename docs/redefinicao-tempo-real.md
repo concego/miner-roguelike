@@ -268,7 +268,7 @@ onde houver conflito.
 - A arena mantém os valores dela até a fatia de integração, quando
   passa a usar esta escala.
 
-## Números v1 — estamina (provisório: validar jogando)
+## Números v1 — energia (provisório: validar jogando)
 
 - Total: 100. Cavar: 5/s (ponto padrão de 4s = 20; cinco pontos com
   a barra cheia). Golpe: 4 por golpe. Recuperação: parado, 12/s após
@@ -304,6 +304,29 @@ onde houver conflito.
 - O modelo casa com o estoque rotativo (a oferta de ensino muda a
   cada visita) e com a reserva (dá pra reservar a skill gerada
   perfeita pra sua build).
+
+## Skills-núcleo dos membros (uma assinatura de cada)
+
+- KARHA — AVALIAR: avaliar um tesouro em campo, sem ter que levá-lo
+  à guilda.
+- WANDA — COLETAR: coletar ervas e outros ingredientes nos locais
+  onde fizerem sentido. Consumir ingredientes crus equivale a buffs
+  de efeito REDUZIDO (ex.: regeneração de energia) — a versão de
+  campo, mais fraca, do que a Wanda prepara direito.
+- BLAKE — ATAQUE PODEROSO: +30% do dano da arma equipada, com chance
+  de empurrar o inimigo para trás.
+- FELIX — OLHO DE GATO: enxergar no escuro sem usar fonte de luz.
+  (Implica o sistema de escuridão: há lugares escuros, e fonte de
+  luz é um recurso — a menos que se tenha os olhos dele.)
+- ARMANDO — OURO DE TOLO: cria no chão algo brilhante e sem valor,
+  que ATRAI inimigos por um tempo. Isca e distração: conversa direto
+  com o sistema de barulho/atenção dos inimigos.
+
+## Energia (ex-estamina)
+
+- "Estamina" passa a se chamar ENERGIA: um recurso só, que cobre
+  habilidades físicas E mágicas. Os números v1 da tabela abaixo
+  valem para energia, sem mudança de valores.
 
 ## Lojas dos NPCs: estoque rotativo e reserva
 
@@ -373,9 +396,9 @@ onde houver conflito.
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
-- As skills-núcleo de cada membro e as peças da gramática de skills
-  (verbos, alvos, condições, faixas) por domínio; lista de Truques
-  do Armando.
+- As peças da gramática de skills (verbos, alvos, condições, faixas)
+  por domínio; custos de energia das skills; lista de Truques do
+  Armando.
 - A tabela de reskins do kit inicial (qual objeto ocupa cada função
   em mina, campo de batalha e ruínas, com materiais e sons).
 - Integração da arena ao jogo principal segue em aberto, como antes.
