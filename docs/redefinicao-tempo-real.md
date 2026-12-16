@@ -158,7 +158,9 @@ onde houver conflito.
 - As missões se classificam em SERVIÇOS (os contratos gerados, o
   ganha-pão) e CAMPANHA (as missões fixas, feitas à mão, que
   carregam a lore do mundo).
-- Os biomas dos serviços vêm ALEATORIAMENTE. Para liberar a missão
+- Os biomas dos serviços vêm ALEATORIAMENTE, com uma regra
+  anti-repetição: no máximo DUAS incidências seguidas do mesmo
+  bioma — a próxima sorteada deve variar. Para liberar a missão
   de campanha de um bioma, é preciso primeiro vir (e jogar) um
   serviço naquele bioma. Ex.: é preciso vir um serviço na floresta
   para poder jogar a missão do dragão na floresta. A campanha não é
@@ -371,5 +373,7 @@ onde houver conflito.
   (verbos, alvos, condições, faixas) por domínio; lista de Truques
   do Armando.
 - A composição detalhada de cada bioma do kit inicial (materiais,
-  armadilhas, temperamento de inimigos, sons).
+  armadilhas, temperamento de inimigos, sons) — as proporções de
+  sorteio entre biomas já estão definidas: aleatórias, com no
+  máximo duas incidências seguidas do mesmo.
 - Integração da arena ao jogo principal segue em aberto, como antes.
