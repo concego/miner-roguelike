@@ -161,6 +161,11 @@ export function createAudio() {
     playerStep() {
       play('step', { rate: 1.15, gain: 0.5 });
     },
+    // Passo sobre terra escavável: mais grave e macio que o passo em
+    // pedra — pisar numa área que cava "soa terroso" antes de cavar.
+    earthStep() {
+      play('step', { rate: 0.75, gain: 0.55 });
+    },
     // Batida surda ao encostar na parede.
     wallBump() {
       play('wallKnock', { rate: 0.5, gain: 0.6 });

@@ -76,7 +76,7 @@ function handleEvents(events) {
         break;
       case 'block-break':
         audio.blockBreak();
-        if (!ev.wasExit) announce('Bloco quebrado.');
+        if (!ev.wasExit) announce('Buraco aberto.');
         break;
       case 'exit-revealed':
         audio.exitFound();
@@ -93,7 +93,9 @@ function handleEvents(events) {
         announce('Você recuperou o fôlego.');
         break;
       case 'player-step':
-        audio.playerStep();
+        // O terreno sob os pés muda o passo: terra escavável soa terrosa.
+        if (ev.terrain === 'earth') audio.earthStep();
+        else audio.playerStep();
         break;
       case 'wall-bump':
         audio.wallBump();
@@ -120,15 +122,27 @@ function render() {
   const { player } = state;
   ctx2d.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Células: sólidas em marrom-acinzentado, abertas escuras;
+  // Células por tipo: parede em marrom-acinzentado, chão aberto escuro;
+  // terra escavável em marrom-claro terroso com borda mais clara
+  // (destaque visual da área que cava); buraco aberto bem escuro;
   // a saída, depois de revelada, é verde.
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
       const cell = state.grid[row][col];
-      if (cell.isExit && cell.revealed) ctx2d.fillStyle = '#2e7d32';
-      else if (cell.solid) ctx2d.fillStyle = '#6e5a44';
+      const px = col * CELL * SCALE;
+      const py = row * CELL * SCALE;
+      const size = CELL * SCALE;
+      if (cell.type === 'exit') ctx2d.fillStyle = '#2e7d32';
+      else if (cell.type === 'wall') ctx2d.fillStyle = '#6e5a44';
+      else if (cell.type === 'diggable') ctx2d.fillStyle = '#a67c52';
+      else if (cell.type === 'dug') ctx2d.fillStyle = '#17100a';
       else ctx2d.fillStyle = '#222';
-      ctx2d.fillRect(col * CELL * SCALE, row * CELL * SCALE, CELL * SCALE, CELL * SCALE);
+      ctx2d.fillRect(px, py, size, size);
+      if (cell.type === 'diggable') {
+        ctx2d.strokeStyle = '#c49a6c';
+        ctx2d.lineWidth = 2;
+        ctx2d.strokeRect(px + 1, py + 1, size - 2, size - 2);
+      }
     }
   }
 

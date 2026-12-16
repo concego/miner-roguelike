@@ -1,10 +1,11 @@
 // mine-sim.js — Simulação pura da mina em tempo real (Fatia 1 da integração).
 // Sem DOM, sem áudio, sem relógio: só dados e regras.
-// O nível é uma grade de células: quase tudo começa sólido e escavável;
-// cavar (segurar a ação) desgasta a dureza da célula à frente até ela
-// quebrar e virar caminho. Uma célula guarda a saída: quebrá-la a revela,
-// e pisar nela conclui o nível. O estado é um objeto simples (plain data)
-// e update() avança um passo fixo, devolvendo os eventos do passo.
+// O nível é um espaço ABERTO com ÁREAS ESCAVÁVEIS no chão: manchas de
+// terra onde o Buscador pode cavar o chão sob os próprios pés (segurar a
+// ação) até abrir um buraco. A saída está enterrada numa dessas áreas:
+// cavar a célula dela a revela, e pisar nela (depois de sair e voltar)
+// conclui o nível. O estado é um objeto simples (plain data) e update()
+// avança um passo fixo, devolvendo os eventos do passo.
 
 // ---- Constantes de teste (valores v1 do documento de design) ----
 export const COLS = 16; // células no eixo X
@@ -29,27 +30,30 @@ export const PLAYER_RADIUS = 0.35;
 export const PLAYER_STEP_DISTANCE = 1.1; // distância percorrida por passo
 export const WALL_BUMP_COOLDOWN = 0.35; // segundos entre avisos de batida
 
-// Área de nascimento: 2x2 células já abertas no canto sudoeste interior.
-const SPAWN_CELLS = [
-  { col: 1, row: 9 },
-  { col: 2, row: 9 },
-  { col: 1, row: 10 },
-  { col: 2, row: 10 },
+// Tipos de célula:
+// 'wall'     — parede sólida (a borda do mundo); bloqueia o movimento.
+// 'floor'    — chão aberto, pisável, não escavável.
+// 'diggable' — terra escavável: pisável, e cavar em cima abre um buraco.
+// 'dug'      — buraco já aberto: pisável, não cava de novo.
+// 'exit'     — a saída, depois de revelada pela escavação.
+const DIGGABLE_PATCHES = [
+  // Manchas de terra escavável (col, row), em quatro cantos do nível.
+  { col: 2, row: 9 }, { col: 3, row: 9 }, { col: 2, row: 10 }, { col: 3, row: 10 }, // A: ensino, perto do nascimento
+  { col: 6, row: 5 }, { col: 7, row: 5 }, { col: 8, row: 5 }, { col: 6, row: 6 }, { col: 7, row: 6 }, { col: 8, row: 6 }, // B
+  { col: 11, row: 7 }, { col: 12, row: 7 }, { col: 13, row: 7 }, { col: 11, row: 8 }, { col: 12, row: 8 }, { col: 13, row: 8 }, { col: 11, row: 9 }, { col: 12, row: 9 }, { col: 13, row: 9 }, // C
+  { col: 12, row: 2 }, { col: 13, row: 2 }, { col: 14, row: 2 }, { col: 12, row: 3 }, { col: 13, row: 3 }, { col: 14, row: 3 }, // D: guarda a saída
 ];
-// A saída mora longe do nascimento, no canto nordeste interior.
+// A saída está enterrada na célula (13, 2), dentro da mancha D.
 const EXIT_CELL = { col: 13, row: 2 };
+// Nascimento: chão aberto na coluna 1 (x = 3), ao lado da mancha A.
+const SPAWN = { x: 3, y: 20 };
 
 // ---- Criação do estado ----
 
 function createCell(col, row) {
   const isBorder = col === 0 || row === 0 || col === COLS - 1 || row === ROWS - 1;
-  return {
-    solid: true,
-    diggable: !isBorder, // a borda é o limite duro do mundo: não cava
-    hardness: HARDNESS,
-    isExit: col === EXIT_CELL.col && row === EXIT_CELL.row,
-    revealed: false, // só a saída usa: quebrada = revelada e pisável
-  };
+  if (isBorder) return { type: 'wall', hardness: 0, isExit: false };
+  return { type: 'floor', hardness: 0, isExit: false };
 }
 
 export function createState() {
@@ -59,19 +63,21 @@ export function createState() {
     for (let col = 0; col < COLS; col++) line.push(createCell(col, row));
     grid.push(line);
   }
-  for (const { col, row } of SPAWN_CELLS) {
-    grid[row][col].solid = false;
-    grid[row][col].hardness = 0;
+  for (const { col, row } of DIGGABLE_PATCHES) {
+    grid[row][col].type = 'diggable';
+    grid[row][col].hardness = HARDNESS;
   }
-  // O jogador nasce no centro da área 2x2, olhando para o norte (a mina).
+  const exitCell = grid[EXIT_CELL.row][EXIT_CELL.col];
+  exitCell.isExit = true; // nasce 'diggable' como as vizinhas; cavar a revela
+
   return {
     time: 0,
     complete: false,
     grid,
-    exit: { col: EXIT_CELL.col, row: EXIT_CELL.row, revealed: false },
+    exit: { col: EXIT_CELL.col, row: EXIT_CELL.row, revealed: false, armed: false },
     player: {
-      x: ((1 + 3) * CELL) / 2, // centro das células das colunas 1 e 2
-      y: ((9 + 11) * CELL) / 2, // centro das células das linhas 9 e 10
+      x: SPAWN.x,
+      y: SPAWN.y,
       hp: PLAYER_MAX_HP,
       energy: ENERGY_MAX,
       exhausted: false,
@@ -98,10 +104,10 @@ function cellOf(x, y) {
 
 function isSolid(grid, col, row) {
   const cell = cellAt(grid, col, row);
-  return !cell || cell.solid; // fora da grade conta como sólido
+  return !cell || cell.type === 'wall'; // fora da grade conta como parede
 }
 
-// O círculo do jogador encosta numa célula sólida?
+// O círculo do jogador encosta numa célula de parede?
 function circleHitsSolid(grid, x, y, radius) {
   const minCol = Math.floor((x - radius) / CELL);
   const maxCol = Math.floor((x + radius) / CELL);
@@ -119,6 +125,15 @@ function circleHitsSolid(grid, x, y, radius) {
   return false;
 }
 
+// O terreno sob os pés, para o som do passo: terra em célula escavável
+// ou já cavada; pedra em qualquer outro chão.
+function terrainAt(grid, x, y) {
+  const { col, row } = cellOf(x, y);
+  const cell = cellAt(grid, col, row);
+  if (cell && (cell.type === 'diggable' || cell.type === 'dug')) return 'earth';
+  return 'stone';
+}
+
 // ---- Passo de simulação ----
 // input: { moveX, moveY, dig } — eixos em -1..1, dig = segurar cavar.
 // Retorna a lista de eventos gerados neste passo.
@@ -131,86 +146,103 @@ export function update(state, input, dt) {
   if (player.bumpTimer > 0) player.bumpTimer -= dt;
   player.sinceSpend += dt;
 
-  // --- Movimento contínuo, eixo a eixo contra as células sólidas ---
-  const len = Math.hypot(input.moveX, input.moveY);
-  if (len > 0) {
-    const nx = input.moveX / len;
-    const ny = input.moveY / len;
-    const speed = player.exhausted ? PLAYER_SPEED_EXHAUSTED : PLAYER_SPEED;
-    const prevX = player.x;
-    const prevY = player.y;
-
-    const tryX = player.x + nx * speed * dt;
-    if (!circleHitsSolid(grid, tryX, player.y, PLAYER_RADIUS)) player.x = tryX;
-    const tryY = player.y + ny * speed * dt;
-    if (!circleHitsSolid(grid, player.x, tryY, PLAYER_RADIUS)) player.y = tryY;
-
-    player.facing = { x: nx, y: ny }; // encara a última direção de movimento
-
-    // Batida: tentou andar num eixo e a célula sólida segurou a posição.
-    const bumpedX = nx !== 0 && player.x === prevX;
-    const bumpedY = ny !== 0 && player.y === prevY;
-    if ((bumpedX || bumpedY) && player.bumpTimer <= 0) {
-      player.bumpTimer = WALL_BUMP_COOLDOWN;
-      events.push({ type: 'wall-bump' });
-    }
-
-    // Passos do jogador: um a cada PLAYER_STEP_DISTANCE de fato percorrida.
-    player.stepAccum += Math.hypot(player.x - prevX, player.y - prevY);
-    while (player.stepAccum >= PLAYER_STEP_DISTANCE) {
-      player.stepAccum -= PLAYER_STEP_DISTANCE;
-      events.push({ type: 'player-step' });
-    }
-  }
-
-  // --- Escavação: segurar cavar contra a célula sólida à frente ---
-  // O ponto mirado fica a (raio + 0,6) à frente do jogador, na direção
-  // do olhar; a célula que contém esse ponto é o alvo da picareta.
+  // --- Escavação: segurar cavar sobre uma célula escavável ---
+  // O alvo é o chão sob os próprios pés. Regra do designer: "não é
+  // permitido andar enquanto escava: quer andar, para de cavar; quer
+  // cavar, para de andar." Enquanto cavar estiver segurado, o
+  // movimento fica suspenso (ver abaixo); a escavação só progride
+  // parado sobre uma célula escavável.
+  const here = cellOf(player.x, player.y);
+  const hereCell = cellAt(grid, here.col, here.row);
   let digging = false;
-  if (input.dig && !player.exhausted && player.energy > 0) {
-    const aimX = player.x + player.facing.x * (PLAYER_RADIUS + 0.6);
-    const aimY = player.y + player.facing.y * (PLAYER_RADIUS + 0.6);
-    const { col, row } = cellOf(aimX, aimY);
-    const cell = cellAt(grid, col, row);
-    if (cell && cell.solid && cell.diggable) {
-      digging = true;
-      if (!player.digCell || player.digCell.col !== col || player.digCell.row !== row) {
-        player.digCell = { col, row };
-        player.digAccum = 0;
+  if (
+    input.dig &&
+    !player.exhausted &&
+    player.energy > 0 &&
+    hereCell &&
+    hereCell.type === 'diggable'
+  ) {
+    digging = true;
+    const { col, row } = here;
+    if (!player.digCell || player.digCell.col !== col || player.digCell.row !== row) {
+      player.digCell = { col, row };
+      player.digAccum = 0;
+    }
+    hereCell.hardness -= DIG_POWER * dt;
+    player.energy = Math.max(0, player.energy - DIG_DRAIN * dt);
+    player.sinceSpend = 0;
+    player.digAccum += dt;
+    while (player.digAccum >= DIG_TICK_INTERVAL) {
+      player.digAccum -= DIG_TICK_INTERVAL;
+      events.push({
+        type: 'dig-tick',
+        progress: 1 - Math.max(0, hereCell.hardness) / HARDNESS,
+        cell: { col, row },
+      });
+    }
+    if (hereCell.hardness <= 0) {
+      hereCell.hardness = 0;
+      player.digCell = null;
+      player.digAccum = 0;
+      const wasExit = hereCell.isExit;
+      hereCell.type = wasExit ? 'exit' : 'dug';
+      events.push({ type: 'block-break', cell: { col, row }, wasExit });
+      if (wasExit) {
+        state.exit.revealed = true;
+        state.exit.armed = false; // só arma depois que o jogador sair dela
+        events.push({ type: 'exit-revealed' });
       }
-      cell.hardness -= DIG_POWER * dt;
-      player.energy = Math.max(0, player.energy - DIG_DRAIN * dt);
-      player.sinceSpend = 0;
-      player.digAccum += dt;
-      while (player.digAccum >= DIG_TICK_INTERVAL) {
-        player.digAccum -= DIG_TICK_INTERVAL;
-        events.push({
-          type: 'dig-tick',
-          progress: 1 - Math.max(0, cell.hardness) / HARDNESS,
-          cell: { col, row },
-        });
-      }
-      if (cell.hardness <= 0) {
-        cell.solid = false;
-        cell.hardness = 0;
-        player.digCell = null;
-        player.digAccum = 0;
-        events.push({ type: 'block-break', cell: { col, row }, wasExit: cell.isExit });
-        if (cell.isExit) {
-          cell.revealed = true;
-          state.exit.revealed = true;
-          events.push({ type: 'exit-revealed' });
-        }
-      }
-      if (player.energy <= 0 && !player.exhausted) {
-        player.exhausted = true;
-        events.push({ type: 'exhausted' });
-      }
+    }
+    if (player.energy <= 0 && !player.exhausted) {
+      player.exhausted = true;
+      events.push({ type: 'exhausted' });
     }
   }
   if (!digging) {
     player.digCell = null;
     player.digAccum = 0;
+  }
+
+  // --- Movimento contínuo, TUDO OU NADA contra as paredes ---
+  // Regra do designer: "bateu na parede, vira e segue". Calcula o
+  // deslocamento pretendido; se o círculo no destino encostar em
+  // qualquer parede (ou sair do mundo), o passo INTEIRO é cancelado —
+  // nada de deslizar pela parede aproveitando o outro eixo. Andar
+  // paralelo à parede continua livre: não gera interseção.
+  // Com cavar segurado, o movimento nem é tentado: deslocamento zero.
+  if (!input.dig) {
+    const len = Math.hypot(input.moveX, input.moveY);
+    if (len > 0) {
+      const nx = input.moveX / len;
+      const ny = input.moveY / len;
+      const speed = player.exhausted ? PLAYER_SPEED_EXHAUSTED : PLAYER_SPEED;
+      player.facing = { x: nx, y: ny }; // encara a última direção de movimento
+
+      const destX = player.x + nx * speed * dt;
+      const destY = player.y + ny * speed * dt;
+      const outOfWorld =
+        destX - PLAYER_RADIUS < 0 ||
+        destY - PLAYER_RADIUS < 0 ||
+        destX + PLAYER_RADIUS > WORLD_WIDTH ||
+        destY + PLAYER_RADIUS > WORLD_HEIGHT;
+      if (outOfWorld || circleHitsSolid(grid, destX, destY, PLAYER_RADIUS)) {
+        if (player.bumpTimer <= 0) {
+          player.bumpTimer = WALL_BUMP_COOLDOWN;
+          events.push({ type: 'wall-bump' });
+        }
+      } else {
+        const moved = Math.hypot(destX - player.x, destY - player.y);
+        player.x = destX;
+        player.y = destY;
+        // Passos do jogador: um a cada PLAYER_STEP_DISTANCE percorrida,
+        // com o terreno sob os pés (terra soa diferente de pedra).
+        player.stepAccum += moved;
+        while (player.stepAccum >= PLAYER_STEP_DISTANCE) {
+          player.stepAccum -= PLAYER_STEP_DISTANCE;
+          events.push({ type: 'player-step', terrain: terrainAt(grid, player.x, player.y) });
+        }
+      }
+    }
   }
 
   // --- Energia: descansa, volta; exausto só sai do chão aos 30 ---
@@ -222,10 +254,15 @@ export function update(state, input, dt) {
     }
   }
 
-  // --- Saída: pisar na célula revelada conclui o nível ---
+  // --- Saída: revelada ao cavar; conclui ao SAIR dela e pisar de novo ---
+  // Quem cava a saída está em cima dela na revelação, então ela só
+  // "arma" depois que o jogador sai da célula uma vez.
   if (state.exit.revealed) {
     const here = cellOf(player.x, player.y);
-    if (here.col === state.exit.col && here.row === state.exit.row) {
+    const onExit = here.col === state.exit.col && here.row === state.exit.row;
+    if (!onExit) {
+      state.exit.armed = true;
+    } else if (state.exit.armed) {
       state.complete = true;
       events.push({ type: 'level-complete' });
     }
