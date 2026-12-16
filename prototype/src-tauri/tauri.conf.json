@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Miner Roguelike",
+  "productName": "Retrievers",
   "version": "0.1.0",
-  "identifier": "com.euconcegojogar.minerroguelike",
+  "identifier": "com.euconcegojogar.retrievers",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:5173",
@@ -13,7 +13,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Miner Roguelike — teste",
+        "title": "Retrievers — teste",
         "url": "arena.html",
         "width": 1180,
         "height": 880,

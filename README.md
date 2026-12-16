@@ -1,4 +1,8 @@
-# Miner Roguelike
+# Retrievers (Os Buscadores)
+
+> Anteriormente "Miner Roguelike" — renomeado em 16/12/2026, junto
+> com a redefinição do jogo para tempo real (ver
+> `docs/redefinicao-tempo-real.md`).
 
 Um roguelike de exploração e escavação inspirado na tensão de Campo Minado — sem minas literais. Descubra o que existe sob cada célula, administre saúde e estamina, sobreviva às armadilhas e encontre a saída antes de arriscar mais.
 
