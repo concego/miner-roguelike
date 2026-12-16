@@ -222,6 +222,15 @@ onde houver conflito.
 - A arena mantém os valores dela até a fatia de integração, quando
   passa a usar esta escala.
 
+## Números v1 — estamina (provisório: validar jogando)
+
+- Total: 100. Cavar: 5/s (ponto padrão de 4s = 20; cinco pontos com
+  a barra cheia). Golpe: 4 por golpe. Recuperação: parado, 12/s após
+  1,5s sem gastar. Exausto a 0: sem cavar/atacar e lento até voltar
+  a 30 (o segundo fôlego).
+- Status: bom no papel; a palavra final é do teste jogado, como tudo
+  neste projeto.
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
