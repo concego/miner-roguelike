@@ -97,6 +97,14 @@ onde houver conflito.
   deveria ter sido ruim, não foi. A resposta dele foi invocar uma
   ilusão de um dragão pra pentelhar a vida dela — e seguir a vida
   dele, que incluiu fundar a guilda. Sem arco de vingança, sem trauma.
+  Em algum momento do jogo ele comenta sobre ela, mas casualmente,
+  como quem fala do tempo na mesa do café.
+- A fundação: ele fundou a guilda SOZINHO, enquanto descobria as
+  vantagens da nova forma. O raciocínio dele: se ele chegava onde as
+  pessoas não conseguiam e lucrava com isso, dava pra ENSINAR outras
+  pessoas a lucrarem também — até porque, honestamente, ele já é
+  podre de rico. A guilda não nasce da necessidade dele de ganhar;
+  nasce de ele poder bancar ensinar.
 - Funções de jogo: treina o personagem, ensina skills, passa quests e
   vende pergaminhos — que ele chama de TRUQUES.
 - O resgate é um Truque dele. Ele ensina, por exemplo, a desarmar
@@ -270,5 +278,4 @@ onde houver conflito.
 - A composição detalhada de cada bioma do kit inicial (materiais,
   armadilhas, temperamento de inimigos, sons) e o roteiro do tutorial
   na mina.
-- Detalhes da fundação da guilda pelo Armando.
 - Integração da arena ao jogo principal segue em aberto, como antes.
