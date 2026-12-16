@@ -212,6 +212,16 @@ onde houver conflito.
   atrás, 6,0s; duas faixas atrás, 9,0s (soft gate); acima do alvo,
   acelera abaixo de 4s.
 
+## Números v1 — combate (aprovado)
+
+- Proporções da arena (validadas jogando), escala ajustada: dano 1
+  com picareta era pouco; a proporção ficou, os valores subiram.
+- Dano do golpe base: 10. Inimigo básico (Slime): 30 de vida =
+  3 golpes. Vida do jogador: 100. Dano de contato do básico: 12 =
+  aguentar ~8 encostadas. Ritmo do golpe: 0,35s.
+- A arena mantém os valores dela até a fatia de integração, quando
+  passa a usar esta escala.
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
