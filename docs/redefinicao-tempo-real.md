@@ -137,6 +137,8 @@ onde houver conflito.
   combinação nova do kit.
 - KIT INICIAL (decidido): mina, campo de batalha e ruínas. A floresta
   impenetrável e outros lugares entram depois, pelo mesmo kit.
+- O TUTORIAL é numa mina, e a mina é também o PRIMEIRO bioma jogável:
+  é onde o jogador aprende escavar, quebrar, ler pistas e lutar.
 
 ## A guilda como área navegável
 
@@ -186,7 +188,7 @@ onde houver conflito.
   custos e raios (barulho, contato), preços dos Truques.
 - Lista de Truques do Armando e de skills por membro da guilda.
 - A composição detalhada de cada bioma do kit inicial (materiais,
-  armadilhas, temperamento de inimigos, sons) e qual deles é o
-  primeiro de teste.
+  armadilhas, temperamento de inimigos, sons) e o roteiro do tutorial
+  na mina.
 - Detalhes da fundação da guilda pelo Armando.
 - Integração da arena ao jogo principal segue em aberto, como antes.
