@@ -8,13 +8,9 @@
 //   ataque cai no Ctrl direito, sem cruzar as ações.
 // - Espaço = cavar, a ação dele no jogo principal: fica reservado aqui
 //   e a simulação da arena ainda não o consome (nada para cavar nela).
-// - L = descrever: no jogo principal descrever é o D, mas o D virou
-//   movimento no WASD; o L assume o descrever neste mapa (decisão do
-//   Anderson, 15/12/2026). Também reservado por enquanto: a arena
-//   ainda não tem o que descrever. No jogo principal o L hoje anuncia
-//   o nível; na integração, essa consulta muda para dentro do H
-//   (status), que já anuncia HP e estamina — aprovado pelo Anderson
-//   em 15/12/2026. O H também fica reservado neste mapa.
+// - H = status: fica reservado neste mapa; na integração com o jogo
+//   principal, o H anuncia HP e estamina e passa a anunciar também
+//   o nível (aprovado pelo Anderson em 15/12/2026).
 const MOVE_KEYS = {
   ArrowLeft: { x: -1, y: 0 },
   KeyA: { x: -1, y: 0 },
@@ -27,14 +23,13 @@ const MOVE_KEYS = {
 };
 const SWING_KEY = 'ControlRight';
 const DIG_KEY = 'Space';
-const DESCRIBE_KEY = 'KeyL';
 const STATUS_KEY = 'KeyH';
 
 export function createInput(target = window) {
   const held = new Set();
 
   function onKeyDown(event) {
-    if (MOVE_KEYS[event.code] || event.code === SWING_KEY || event.code === DIG_KEY || event.code === DESCRIBE_KEY || event.code === STATUS_KEY) {
+    if (MOVE_KEYS[event.code] || event.code === SWING_KEY || event.code === DIG_KEY || event.code === STATUS_KEY) {
       // Evita rolar a página com setas/espaço enquanto joga.
       event.preventDefault();
       held.add(event.code);
@@ -70,7 +65,6 @@ export function createInput(target = window) {
         moveY: Math.max(-1, Math.min(1, moveY)),
         swing: held.has(SWING_KEY),
         dig: held.has(DIG_KEY),
-        describe: held.has(DESCRIBE_KEY),
         status: held.has(STATUS_KEY),
       };
     },

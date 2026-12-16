@@ -1,8 +1,9 @@
-// audio.js — Camada de áudio espacial (Web Audio).
-// O ouvinte acompanha o jogador; o inimigo tem um som de alerta em loop
-// cuja posição (PannerNode) e velocidade denunciam direção e distância:
-// alerta lento = inimigo longe, alerta rápido = inimigo perto.
-// (Padrão que o Anderson valoriza no mod de acessibilidade do PoE2.)
+// audio.js — Camada de áudio (Web Audio).
+// O ouvinte acompanha o jogador; sons de mundo (passos do inimigo, golpe
+// que acerta, aviso de alcance) saem na posição de quem os produziu, via
+// PannerNode — direção e distância vêm do posicionamento, sem loop
+// contínuo nem truque de velocidade.
+// Sons de interface/navegação usam playUi(), com pan estéreo simples.
 //
 // Reaproveita os WAVs que já existem em prototype/public/audio/.
 
@@ -10,23 +11,22 @@
 // ou abrindo a pasta prototype/ como arquivos estáticos.
 const BASE_PATHS = ['audio/', 'public/audio/'];
 const FILES = {
-  tick: 'step.wav', // loop de alerta do inimigo e passos
+  step: 'step.wav', // passos (do jogador e do inimigo)
   swing: 'dig.wav', // golpe de picareta
   enemyHit: 'dig.wav', // mesmo som, mais agudo, na posição do inimigo
   hurt: 'trap-damage.wav', // jogador sofreu dano
   enemyDied: 'dig-treasure.wav', // inimigo derrotado
+  wallKnock: 'trap-tremor.wav', // batida/aviso de parede (grave)
+  pathTick: 'ui-move.wav', // tique suave de caminho livre
+  rangeCue: 'rune-active.wav', // inimigo entrou no alcance da picareta
 };
 
-// Distância de referência pro mapeamento da velocidade do alerta.
-const ALERT_MAX_DIST = 24;
-const ALERT_RATE_NEAR = 1.8; // colado no jogador: tique rápido
-const ALERT_RATE_FAR = 0.5; // longe: tique lento
+const PAN_MAX_DISTANCE = 48; // teto do PannerNode (o dobro da arena)
 
 export function createAudio() {
   let ctx = null;
   let buffers = {};
   let ready = false;
-  let enemyNodes = null; // { source, gain, panner } do loop do inimigo
 
   async function loadBuffer(name) {
     for (const base of BASE_PATHS) {
@@ -85,7 +85,7 @@ export function createAudio() {
     panner.panningModel = 'HRTF';
     panner.distanceModel = 'inverse';
     panner.refDistance = 1;
-    panner.maxDistance = ALERT_MAX_DIST * 2;
+    panner.maxDistance = PAN_MAX_DISTANCE;
     panner.rolloffFactor = 1;
     if (panner.positionX) {
       panner.positionX.value = x;
@@ -97,59 +97,38 @@ export function createAudio() {
     return panner;
   }
 
-  // Loop de alerta do inimigo: cria uma vez, atualiza a cada quadro.
-  function updateEnemy(enemy, player) {
-    if (!ctx || !ready || !buffers.tick) return;
-    if (!enemy || !enemy.alive) {
-      stopEnemy();
-      return;
-    }
-    if (!enemyNodes) {
-      const source = ctx.createBufferSource();
-      source.buffer = buffers.tick;
-      source.loop = true;
-      const gain = ctx.createGain();
-      gain.gain.value = 0.9;
-      const panner = makePanner(enemy.x, enemy.y);
-      source.connect(gain).connect(panner).connect(ctx.destination);
-      source.start();
-      enemyNodes = { source, gain, panner };
-    }
-    const t = ctx.currentTime;
-    const p = enemyNodes.panner;
-    if (p.positionX) {
-      p.positionX.setTargetAtTime(enemy.x, t, 0.03);
-      p.positionZ.setTargetAtTime(enemy.y, t, 0.03);
-    } else if (p.setPosition) {
-      p.setPosition(enemy.x, 0, enemy.y);
-    }
-    // Distância -> velocidade do tique (perto = rápido, longe = lento).
-    const dist = Math.hypot(enemy.x - player.x, enemy.y - player.y);
-    const frac = Math.min(1, dist / ALERT_MAX_DIST);
-    const rate = ALERT_RATE_NEAR + (ALERT_RATE_FAR - ALERT_RATE_NEAR) * frac;
-    enemyNodes.source.playbackRate.setTargetAtTime(rate, t, 0.05);
-  }
-
-  function stopEnemy() {
-    if (!enemyNodes) return;
-    try {
-      enemyNodes.source.stop();
-    } catch {
-      // já parado
-    }
-    enemyNodes = null;
-  }
-
-  // Som único (one-shot). position opcional: { x, y } no mundo.
-  function play(name, { rate = 1, position = null } = {}) {
+  // Som único (one-shot) de mundo. position opcional: { x, y } no mundo;
+  // sem position, toca centrado no ouvinte. gain ajusta o volume (0..1).
+  function play(name, { rate = 1, gain = 1, position = null } = {}) {
     if (!ctx || !ready || !buffers[name]) return;
     const source = ctx.createBufferSource();
     source.buffer = buffers[name];
     source.playbackRate.value = rate;
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = gain;
     if (position) {
-      source.connect(makePanner(position.x, position.y)).connect(ctx.destination);
+      source.connect(gainNode).connect(makePanner(position.x, position.y)).connect(ctx.destination);
     } else {
-      source.connect(ctx.destination);
+      source.connect(gainNode).connect(ctx.destination);
+    }
+    source.start();
+  }
+
+  // Som único de interface/navegação, sem espacialização 3D:
+  // pan estéreo simples (-1 = esquerda, 0 = centro, 1 = direita).
+  function playUi(name, { rate = 1, gain = 1, pan = 0 } = {}) {
+    if (!ctx || !ready || !buffers[name]) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffers[name];
+    source.playbackRate.value = rate;
+    const gainNode = ctx.createGain();
+    gainNode.gain.value = gain;
+    if (ctx.createStereoPanner) {
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = Math.max(-1, Math.min(1, pan));
+      source.connect(gainNode).connect(panner).connect(ctx.destination);
+    } else {
+      source.connect(gainNode).connect(ctx.destination);
     }
     source.start();
   }
@@ -157,8 +136,7 @@ export function createAudio() {
   return {
     unlock,
     setListener,
-    updateEnemy,
-    stopEnemy,
+    playUi,
     swing() {
       play('swing');
     },
@@ -169,8 +147,23 @@ export function createAudio() {
       play('hurt');
     },
     enemyDied(enemy) {
-      stopEnemy();
       play('enemyDied', { position: enemy });
+    },
+    // Passo do inimigo: na posição dele, um pouco mais grave que o do jogador.
+    enemyStep(enemy) {
+      play('step', { rate: 0.9, position: enemy });
+    },
+    // Passo do próprio jogador: centrado e mais baixo — é o "chão" dele.
+    playerStep() {
+      play('step', { rate: 1.15, gain: 0.5 });
+    },
+    // Batida surda ao encostar na parede.
+    wallBump() {
+      play('wallKnock', { rate: 0.5, gain: 0.6 });
+    },
+    // Aviso de que o inimigo entrou no alcance da picareta, na posição dele.
+    rangeCue(enemy) {
+      play('rangeCue', { position: enemy });
     },
     get ready() {
       return ready;

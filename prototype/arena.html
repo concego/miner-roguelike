@@ -25,14 +25,20 @@
     <li>W, A, S, D ou setas: mover o minerador (movimento contínuo).</li>
     <li>Ctrl direito: golpear com a picareta, na direção para onde o minerador está olhando.</li>
     <li>Espaço: cavar — é a ação dele no jogo principal; nesta arena de teste ainda não há o que cavar, então a tecla fica só reservada.</li>
-    <li>L: descrever — no jogo principal descrever é o D, mas aqui o D é movimento do WASD, então o L assume; também reservado por enquanto, a arena ainda não tem o que descrever.</li>
-    <li>H: status — reservado; na integração com o jogo principal, ele anuncia HP e estamina e passa a anunciar também o nível (que hoje é o L lá).</li>
+    <li>H: status — reservado; na integração com o jogo principal, ele anuncia HP e estamina e passa a anunciar também o nível.</li>
     <li>Botão Reiniciar: restaura a arena após a morte ou a vitória.</li>
   </ul>
+  <h2>O que os sons dizem</h2>
+  <ul>
+    <li>Passos: você ouve os seus próprios passos ao andar, e os passos do Slime vêm da direção e da distância onde ele está — quando ele para, os passos param.</li>
+    <li>Apresentação: quando o Slime entra no seu campo de visão, o jogo anuncia o nome e a direção dele (por exemplo, “Slime ao norte”).</li>
+    <li>Parede: uma batida grave avisa que há parede na sua reta, bem à frente; um tique centrado avisa que o caminho da frente abriu.</li>
+    <li>Caminhos laterais: com a frente fechada, um tique suave do lado esquerdo ou direito avisa que há caminho livre por aquele lado.</li>
+    <li>Alcance: um som de runa, vindo da posição do Slime, avisa que ele entrou no alcance da picareta — é a hora de golpear.</li>
+    <li>Batida surda: você encostou numa parede tentando andar.</li>
+  </ul>
   <p>
-    Ouça o inimigo: o som de alerta dele fica mais rápido quando ele está
-    perto e mais lento quando está longe, e vem da direção onde ele está.
-    Derrote o inimigo com 3 golpes sem deixar seu HP (50) chegar a zero.
+    Derrote o Slime com 3 golpes sem deixar seu HP (50) chegar a zero.
   </p>
 
   <canvas id="view" width="640" height="448"
