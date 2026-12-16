@@ -155,9 +155,14 @@ onde houver conflito.
 
 ## Missões: geradas e fixas
 
-- A maioria das missões é gerada aleatoriamente (mapas, biomas,
-  contratos). Entre elas, existem missões PONTUAIS FIXAS, feitas à
-  mão, que carregam a lore do mundo.
+- As missões se classificam em SERVIÇOS (os contratos gerados, o
+  ganha-pão) e CAMPANHA (as missões fixas, feitas à mão, que
+  carregam a lore do mundo).
+- Os biomas dos serviços vêm ALEATORIAMENTE. Para liberar a missão
+  de campanha de um bioma, é preciso primeiro vir (e jogar) um
+  serviço naquele bioma. Ex.: é preciso vir um serviço na floresta
+  para poder jogar a missão do dragão na floresta. A campanha não é
+  um menu linear: ela é destravada pelo trabalho comum.
 - Exemplo canônico — a floresta da bruxa: uma missão fixa na floresta
   onde a bruxa mora. Explorando, o jogador dá de cara com o dragão
   correndo atrás dela. O jogador não sabe que ele é inofensivo; o
