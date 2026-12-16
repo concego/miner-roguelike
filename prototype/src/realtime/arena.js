@@ -10,7 +10,9 @@ import {
   PLAYER_MAX_HP,
   VISION_RANGE,
   SWING_RANGE,
+  SWING_ARC_DOT,
   ENEMY_RADIUS,
+  PLAYER_RADIUS,
 } from './sim.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -125,8 +127,10 @@ function directionPhrase(dx, dy) {
 }
 
 const ENEMY_DISPLAY_NAME = 'Slime';
+const DANGER_MARGIN = 0.5; // além do raio de contato: o "ele vai te pegar"
 let enemyInVision = false;
 let enemyInRange = false;
+let enemyInDanger = false;
 
 // Roda uma vez por quadro, depois da simulação. Só anuncia/alerta nas
 // transições (entrou/saiu), nunca em fluxo contínuo.
@@ -147,13 +151,32 @@ function checkEnemyPresence() {
     enemyInVision = false;
   }
 
-  if (d <= SWING_RANGE + ENEMY_RADIUS) {
+  // Cue de ATAQUE: alcance E arco à frente — a condição exata de
+  // "bate agora que pega". Distância sozinha dava falso positivo
+  // (inimigo atrás também disparava) e significado ambíguo.
+  const inArc =
+    d > 0 &&
+    ((enemy.x - player.x) / d) * player.facing.x +
+      ((enemy.y - player.y) / d) * player.facing.y >=
+      SWING_ARC_DOT;
+  if (d <= SWING_RANGE + ENEMY_RADIUS && inArc) {
     if (!enemyInRange) {
       enemyInRange = true;
       audio.rangeCue(enemy);
     }
   } else {
     enemyInRange = false;
+  }
+
+  // Cue de PERIGO: ele entrou no raio de contato dele (mais a margem),
+  // de qualquer direção — significa uma coisa só: vai te encostar.
+  if (d <= PLAYER_RADIUS + ENEMY_RADIUS + DANGER_MARGIN) {
+    if (!enemyInDanger) {
+      enemyInDanger = true;
+      audio.dangerCue(enemy);
+    }
+  } else {
+    enemyInDanger = false;
   }
 }
 
@@ -239,6 +262,7 @@ resetButton.addEventListener('click', async () => {
   state = createState();
   enemyInVision = false;
   enemyInRange = false;
+  enemyInDanger = false;
   nav.reset();
   announce('Arena reiniciada. Jogador e inimigo de volta ao início.', true);
 });

@@ -18,7 +18,8 @@ const FILES = {
   enemyDied: 'dig-treasure.wav', // inimigo derrotado
   wallKnock: 'trap-tremor.wav', // batida/aviso de parede (grave)
   pathTick: 'ui-move.wav', // tique suave de caminho livre
-  rangeCue: 'rune-active.wav', // inimigo entrou no alcance da picareta
+  rangeCue: 'rune-active.wav', // inimigo no alcance E no arco: pode golpear
+  dangerCue: 'dig.wav', // grave e lento: o inimigo vai encostar no jogador
 };
 
 const PAN_MAX_DISTANCE = 48; // teto do PannerNode (o dobro da arena)
@@ -164,6 +165,12 @@ export function createAudio() {
     // Aviso de que o inimigo entrou no alcance da picareta, na posição dele.
     rangeCue(enemy) {
       play('rangeCue', { position: enemy });
+    },
+    // Perigo: o inimigo entrou no raio de contato dele. Som grave,
+    // inconfundível com o cue de ataque (decisão do Anderson, 16/12/2026:
+    // um cue por significado — runa aguda = bate; grave = sai daí).
+    dangerCue(enemy) {
+      play('dangerCue', { rate: 0.55, position: enemy });
     },
     get ready() {
       return ready;
