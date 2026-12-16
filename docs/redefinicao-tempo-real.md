@@ -178,6 +178,20 @@ onde houver conflito.
 - A decisão recorrente do jogo é: bancar o que já ganhou ou apostar
   mais um nível pela qualidade do que vem?
 
+## Características do personagem e crescimento
+
+- Ficha base — Corpo: Vida, Estamina, Velocidade de movimento.
+  Ofício: Eficiência de escavação, Dano de ataque, Defesa (o traje).
+  Carga: Mochila.
+- Crescimento HÍBRIDO, em duas moedas: o personagem precisa de
+  EXPERIÊNCIA para poder aprender e de DINHEIRO para pagar para
+  aprender. XP (ganho nas missões) destrava a elegibilidade; moedas
+  pagam quem ensina — sempre alguém da guilda, cada um na sua área
+  (Armando, skills e o mágico dele; Blake, o físico; Felix, o mágico
+  de equipamento; Wanda e Karha nas suas). Sem as duas moedas, não
+  aprende: experiência sem dinheiro não paga o mestre, dinheiro sem
+  experiência não tem o que ser ensinado ainda.
+
 ## O protagonista
 
 - A clássica história do aventureiro que era "abusado demais pra ser
