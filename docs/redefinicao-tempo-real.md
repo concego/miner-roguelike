@@ -1,5 +1,16 @@
 # Redefinição para tempo real — decisões de design (16/12/2026)
 
+## O nome do jogo (decidido em 16/12/2026)
+
+- O jogo se chama **RETRIEVERS** em inglês e **OS BUSCADORES** em
+  português — deliberadamente NÃO é tradução literal: é o nome do
+  ofício e da guilda em cada língua.
+- As piadas oficiais do nome, para algum momento do jogo:
+  - EN: "Yes, we are the Retrievers, and no, there are no dogs in
+    the guild thus far."
+  - PT: "Sim, nós somos os Buscadores, mas nossa busca não é bem
+    espiritual, sabe?"
+
 Registro da sessão de design de 16/12/2026, após a validação da arena em
 tempo real no Tauri. Todas as decisões abaixo são do Anderson; onde um
 padrão técnico foi assumido pelo assistente, está marcado como tal.
