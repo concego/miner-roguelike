@@ -86,12 +86,17 @@ onde houver conflito.
 
 ## Armando, o Tatu (EN: Armando, the Armadillo)
 
-- Quinto membro da guilda e LÍDER dela. Mago aristocrata.
+- Quinto membro da guilda e LÍDER dela — e FUNDADOR: a guilda é dele.
+  Mago aristocrata.
 - Num mundo onde raças com traços de animais são normais, ele é
   peculiar pelo caminho inverso: virou meio-tatu numa tentativa falha
   de polimorfismo de uma bruxa — e leu o acidente como a oportunidade
   da vida dele. O mago é frágil por falta de treino físico; ele ganhou
   uma carapaça de brinde, que exibe com orgulho e mantém lustrosa.
+- A bruxa NÃO tem importância pra ele: foi uma coisa que aconteceu,
+  deveria ter sido ruim, não foi. A resposta dele foi invocar uma
+  ilusão de um dragão pra pentelhar a vida dela — e seguir a vida
+  dele, que incluiu fundar a guilda. Sem arco de vingança, sem trauma.
 - Funções de jogo: treina o personagem, ensina skills, passa quests e
   vende pergaminhos — que ele chama de TRUQUES.
 - O resgate é um Truque dele. Ele ensina, por exemplo, a desarmar
@@ -124,7 +129,7 @@ onde houver conflito.
   custos e raios (barulho, contato), preços dos Truques.
 - Lista de Truques do Armando e de skills por membro da guilda.
 - Biomas detalhados além da mina e o que muda em cada um.
-- A bruxa do Armando; a origem da guilda; o motivo de o protagonista
-  entrar para a guilda.
+- Detalhes da fundação da guilda pelo Armando; o motivo de o
+  protagonista entrar para a guilda.
 - Save de run, consequência da morte e integração da arena ao jogo
   principal seguem em aberto, como antes.
