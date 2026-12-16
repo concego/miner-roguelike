@@ -345,7 +345,11 @@ quem enxerga e para quem não enxerga jogarem o mesmo jogo.
 
 ## Truques do Armando — primeiros da lista
 
-Pergaminhos de uso único; cada um dobra UMA regra do jogo:
+Pergaminhos de uso único. A RÉGUA dos Truques (correção do Anderson):
+truque é utilidade ESTREITA, de um alvo só — nunca um interruptor que
+desliga um sistema inteiro (nada de desligar o barulho, a exploração
+ou o risco de cavar), e nunca a skill de outro membro em versão
+alugada. Os três abaixo são a prateleira por enquanto:
 
 - IDENTIFICAR: revela detalhes sobre itens mágicos.
 - RESGATE: leva de volta à guilda ao custo de metade do lucro
@@ -427,9 +431,8 @@ Pergaminhos de uso único; cada um dobra UMA regra do jogo:
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
-- Custos de energia das skills; mais Truques seguindo a linha dos
-  três primeiros (Identificar, Resgate, Fantasma); preços finos de
-  cada Truque.
+- Custos de energia das skills; mais Truques, se vierem, dentro da
+  régua estreita registrada acima; preços finos de cada Truque.
 - A tabela de reskins do kit inicial (qual objeto ocupa cada função
   em mina, campo de batalha e ruínas, com materiais e sons).
 - Integração da arena ao jogo principal segue em aberto, como antes.
