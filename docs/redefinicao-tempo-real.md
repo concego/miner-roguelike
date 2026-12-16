@@ -139,6 +139,11 @@ onde houver conflito.
   impenetrável e outros lugares entram depois, pelo mesmo kit.
 - O TUTORIAL é numa mina, e a mina é também o PRIMEIRO bioma jogável:
   é onde o jogador aprende escavar, quebrar, ler pistas e lutar.
+- FÓRMULA BASE de todo bioma (invariante): algo para ESCAVAR,
+  contêineres/obstáculos para QUEBRAR, coisas para ABRIR e interagir,
+  ARMADILHAS e INIMIGOS. O que muda de um bioma pra outro é a mistura,
+  os materiais e o temperamento — nunca o vocabulário de verbos do
+  jogador.
 
 ## A guilda como área navegável
 
