@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arena em Tempo Real — Teste do Miner Roguelike</title>
+<style>
+  body { font-family: sans-serif; margin: 1.5rem; background: #111; color: #eee; }
+  canvas { background: #1b1b1b; border: 1px solid #555; display: block; margin: 1rem 0; }
+  button { font-size: 1rem; padding: 0.5rem 1rem; }
+  #announcer { min-height: 1.5em; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>Arena em tempo real — página de teste</h1>
+
+  <p>
+    Protótipo isolado de combate em tempo real do Miner Roguelike.
+    Esta página não altera o jogo principal: serve para validar movimento
+    contínuo, golpe de picareta e áudio espacial.
+  </p>
+
+  <h2>Controles</h2>
+  <ul>
+    <li>W, A, S, D ou setas: mover o minerador (movimento contínuo).</li>
+    <li>Ctrl direito: golpear com a picareta, na direção para onde o minerador está olhando.</li>
+    <li>Espaço: cavar — é a ação dele no jogo principal; nesta arena de teste ainda não há o que cavar, então a tecla fica só reservada.</li>
+    <li>L: descrever — no jogo principal descrever é o D, mas aqui o D é movimento do WASD, então o L assume; também reservado por enquanto, a arena ainda não tem o que descrever.</li>
+    <li>H: status — reservado; na integração com o jogo principal, ele anuncia HP e estamina e passa a anunciar também o nível (que hoje é o L lá).</li>
+    <li>Botão Reiniciar: restaura a arena após a morte ou a vitória.</li>
+  </ul>
+  <p>
+    Ouça o inimigo: o som de alerta dele fica mais rápido quando ele está
+    perto e mais lento quando está longe, e vem da direção onde ele está.
+    Derrote o inimigo com 3 golpes sem deixar seu HP (50) chegar a zero.
+  </p>
+
+  <canvas id="view" width="640" height="448"
+    aria-label="Vista visual da arena: o minerador é o círculo azul e o inimigo é o círculo verde."></canvas>
+
+  <p id="announcer" role="status" aria-live="polite"></p>
+
+  <button id="reset" type="button">Reiniciar arena</button>
+
+  <script type="module" src="src/realtime/arena.js"></script>
+</body>
+</html>
