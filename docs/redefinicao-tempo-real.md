@@ -123,6 +123,26 @@ onde houver conflito.
   vocês."). O item-alvo é a quest; o excedente é o motor de ganância
   e de risco de cada descida.
 
+## A guilda como área navegável
+
+- A guilda deixa de ser um menu gigante e vira uma ÁREA NAVEGÁVEL:
+  o jogador anda pela sede (mesmo motor da mina), fala com os
+  personagens nos seus postos e acessa o que precisa andando.
+- ENTER é a tecla universal de interação: conversa, confirma coisas,
+  abre baús, portas etc.
+- Depósito pessoal na sede, em duas peças: o COFRE guarda dinheiro;
+  o BAÚ guarda suprimentos e itens. O que está guardado está a salvo.
+
+## Consequência da morte (indefinida no jogo antigo; definida agora)
+
+- Morreu ("foi de base"), perde o que está CARREGADO no inventário
+  (itens e dinheiro não guardados).
+- O que está EQUIPADO fica (picareta, traje e o que estiver equipado).
+- O que está no cofre/baú está safe — daí o hábito que o jogo ensina:
+  guardar dinheiro e suprimentos antes de descer.
+- O Truque de resgate do Armando é o seguro contra esse desfecho:
+  sair antes, pagando metade do lucro, em vez de perder a carga toda.
+
 ## O protagonista
 
 - A clássica história do aventureiro que era "abusado demais pra ser
@@ -139,5 +159,5 @@ onde houver conflito.
 - Lista de Truques do Armando e de skills por membro da guilda.
 - Biomas detalhados além da mina e o que muda em cada um.
 - Detalhes da fundação da guilda pelo Armando.
-- Save de run, consequência da morte e integração da arena ao jogo
-  principal seguem em aberto, como antes.
+- Save de run e integração da arena ao jogo principal seguem em
+  aberto, como antes.
