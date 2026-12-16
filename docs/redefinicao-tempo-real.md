@@ -201,6 +201,17 @@ onde houver conflito.
 - Vale como arquétipo de fundo de qualquer personagem criado pelo
   jogador: nem cidadão, nem herói — gente da guilda.
 
+## Números v1 — escavação (aprovado)
+
+- Fórmula: tempo = dureza do alvo ÷ força de escavação.
+- Picareta inicial sem treino: força 10/s. Treino/melhoria: +25% por
+  nível.
+- Dureza do alvo padrão por faixa de profundidade: 40, 60, 90, 135
+  (+50% por faixa).
+- Sensação-alvo: no nível certo, ~4,0s por ponto padrão; uma faixa
+  atrás, 6,0s; duas faixas atrás, 9,0s (soft gate); acima do alvo,
+  acelera abaixo de 4s.
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
