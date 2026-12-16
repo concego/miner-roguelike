@@ -261,6 +261,19 @@ quem enxerga e para quem não enxerga jogarem o mesmo jogo.
   aprende: experiência sem dinheiro não paga o mestre, dinheiro sem
   experiência não tem o que ser ensinado ainda.
 
+## Avatares: diferenciação além do visual
+
+- Os 4 avatares (raposa, humano, anão, canário) têm UM traço-
+  assinatura cada — ênfase de estilo, nunca escadinha de atributos
+  (nada de "escolha certa"):
+  - RAPOSA — Ouvido fino: passos e sons de inimigos audíveis de
+    mais longe.
+  - ANÃO — Braço de pedra: mais força de escavação contra rocha e
+    parede.
+  - CANÁRIO — Sentido de perigo: aviso prévio de armadilha escondida
+    e de ar ruim (o canário da mina, neste mundo, é uma pessoa).
+  - HUMANO — Versátil: aprende skills com desconto de XP.
+
 ## O protagonista
 
 - A clássica história do aventureiro que era "abusado demais pra ser
@@ -453,6 +466,11 @@ alugada. Os três abaixo são a prateleira por enquanto:
 - Preços dos Truques: Identificar 40; Fantasma 80; Resgate 150.
 
 ## Pendentes (só implementação — o design fechou)
+
+- A CAMADA VISUAL é parte do jogo, não enfeite: os círculos da arena
+  são só teste. A integração inclui arte de verdade para avatares,
+  personagens, cenários dos biomas e a guilda — o jogo se vê tão bem
+  quanto se ouve (princípio audiovisual registrado no topo).
 
 - (As calibragens finas — exaustão, dano ao item enterrado, colapso
   de parede, raios — nascem com os valores v1 deste documento e se
