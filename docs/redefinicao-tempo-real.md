@@ -6,6 +6,11 @@ padrão técnico foi assumido pelo assistente, está marcado como tal.
 Isto substitui os conceitos de turno correspondentes do protótipo antigo
 onde houver conflito.
 
+Princípio permanente (correção do Anderson): o jogo é AUDIOVISUAL e
+inclusivo — ele tem imagem e som, projetados juntos. O som nunca é o
+jogo inteiro: é um dos canais, tão desenhado quanto o visual, para
+quem enxerga e para quem não enxerga jogarem o mesmo jogo.
+
 ## Estado que motivou a redefinição
 
 - A arena em tempo real (branch `feature/arena-tempo-real`) compilou via
