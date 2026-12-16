@@ -123,6 +123,19 @@ onde houver conflito.
   vocês."). O item-alvo é a quest; o excedente é o motor de ganância
   e de risco de cada descida.
 
+## Biomas: conjunto aberto
+
+- Os biomas são VÁRIOS — pode ser praticamente qualquer coisa. Não
+  há uma lista fechada: qualquer lugar onde ninguém quer estar pode
+  virar missão (os exemplos dados — campo de batalha pós-guerra, mina
+  interditada, ruína esquecida, floresta impenetrável — são instâncias,
+  não o catálogo).
+- Consequência de design: bioma não é um mapa desenhado à mão, é uma
+  COMPOSIÇÃO dos sistemas que já existem — materiais de escavação com
+  durezas e sons próprios, famílias de armadilhas (físicas/mágicas),
+  temperamento e densidade de inimigos, regras de saída. Lugar novo =
+  combinação nova do kit.
+
 ## A guilda como área navegável
 
 - A guilda deixa de ser um menu gigante e vira uma ÁREA NAVEGÁVEL:
@@ -170,6 +183,7 @@ onde houver conflito.
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
 - Lista de Truques do Armando e de skills por membro da guilda.
-- Biomas detalhados além da mina e o que muda em cada um.
+- O kit de composição de biomas (materiais, armadilhas, temperamento
+  de inimigos, sons) e qual é o primeiro bioma de teste.
 - Detalhes da fundação da guilda pelo Armando.
 - Integração da arena ao jogo principal segue em aberto, como antes.
