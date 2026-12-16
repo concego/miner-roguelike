@@ -256,14 +256,16 @@ onde houver conflito.
 - A cada visita à guilda, o inventário à venda dos NPCs é NOVO
   (estoque rotativo): voltar à sede é também ver o que chegou.
 - Exceção: o jogador pode pedir para RESERVAR um item — reservado,
-  ele espera em vez de girar com o estoque. (Regras finas da reserva
-  — custo, prazo — a definir.)
+  ele espera em vez de girar com o estoque. Manter a reserva custa
+  TAXA de 10% do preço do item a cada duas visitas à guilda ("uma
+  babaquice controlada", nas palavras do Anderson); não pagou no
+  marco, a reserva cai e o item volta a girar.
 
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
-- Regras finas da reserva de itens nas lojas (custo, prazo).
+- Quantas reservas simultâneas um jogador pode manter.
 - Lista de Truques do Armando e de skills por membro da guilda.
 - A composição detalhada de cada bioma do kit inicial (materiais,
   armadilhas, temperamento de inimigos, sons) e o roteiro do tutorial
