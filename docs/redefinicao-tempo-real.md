@@ -330,6 +330,18 @@ onde houver conflito.
 - PRIMEIRO NÍVEL: só escavar até achar a saída — sem paredes e sem
   inimigos ainda. Uma mecânica por vez, na ordem do jogo.
 
+## Tutorial — parte 3: risco, recompensa e o segundo mapa
+
+- Depois da saída do nível 1, Armando explica "as peças que a sorte
+  prega": quanto mais risco se corre, melhor tende a ser a
+  recompensa — mas um bom BUSCADOR sabe quando não querer arriscar
+  as suas. (Buscador é o nome de quem faz esse ofício: é o que o
+  jogador é.) É a aula do bancar-ou-seguir, dada como filosofia antes
+  de virar sistema.
+- SEGUNDO MAPA: entram paredes, obstáculos e contêineres — tanto os
+  quebráveis quanto os interativos. Os verbos quebrar e abrir se
+  apresentam aqui.
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
