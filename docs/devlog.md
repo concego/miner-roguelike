@@ -144,3 +144,18 @@ Registro cronológico do que foi definido, implementado e validado durante o des
 - **Guilda:** após executar e testar a versão atualizada, Anderson confirmou: “a guilda funciona”.
 - Esses relatos contam como validação manual real do jogador para os fluxos de criação e guilda implementados no commit `0e26efdf42986f13021eba4294f35ae402a0b42c`. Nenhum problema foi relatado.
 - Build Vite e validação prática independente com leitor de tela/visual permanecem sem confirmação. Nenhuma release foi atualizada.
+
+## 16/12/2026 — Arena em tempo real validada e redefinição de conceitos
+
+- Na madrugada, a fatia isolada de arena compilou via Tauri e abriu em
+  janela desktop própria (branch `feature/arena-tempo-real`; main
+  intocada). Anderson validou jogando: combate em tempo real lido pelo
+  som funciona. O navegador foi descartado como contêiner de teste
+  (Ctrl+W fechava a página no meio da luta).
+- Cues de alcance separados a pedido dele e validados: ataque (runa,
+  alcance + arco) × perigo (grave, raio de contato).
+- Anderson commitou ícones do Tauri, fonte do ícone e lockfiles
+  (`225225e`).
+- Sessão de design: redefinição dos conceitos de turno para tempo
+  real, novo personagem (Armando, o Tatu, líder da guilda) e a tese da
+  guilda. Registro completo em `docs/redefinicao-tempo-real.md`.

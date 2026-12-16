@@ -1,0 +1,130 @@
+# Redefinição para tempo real — decisões de design (16/12/2026)
+
+Registro da sessão de design de 16/12/2026, após a validação da arena em
+tempo real no Tauri. Todas as decisões abaixo são do Anderson; onde um
+padrão técnico foi assumido pelo assistente, está marcado como tal.
+Isto substitui os conceitos de turno correspondentes do protótipo antigo
+onde houver conflito.
+
+## Estado que motivou a redefinição
+
+- A arena em tempo real (branch `feature/arena-tempo-real`) compilou via
+  Tauri e abriu em janela desktop própria. Anderson validou jogando:
+  combate lido pelo som funciona (passos, parede/caminho, anúncio de
+  direção). Atacar o vazio para medir distância é técnica de spacing
+  ("dar um confere"), não defeito.
+- Cues de alcance separados e validados: runa aguda = inimigo no alcance
+  E no arco à frente ("bate que pega"); som grave = inimigo no raio de
+  contato, qualquer direção ("vai te encostar"). Um cue por significado.
+- Ícones do Tauri, fonte do ícone e lockfiles (npm e Cargo) commitados
+  pelo Anderson (`225225e`): o build é repetível.
+
+## Conceito 1 — o custo do tempo
+
+- Andar é grátis. Estamina cobra cavar e atacar.
+- O resgate automático por estamina zerada MORRE como regra de sistema.
+- No lugar: exaustão (consequência exata a calibrar: lento, sem
+  cavar/atacar, vulnerável).
+- O resgate vira ITEM comprável: um Truque do Armando (ver abaixo).
+  Quando usado, tira o jogador de lá cobrando metade do lucro como
+  pagamento. Punição automática vira decisão econômica.
+
+## Conceito 2 — escavação (referência: minigame de escavação do Pokémon Reborn)
+
+- Cavar ≠ bater: duas mecânicas, dois ritmos.
+- Cavar = SEGURAR o Espaço sobre um ponto escavável (parede ou chão).
+- O ponto escavável tem propriedades próprias, tipo HP/dureza: variação
+  de quanto trabalho dá desenterrar cada coisa.
+- A velocidade da escavação é governada pela EFICIÊNCIA da picareta.
+- Pistas progressivas: conforme a cobertura sai, o jogo revela o que
+  está enterrado aos poucos (no Reborn, o formato se desenha). Para
+  quem joga ouvindo: sons de lasca que mudam conforme o material e o
+  "descrever" ganhando detalhe em camadas.
+- Golpe descuidado no item enterrado pode DANIFICÁ-LO: cavar rápido
+  rende velocidade e risco; cavar em volta, com cuidado, extrai intacto.
+  (Números finos — dano ao item, colapso de parede — a calibrar.)
+
+## Conceito 3 — armadilhas em duas camadas
+
+- Escondidas no ponto de escavação: as pistas progressivas também
+  denunciam a armadilha; cavar com pressa dispara.
+- Zonas no chão, depois de expostas: risco de posicionamento, lidas
+  por aproximação (som/descrição), evitadas andando.
+
+## Mapa de ações (escavação e combate)
+
+- WASD/setas: andar. Ctrl direito: atacar (só combate).
+- Espaço segurado: escavar — parede à frente ou chão sob os pés; o
+  alvo é o ponto que está sendo mirado.
+- Padrão técnico assumido pelo assistente (revisável): havendo parede
+  escavável à frente E chão escavável embaixo, a parede tem prioridade.
+
+## Conceito 4 — a saída (dungeon crawler clássico)
+
+- A saída é um LUGAR que precisa ser achado.
+- Ela pode estar: enterrada (escavar para revelar), trancada (precisa
+  de chave) ou bloqueada (pedras/paredes removidas quebrando).
+
+## Conceito 5 — quebrar × escavar
+
+- Atacar (Ctrl direito) pedra, parede, caixote, barril etc. QUEBRA:
+  abre caminho na hora, sem extração — o que estava enterrado se perde.
+- Caixotes e barris são contêineres: quebrar é o jeito de abrir, e o
+  conteúdo cai no chão.
+- Escavar (Espaço) é o jeito lento e cuidadoso que preserva e informa.
+- Dois verbos para o mesmo obstáculo: pressa ou patrimônio.
+
+## Conceito 6 — inimigos e barulho (mescla de três modelos)
+
+- Barulho É sistema: quebrar faz barulho alto e atrai inimigos num
+  raio; escavar é discreto; passos, quase nada. Quebrar × escavar
+  ganha a terceira dimensão: pressa, patrimônio e discrição.
+- Inimigos territoriais: patrulham zonas e guardam pontos ricos.
+- Andares com densidades diferentes: uns de exploração e leitura,
+  outros com o combate como presença constante. Cada andar tem um
+  temperamento.
+
+## Armando, o Tatu (EN: Armando, the Armadillo)
+
+- Quinto membro da guilda e LÍDER dela. Mago aristocrata.
+- Num mundo onde raças com traços de animais são normais, ele é
+  peculiar pelo caminho inverso: virou meio-tatu numa tentativa falha
+  de polimorfismo de uma bruxa — e leu o acidente como a oportunidade
+  da vida dele. O mago é frágil por falta de treino físico; ele ganhou
+  uma carapaça de brinde, que exibe com orgulho e mantém lustrosa.
+- Funções de jogo: treina o personagem, ensina skills, passa quests e
+  vende pergaminhos — que ele chama de TRUQUES.
+- O resgate é um Truque dele. Ele ensina, por exemplo, a desarmar
+  armadilhas de origem mágica.
+- Ensino distribuído: os outros membros também ensinam o que tem
+  ligação com o ofício de cada um (Blake, o físico; Felix, o mágico;
+  Wanda e Karha nas suas áreas).
+
+## A guilda e o mundo
+
+- Tese da guilda: seus membros são treinados para estar ONDE NINGUÉM
+  QUER ESTAR — por motivos emocionais, financeiros, físicos etc.
+  Campos de batalha pós-guerra, minas interditadas, ruínas esquecidas,
+  florestas impenetráveis.
+- Consequência estrutural: a mina é UM bioma entre vários, não o jogo
+  inteiro. Cada tipo de lugar rejeitado é um ambiente com regras,
+  riscos e temperamento próprios.
+- Clientes: qualquer um que precise de um serviço inconveniente — um
+  governante, um ricaço que só tem dinheiro e não consegue dar uma
+  corridinha no jardim, um fazendeiro que conhece um desses lugares.
+- Modelo de contrato: o cliente quer UM item específico; todo o resto
+  que for encontrado é da guilda ("Eu só quero o rastelo encantado; os
+  outros tesouros que encontrarem — e eu sei que vão — ficam pra
+  vocês."). O item-alvo é a quest; o excedente é o motor de ganância
+  e de risco de cada descida.
+
+## Pendentes (conceitos abertos, sem decisão ainda)
+
+- Números finos: exaustão, dano ao item enterrado, colapso de parede,
+  custos e raios (barulho, contato), preços dos Truques.
+- Lista de Truques do Armando e de skills por membro da guilda.
+- Biomas detalhados além da mina e o que muda em cada um.
+- A bruxa do Armando; a origem da guilda; o motivo de o protagonista
+  entrar para a guilda.
+- Save de run, consequência da morte e integração da arena ao jogo
+  principal seguem em aberto, como antes.
