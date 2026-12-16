@@ -161,6 +161,13 @@ quem enxerga e para quem não enxerga jogarem o mesmo jogo.
   do lugar. O contêiner quebrável que na mina é barril ou caixote,
   num castelo é um vaso, e assim por diante — mesma função, outra
   forma (e outros materiais, sons e resistências coerentes com ela).
+- RESKINS do kit inicial (do Anderson):
+  - MINA: rocha quebrável, caixa, barril, parede.
+  - CAMPO DE BATALHA: destroços, carroça, tenda, esconderijo,
+    caixote.
+  - RUÍNA: vaso, urna, caixote, escombros, restos.
+  - Há repetições entre biomas, e um conjunto UNIVERSAL que pode
+    existir em todos: caixas, caixotes, baús.
 
 ## Missões: geradas e fixas
 
@@ -433,6 +440,5 @@ alugada. Os três abaixo são a prateleira por enquanto:
   custos e raios (barulho, contato), preços dos Truques.
 - Custos de energia das skills; mais Truques, se vierem, dentro da
   régua estreita registrada acima; preços finos de cada Truque.
-- A tabela de reskins do kit inicial (qual objeto ocupa cada função
-  em mina, campo de batalha e ruínas, com materiais e sons).
+- Materiais, sons e resistências de cada objeto dos reskins.
 - Integração da arena ao jogo principal segue em aberto, como antes.
