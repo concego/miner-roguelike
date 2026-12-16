@@ -304,6 +304,22 @@ onde houver conflito.
 - O modelo casa com o estoque rotativo (a oferta de ensino muda a
   cada visita) e com a reserva (dá pra reservar a skill gerada
   perfeita pra sua build).
+- Tamanho sob controle: NÃO há uma gramática por personagem. Há UMA
+  gramática compartilhada (verbos, alvos, condições e magnitudes
+  globais) e cada membro tem só um FILTRO DE DOMÍNIO, de uma linha —
+  que pode crescer com o tempo:
+  - Blake (metal/força): golpear, quebrar, empurrar, resistir ·
+    inimigos, obstáculos, metal.
+  - Wanda (ervas/cuidado): coletar, regenerar, resistir ·
+    ingredientes, vida, energia, venenos.
+  - Felix (invenção/sentidos): enxergar, detectar, abrir ·
+    escuridão, mecanismos, contêineres.
+  - Karha (valor): avaliar, carregar, negociar · tesouros, mochila,
+    preços.
+  - Armando (ilusão/magia): atrair, desarmar, enganar · inimigos,
+    armadilhas mágicas, atenção.
+- O gerador é camada posterior: as skills-núcleo sustentam a
+  primeira versão jogável sozinhas.
 
 ## Skills-núcleo dos membros (uma assinatura de cada)
 
@@ -396,9 +412,7 @@ onde houver conflito.
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
-- As peças da gramática de skills (verbos, alvos, condições, faixas)
-  por domínio; custos de energia das skills; lista de Truques do
-  Armando.
+- Custos de energia das skills; lista de Truques do Armando.
 - A tabela de reskins do kit inicial (qual objeto ocupa cada função
   em mina, campo de batalha e ruínas, com materiais e sons).
 - Integração da arena ao jogo principal segue em aberto, como antes.
