@@ -338,6 +338,16 @@ onde houver conflito.
   que ATRAI inimigos por um tempo. Isca e distração: conversa direto
   com o sistema de barulho/atenção dos inimigos.
 
+## Truques do Armando — primeiros da lista
+
+Pergaminhos de uso único; cada um dobra UMA regra do jogo:
+
+- IDENTIFICAR: revela detalhes sobre itens mágicos.
+- RESGATE: leva de volta à guilda ao custo de metade do lucro
+  (o seguro já definido no Conceito 1, agora com nome e prateleira).
+- FANTASMA: permite atravessar um obstáculo sem quebrá-lo — sem
+  barulho, sem perder o que houver nele, sem deixar caminho aberto.
+
 ## Energia (ex-estamina)
 
 - "Estamina" passa a se chamar ENERGIA: um recurso só, que cobre
@@ -412,7 +422,9 @@ onde houver conflito.
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
-- Custos de energia das skills; lista de Truques do Armando.
+- Custos de energia das skills; mais Truques seguindo a linha dos
+  três primeiros (Identificar, Resgate, Fantasma); preços finos de
+  cada Truque.
 - A tabela de reskins do kit inicial (qual objeto ocupa cada função
   em mina, campo de batalha e ruínas, com materiais e sons).
 - Integração da arena ao jogo principal segue em aberto, como antes.
