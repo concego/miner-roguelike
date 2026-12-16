@@ -1,0 +1,1 @@
+{"layers":[{"gain":0.5,"kind":"beep","params":{"dur":0.09,"freq":990},"type":"sfx"}],"max_loudness":-8,"normalize":-4,"out":"exit-beacon.wav","sr":44100,"tail":0.03}

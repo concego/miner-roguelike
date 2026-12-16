@@ -1,0 +1,1 @@
+{"layers":[{"at":0,"gain":0.5,"kind":"beep","params":{"dur":0.07,"freq":880},"type":"sfx"},{"at":0.16,"gain":0.5,"kind":"beep","params":{"dur":0.09,"freq":1174},"type":"sfx"}],"max_loudness":-8,"normalize":-4,"out":"exit-found.wav","sr":44100,"tail":0.05}

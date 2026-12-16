@@ -163,3 +163,5 @@ Registro cronológico do que foi definido, implementado e validado durante o des
   números v1 aprovadas (escavação, combate, energia, economia, skills
   e Truques); pendente apenas a integração da arena ao jogo principal.
   O documento `docs/redefinicao-tempo-real.md` é a referência.
+
+- Fatia 1 (áudio): cinco receitas Genny novas aguardando renderização do Anderson no PC dele — exit-beacon, exit-found, diggable-cue, step-earth e step-dug. Regra reafirmada por ele: som novo se gera no Genny desde o começo; nunca distorcer WAV já gerado.

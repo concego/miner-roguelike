@@ -1,0 +1,1 @@
+{"fx":[{"cutoff":1200,"type":"lowpass"}],"layers":[{"kind":"footfall","params":{"seed":37,"steps":1,"surface":"gravel","weight":0.8},"type":"sfx"}],"max_loudness":-8,"normalize":-3,"out":"step-dug.wav"}

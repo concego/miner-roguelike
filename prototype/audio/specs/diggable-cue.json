@@ -1,0 +1,1 @@
+{"fx":[{"cutoff":2500,"type":"lowpass"}],"layers":[{"gain":0.6,"kind":"footfall","params":{"pace":0.12,"seed":41,"steps":2,"surface":"sand","weight":0.35},"type":"sfx"}],"max_loudness":-8,"normalize":-4,"out":"diggable-cue.wav","sr":44100,"tail":0.04}

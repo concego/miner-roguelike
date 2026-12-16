@@ -1,0 +1,1 @@
+{"layers":[{"kind":"footfall","params":{"seed":31,"steps":1,"surface":"sand","weight":0.55},"type":"sfx"}],"max_loudness":-8,"normalize":-3,"out":"step-earth.wav"}
