@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retrievers — Mina de Treinamento</title>
+<style>
+  body { font-family: sans-serif; margin: 1.5rem; background: #111; color: #eee; }
+  canvas { background: #1b1b1b; border: 1px solid #555; display: block; margin: 1rem 0; }
+  button { font-size: 1rem; padding: 0.5rem 1rem; }
+  #announcer { min-height: 1.5em; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>Mina de treinamento — nível 1 do tutorial</h1>
+
+  <p>
+    Primeira fatia da integração em tempo real do Retrievers: a mina
+    escavável. Quase tudo ao redor é bloco sólido; você cava caminho com
+    a picareta até achar a saída escondida no nível. Sem inimigos e sem
+    armadilhas por enquanto — é a aula de escavação.
+  </p>
+
+  <h2>Controles</h2>
+  <ul>
+    <li>W, A, S, D ou setas: mover o Buscador (movimento contínuo).</li>
+    <li>Espaço (segurar): cavar o bloco à sua frente. Um bloco comum leva cerca de 4 segundos e consome energia; cavar com a energia zerada deixa você exausto até recuperar o fôlego.</li>
+    <li>H: anuncia sua vida e sua energia.</li>
+    <li>Botão Reiniciar: recomeça a mina do início.</li>
+  </ul>
+
+  <h2>Objetivo</h2>
+  <p>
+    Cavar até achar a saída: ela é um bloco como os outros, escondido no
+    nível. Quebre o bloco da saída para revelá-la e pise nela para
+    concluir o nível.
+  </p>
+
+  <h2>O que os sons dizem</h2>
+  <ul>
+    <li>Passos: você ouve os seus próprios passos ao andar.</li>
+    <li>Batida surda: você encostou num bloco sólido tentando andar.</li>
+    <li>Escavação: segurando o Espaço contra um bloco, cada batida da picareta soa mais aguda conforme o bloco vai cedendo — o tom sobe, o bloco está quase quebrando.</li>
+    <li>Quebra do bloco: um som de tesouro marca o bloco que virou caminho, e o jogo anuncia “Bloco quebrado”.</li>
+    <li>Saída encontrada: um som de confirmação e o anúncio “Você encontrou a saída!” — pise nela para concluir.</li>
+    <li>Parede e caminhos: uma batida grave avisa de parede na sua reta, e tiques suaves avisam quando o caminho da frente abre ou surge caminho pelos lados.</li>
+  </ul>
+
+  <canvas id="view" width="640" height="480"
+    aria-label="Vista visual da mina: blocos sólidos em marrom, caminhos abertos escuros, a saída em verde quando revelada, e o Buscador é o círculo azul."></canvas>
+
+  <p id="announcer" role="status" aria-live="polite"></p>
+
+  <button id="reset" type="button">Reiniciar mina</button>
+
+  <script type="module" src="src/realtime/mine.js"></script>
+</body>
+</html>

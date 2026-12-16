@@ -16,23 +16,25 @@ import { ARENA_WIDTH, ARENA_HEIGHT, PLAYER_RADIUS } from './sim.js';
 
 export const WALL_WARN_DIST = 2.5; // distância que já conta como "parede na reta"
 
-// Distância do jogador até a borda da arena ao longo da direção dir.
-function rayDistance(player, dir) {
+// Distância do jogador até a borda do mundo ao longo da direção dir.
+// bounds = { width, height, radius }: por padrão, os da arena (sim.js);
+// outro mundo (ex.: a mina) passa os seus próprios limites.
+function rayDistance(player, dir, bounds) {
   let t = Infinity;
   if (dir.x > 0.0001) {
-    t = Math.min(t, (ARENA_WIDTH - PLAYER_RADIUS - player.x) / dir.x);
+    t = Math.min(t, (bounds.width - bounds.radius - player.x) / dir.x);
   } else if (dir.x < -0.0001) {
-    t = Math.min(t, (PLAYER_RADIUS - player.x) / dir.x);
+    t = Math.min(t, (bounds.radius - player.x) / dir.x);
   }
   if (dir.y > 0.0001) {
-    t = Math.min(t, (ARENA_HEIGHT - PLAYER_RADIUS - player.y) / dir.y);
+    t = Math.min(t, (bounds.height - bounds.radius - player.y) / dir.y);
   } else if (dir.y < -0.0001) {
-    t = Math.min(t, (PLAYER_RADIUS - player.y) / dir.y);
+    t = Math.min(t, (bounds.radius - player.y) / dir.y);
   }
   return t;
 }
 
-export function createNavAudio(playCue) {
+export function createNavAudio(playCue, bounds = { width: ARENA_WIDTH, height: ARENA_HEIGHT, radius: PLAYER_RADIUS }) {
   let prev = null; // { front, left, right } — true = bloqueado
 
   return {
@@ -41,9 +43,9 @@ export function createNavAudio(playCue) {
       // Na tela (y para baixo), a esquerda de quem olha ao longo de
       // (x, y) é (y, -x); a direita é (-y, x).
       const cur = {
-        front: rayDistance(player, { x: f.x, y: f.y }) <= WALL_WARN_DIST,
-        left: rayDistance(player, { x: f.y, y: -f.x }) <= WALL_WARN_DIST,
-        right: rayDistance(player, { x: -f.y, y: f.x }) <= WALL_WARN_DIST,
+        front: rayDistance(player, { x: f.x, y: f.y }, bounds) <= WALL_WARN_DIST,
+        left: rayDistance(player, { x: f.y, y: -f.x }, bounds) <= WALL_WARN_DIST,
+        right: rayDistance(player, { x: -f.y, y: f.x }, bounds) <= WALL_WARN_DIST,
       };
       if (prev) {
         if (cur.front && !prev.front) {

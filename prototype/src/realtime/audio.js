@@ -20,6 +20,9 @@ const FILES = {
   pathTick: 'ui-move.wav', // tique suave de caminho livre
   rangeCue: 'rune-active.wav', // inimigo no alcance E no arco: pode golpear
   dangerCue: 'dig.wav', // grave e lento: o inimigo vai encostar no jogador
+  digTick: 'dig.wav', // batida da escavação: o tom sobe conforme o bloco cede
+  blockBreak: 'dig-treasure.wav', // o bloco quebrou
+  confirm: 'ui-confirm.wav', // confirmação de interface (saída encontrada etc.)
 };
 
 const PAN_MAX_DISTANCE = 48; // teto do PannerNode (o dobro da arena)
@@ -171,6 +174,19 @@ export function createAudio() {
     // um cue por significado — runa aguda = bate; grave = sai daí).
     dangerCue(enemy) {
       play('dangerCue', { rate: 0.55, position: enemy });
+    },
+    // Batida da escavação: o tom sobe com o progresso (0..1) — o ouvido
+    // acompanha o bloco cedendo sem precisar de anúncio falado.
+    digTick(progress) {
+      play('digTick', { rate: 0.8 + progress * 0.5, gain: 0.7 });
+    },
+    // O bloco quebrou e virou caminho.
+    blockBreak() {
+      play('blockBreak', { rate: 0.9 });
+    },
+    // Saída encontrada/concluída: confirmação clara de interface.
+    exitFound() {
+      playUi('confirm');
     },
     get ready() {
       return ready;
