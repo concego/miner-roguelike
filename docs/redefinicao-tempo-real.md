@@ -143,6 +143,19 @@ onde houver conflito.
 - O Truque de resgate do Armando é o seguro contra esse desfecho:
   sair antes, pagando metade do lucro, em vez de perder a carga toda.
 
+## Save e o ritmo da missão (bancar ou seguir)
+
+- O jogo SALVA SOZINHO ao visitar a guilda. Não há save manual nem
+  save no meio da missão.
+- Uma missão é um mapa de vários níveis. A cada mudança de nível, o
+  jogador PODE voltar à guilda (salva, guarda, se reequipa) — ou
+  seguir sem salvar.
+- Seguir sem salvar AUMENTA A QUALIDADE DO LOOT dos níveis seguintes,
+  mas acumula risco: o que não foi bancado na guilda está em jogo
+  (e a morte cobra a carga do inventário, como definido acima).
+- A decisão recorrente do jogo é: bancar o que já ganhou ou apostar
+  mais um nível pela qualidade do que vem?
+
 ## O protagonista
 
 - A clássica história do aventureiro que era "abusado demais pra ser
@@ -159,5 +172,4 @@ onde houver conflito.
 - Lista de Truques do Armando e de skills por membro da guilda.
 - Biomas detalhados além da mina e o que muda em cada um.
 - Detalhes da fundação da guilda pelo Armando.
-- Save de run e integração da arena ao jogo principal seguem em
-  aberto, como antes.
+- Integração da arena ao jogo principal segue em aberto, como antes.
