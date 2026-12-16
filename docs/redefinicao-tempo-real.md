@@ -152,6 +152,10 @@ onde houver conflito.
   ARMADILHAS e INIMIGOS. O que muda de um bioma pra outro é a mistura,
   os materiais e o temperamento — nunca o vocabulário de verbos do
   jogador.
+- COMPOSIÇÃO = fórmula + RESKIN por encaixe: cada função tem a roupa
+  do lugar. O contêiner quebrável que na mina é barril ou caixote,
+  num castelo é um vaso, e assim por diante — mesma função, outra
+  forma (e outros materiais, sons e resistências coerentes com ela).
 
 ## Missões: geradas e fixas
 
@@ -372,8 +376,6 @@ onde houver conflito.
 - As skills-núcleo de cada membro e as peças da gramática de skills
   (verbos, alvos, condições, faixas) por domínio; lista de Truques
   do Armando.
-- A composição detalhada de cada bioma do kit inicial (materiais,
-  armadilhas, temperamento de inimigos, sons) — as proporções de
-  sorteio entre biomas já estão definidas: aleatórias, com no
-  máximo duas incidências seguidas do mesmo.
+- A tabela de reskins do kit inicial (qual objeto ocupa cada função
+  em mina, campo de batalha e ruínas, com materiais e sons).
 - Integração da arena ao jogo principal segue em aberto, como antes.
