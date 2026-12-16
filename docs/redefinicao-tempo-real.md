@@ -279,6 +279,21 @@ onde houver conflito.
   Missão comum (3–5 níveis) rende ~90–180 em loot vendido, mais o
   pagamento do contrato.
 
+## Skills: núcleo fixo + gerador com gramática
+
+- Cada membro tem SKILLS-NÚCLEO fixas, escritas à mão — a identidade
+  de quem ensina (Avaliar, da Karha; desarmar armadilhas mágicas, do
+  Armando). Essas se assinam, não se geram.
+- Fora do núcleo, um GERADOR compõe skills a partir de peças
+  aprovadas do domínio de cada membro: verbo do jogo + alvo +
+  condição + magnitude sorteada dentro de faixa balanceada.
+- Regra de ouro: o gerador nunca inventa vocabulário novo — só
+  combina o que já existe no jogo. Assim toda skill gerada é
+  balanceável (peças têm custo e faixa conhecidos) e jogável pelo som.
+- O modelo casa com o estoque rotativo (a oferta de ensino muda a
+  cada visita) e com a reserva (dá pra reservar a skill gerada
+  perfeita pra sua build).
+
 ## Lojas dos NPCs: estoque rotativo e reserva
 
 - A cada visita à guilda, o inventário à venda dos NPCs é NOVO
@@ -294,7 +309,9 @@ onde houver conflito.
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
-- Lista de Truques do Armando e de skills por membro da guilda.
+- As skills-núcleo de cada membro e as peças da gramática de skills
+  (verbos, alvos, condições, faixas) por domínio; lista de Truques
+  do Armando.
 - A composição detalhada de cada bioma do kit inicial (materiais,
   armadilhas, temperamento de inimigos, sons) e o roteiro do tutorial
   na mina.
