@@ -123,13 +123,21 @@ onde houver conflito.
   vocês."). O item-alvo é a quest; o excedente é o motor de ganância
   e de risco de cada descida.
 
+## O protagonista
+
+- A clássica história do aventureiro que era "abusado demais pra ser
+  um cidadão comum, e pouco épico pra ser um herói". Soube da guilda —
+  os caras que fazem o trabalho sujo, mas não são vistos como os
+  sujeitos sobre quem as pessoas cantam — e entrou pra ela.
+- Vale como arquétipo de fundo de qualquer personagem criado pelo
+  jogador: nem cidadão, nem herói — gente da guilda.
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
 - Lista de Truques do Armando e de skills por membro da guilda.
 - Biomas detalhados além da mina e o que muda em cada um.
-- Detalhes da fundação da guilda pelo Armando; o motivo de o
-  protagonista entrar para a guilda.
+- Detalhes da fundação da guilda pelo Armando.
 - Save de run, consequência da morte e integração da arena ao jogo
   principal seguem em aberto, como antes.
