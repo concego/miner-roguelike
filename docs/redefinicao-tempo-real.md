@@ -135,6 +135,8 @@ onde houver conflito.
   durezas e sons próprios, famílias de armadilhas (físicas/mágicas),
   temperamento e densidade de inimigos, regras de saída. Lugar novo =
   combinação nova do kit.
+- KIT INICIAL (decidido): mina, campo de batalha e ruínas. A floresta
+  impenetrável e outros lugares entram depois, pelo mesmo kit.
 
 ## A guilda como área navegável
 
@@ -183,7 +185,8 @@ onde houver conflito.
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
 - Lista de Truques do Armando e de skills por membro da guilda.
-- O kit de composição de biomas (materiais, armadilhas, temperamento
-  de inimigos, sons) e qual é o primeiro bioma de teste.
+- A composição detalhada de cada bioma do kit inicial (materiais,
+  armadilhas, temperamento de inimigos, sons) e qual deles é o
+  primeiro de teste.
 - Detalhes da fundação da guilda pelo Armando.
 - Integração da arena ao jogo principal segue em aberto, como antes.
