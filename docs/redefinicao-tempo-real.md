@@ -238,13 +238,32 @@ onde houver conflito.
 - Status: bom no papel; a palavra final é do teste jogado, como tudo
   neste projeto.
 
+## Números v1 — economia (aprovado)
+
+- Âncoras do Anderson: "profundidade" é o nome da DIFICULDADE do
+  mapa (a progressão não é vertical); um nível comum, sem tesouros
+  raros nem modificadores excepcionais, rende 20–40 moedas. Melhorias
+  e equipamentos novos são compra PLANEJADA: nem troco, nem moagem
+  eterna — e quem conhece combinações boas anda mais rápido.
+- Derivados: consumível básico 10–15; melhorias por nível 60 / 120 /
+  220 / 380; skill nova 80–150 (mais o XP de elegibilidade); Truque
+  comum 40–100; Truque de resgate 150; equipamento novo 250–500.
+  Missão comum (3–5 níveis) rende ~90–180 em loot vendido, mais o
+  pagamento do contrato.
+
+## Lojas dos NPCs: estoque rotativo e reserva
+
+- A cada visita à guilda, o inventário à venda dos NPCs é NOVO
+  (estoque rotativo): voltar à sede é também ver o que chegou.
+- Exceção: o jogador pode pedir para RESERVAR um item — reservado,
+  ele espera em vez de girar com o estoque. (Regras finas da reserva
+  — custo, prazo — a definir.)
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
   custos e raios (barulho, contato), preços dos Truques.
-- Economia a derivar: os drops de moedas atuais são baixos demais
-  (decidido que sobem); faltam as âncoras — quanto rende uma missão
-  comum e quanto tempo de jogo custa uma melhoria.
+- Regras finas da reserva de itens nas lojas (custo, prazo).
 - Lista de Truques do Armando e de skills por membro da guilda.
 - A composição detalhada de cada bioma do kit inicial (materiais,
   armadilhas, temperamento de inimigos, sons) e o roteiro do tutorial
