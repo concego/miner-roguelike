@@ -342,6 +342,22 @@ onde houver conflito.
   quebráveis quanto os interativos. Os verbos quebrar e abrir se
   apresentam aqui.
 
+## Tutorial — parte 4: o exame (mapa final)
+
+- Armando avisa que o jogador precisará de fibra para encarar o
+  poderoso guardião do tesouro — que, no caso, é algo INVOCADO pelo
+  Felix que nem o próprio Felix sabe o que é: o último não resistiu
+  à empolgação do último aventureiro. (O Felix tentou explicar que
+  um Buscador não é bem um aventureiro, mas enfim...)
+- O jogador explora o local: um REMIX dos tutoriais anteriores,
+  desta vez SEM pausa para explicação — é o exame.
+- No fim: uma SLIME GRANDE (o "guardião"), um BAÚ e uma CHAVE para
+  abrir a porta de saída — combate, interação e saída trancada,
+  juntos, sem ninguém segurando a mão.
+- Ao concluir, Armando volta para a guilda e explica os sistemas:
+  upgrades, skills, lojas etc. Os meta-sistemas são ensinados DEPOIS
+  do exame de campo, na sede.
+
 ## Pendentes (conceitos abertos, sem decisão ainda)
 
 - Números finos: exaustão, dano ao item enterrado, colapso de parede,
@@ -350,6 +366,5 @@ onde houver conflito.
   (verbos, alvos, condições, faixas) por domínio; lista de Truques
   do Armando.
 - A composição detalhada de cada bioma do kit inicial (materiais,
-  armadilhas, temperamento de inimigos, sons) e o roteiro do tutorial
-  na mina.
+  armadilhas, temperamento de inimigos, sons).
 - Integração da arena ao jogo principal segue em aberto, como antes.
