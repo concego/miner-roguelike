@@ -153,6 +153,26 @@ onde houver conflito.
   os materiais e o temperamento — nunca o vocabulário de verbos do
   jogador.
 
+## Missões: geradas e fixas
+
+- A maioria das missões é gerada aleatoriamente (mapas, biomas,
+  contratos). Entre elas, existem missões PONTUAIS FIXAS, feitas à
+  mão, que carregam a lore do mundo.
+- Exemplo canônico — a floresta da bruxa: uma missão fixa na floresta
+  onde a bruxa mora. Explorando, o jogador dá de cara com o dragão
+  correndo atrás dela. O jogador não sabe que ele é inofensivo; o
+  personagem também não; a bruxa, menos ainda. O encontro se joga
+  como um dragão de verdade.
+- Ao voltar à guilda, o Armando abre o diálogo (texto do Anderson):
+  "Ah, você viu o dragão? Bonito né? Garanto que para alguém que não
+  fosse ciente da situação ele pareceria desconfortavelmente
+  perigoso, mas cá entre nós, um segredo, é uma ilusão que deixei
+  para a bruxa se divertir. Eu poderia ter empregado violência, de
+  fato, mas acredito que assim é mais, engenhoso."
+- Ou seja: a ilusão continua lá, anos depois, ainda perseguindo a
+  bruxa. A "vingança" do Armando é uma peça pregada eterna — e o
+  jogador a viveu por dentro antes de saber.
+
 ## A guilda como área navegável
 
 - A guilda deixa de ser um menu gigante e vira uma ÁREA NAVEGÁVEL:
