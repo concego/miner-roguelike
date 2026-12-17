@@ -165,3 +165,5 @@ Registro cronológico do que foi definido, implementado e validado durante o des
   O documento `docs/redefinicao-tempo-real.md` é a referência.
 
 - Fatia 1 (áudio): cinco receitas Genny novas aguardando renderização do Anderson no PC dele — exit-beacon, exit-found, diggable-cue, step-earth e step-dug. Regra reafirmada por ele: som novo se gera no Genny desde o começo; nunca distorcer WAV já gerado.
+
+- Fatia 1 (mina de treinamento) VALIDADA pelo Anderson jogando: escavação por toque (um aperto começa, outro para — segurar a tecla impedia o NVDA de ler o resultado), áreas escaváveis em nível aberto, parede sem deslize, farol da saída por bip, e a regra "achou anuncia, não achou é silêncio". Tutorial do Armando concluído.

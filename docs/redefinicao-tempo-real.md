@@ -465,6 +465,30 @@ alugada. Os três abaixo são a prateleira por enquanto:
   enquanto ativo; Ouro de Tolo 20 por conjuração.
 - Preços dos Truques: Identificar 40; Fantasma 80; Resgate 150.
 
+## Fatia 1 VALIDADA jogando (16/12/2026, noite) — regras finais da mina de treinamento
+
+- ESCAVAÇÃO POR TOQUE (não segurar): um aperto de Espaço começa a
+  cavar o spot e o processo continua sozinho; outro aperto, ou andar,
+  interrompe. Motivo: segurar a tecla inunda o NVDA de input repetido
+  e o anúncio do resultado não é lido. O progresso parcial PERSISTE
+  na célula (buraco pela metade continua pela metade ao retomar).
+- O nível é ESPAÇO ABERTO com ÁREAS ESCAVÁVEIS delimitadas (não um
+  maciço sólido — isso virava moagem). A área se anuncia nos dois
+  canais: destaque visual e passo com som de terra ao pisar; um
+  farfalhar curto confirma a célula escavável ao entrar nela.
+- PAREDE NÃO DESLIZA: bateu, parou nos dois eixos; o jogador vira e
+  segue. (Deslize desmontava o mapa mental de quem lê pelo som.)
+- ACHOU, ANUNCIA; NÃO ACHOU, SILÊNCIO: se a escavação render alguma
+  coisa, o jogo anuncia o achado; se não render, a AUSÊNCIA de
+  mensagem é a informação — nada de "você não achou nada" repetido.
+- Saída revelada tem farol sonoro (bip curto periódico, espacializado)
+  para ser reencontrada pelo ouvido. Chão já escavado tem passo oco
+  próprio. Todos os sons novos nascem de receitas Genny próprias —
+  NUNCA distorcer/repitchear WAV já gerado (regra do projeto).
+- Com isso, o tutorial do Armando (mina de treinamento, nível 1)
+  está CONCLUÍDO e validado. Próxima fatia natural: o mapa 2 do
+  tutorial (paredes, obstáculos e contêineres quebráveis/interativos).
+
 ## Pendentes (só implementação — o design fechou)
 
 - A CAMADA VISUAL é parte do jogo, não enfeite: os círculos da arena
