@@ -74,6 +74,10 @@ function handleEvents(events) {
       case 'dig-tick':
         audio.digTick(ev.progress);
         break;
+      case 'dig-canceled':
+        // Interromper a escavação não anuncia nada: os ticks param e o
+        // silêncio é o sinal. Anunciar cada parada viraria ruído.
+        break;
       case 'block-break':
         audio.blockBreak();
         if (!ev.wasExit) announce('Buraco aberto.');
@@ -109,6 +113,12 @@ function handleEvents(events) {
     }
   }
 }
+
+// ---- Cavar (Espaço): a simulação consome a BORDA do aperto ----
+// Apertar uma vez começa a escavação (e ela segue sozinha); apertar
+// de novo interrompe. Segurar a tecla NÃO pode virar "cavar sem
+// parar": é a borda de subida que vale, como no status (H) abaixo.
+let digWasHeld = false;
 
 // ---- Status (tecla H): anuncia na borda de subida, uma vez por aperto ----
 let statusWasHeld = false;
@@ -187,8 +197,18 @@ function frame(now) {
   accumulator += delta;
 
   const snapshot = input.snapshot();
+  // A borda do Espaço vale para o PRIMEIRO passo deste quadro; os
+  // demais passos do mesmo quadro recebem digPressed = false.
+  let digPressed = snapshot.dig && !digWasHeld;
+  digWasHeld = snapshot.dig;
   while (accumulator >= SIM_DT) {
-    handleEvents(update(state, snapshot, SIM_DT));
+    const simInput = {
+      moveX: snapshot.moveX,
+      moveY: snapshot.moveY,
+      digPressed,
+    };
+    digPressed = false;
+    handleEvents(update(state, simInput, SIM_DT));
     accumulator -= SIM_DT;
   }
   checkStatusKey(snapshot);
@@ -229,6 +249,7 @@ resetButton.addEventListener('click', async () => {
   await unlockOnce();
   state = createState();
   statusWasHeld = false;
+  digWasHeld = false;
   beaconTimer = 0;
   nav.reset();
   announce('Mina reiniciada. Cave até achar a saída.', true);

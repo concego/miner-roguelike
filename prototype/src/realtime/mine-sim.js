@@ -1,8 +1,9 @@
 // mine-sim.js — Simulação pura da mina em tempo real (Fatia 1 da integração).
 // Sem DOM, sem áudio, sem relógio: só dados e regras.
 // O nível é um espaço ABERTO com ÁREAS ESCAVÁVEIS no chão: manchas de
-// terra onde o Buscador pode cavar o chão sob os próprios pés (segurar a
-// ação) até abrir um buraco. A saída está enterrada numa dessas áreas:
+// terra onde o Buscador pode cavar o chão sob os próprios pés (aperta o
+// Espaço uma vez e a escavação segue sozinha até abrir o buraco). A
+// saída está enterrada numa dessas áreas:
 // cavar a célula dela a revela, e pisar nela (depois de sair e voltar)
 // conclui o nível. O estado é um objeto simples (plain data) e update()
 // avança um passo fixo, devolvendo os eventos do passo.
@@ -85,7 +86,7 @@ export function createState() {
       stepAccum: 0, // distância acumulada rumo ao próximo passo
       bumpTimer: 0, // tempo restante até poder avisar outra batida
       sinceSpend: REGEN_DELAY, // tempo desde o último gasto de energia
-      digCell: null, // célula sendo cavada agora ({ col, row })
+      digging: null, // escavação em andamento ({ col, row }) ou null
       digAccum: 0, // tempo acumulado cavando a célula atual (para os ticks)
       cell: cellOf(SPAWN.x, SPAWN.y), // célula ocupada (para detectar entradas)
     },
@@ -138,7 +139,8 @@ function terrainAt(grid, x, y) {
 }
 
 // ---- Passo de simulação ----
-// input: { moveX, moveY, dig } — eixos em -1..1, dig = segurar cavar.
+// input: { moveX, moveY, digPressed } — eixos em -1..1; digPressed é a
+// BORDA do aperto do Espaço (true só no passo do aperto).
 // Retorna a lista de eventos gerados neste passo.
 export function update(state, input, dt) {
   const events = [];
@@ -149,29 +151,53 @@ export function update(state, input, dt) {
   if (player.bumpTimer > 0) player.bumpTimer -= dt;
   player.sinceSpend += dt;
 
-  // --- Escavação: segurar cavar sobre uma célula escavável ---
-  // O alvo é o chão sob os próprios pés. Regra do designer: "não é
-  // permitido andar enquanto escava: quer andar, para de cavar; quer
-  // cavar, para de andar." Enquanto cavar estiver segurado, o
-  // movimento fica suspenso (ver abaixo); a escavação só progride
-  // parado sobre uma célula escavável.
+  // --- Escavação: aperta para começar, aperta para parar (toggle) ---
+  // Decisão do designer por acessibilidade: segurar o Espaço inunda o
+  // leitor de tela de repetições da tecla e o anúncio do resultado se
+  // perde. Então: UM aperto começa a escavação do chão sob os pés e o
+  // processo segue sozinho, sem segurar nada; apertar de novo — ou
+  // tentar andar — interrompe. A dureza já removida FICA na célula:
+  // buraco cavado pela metade continua pela metade, e recomeçar na
+  // mesma célula retoma de onde parou. Regra que continua valendo:
+  // "quer andar, para de cavar; quer cavar, para de andar" — enquanto
+  // a escavação roda, o movimento fica suspenso (ver abaixo).
   const here = cellOf(player.x, player.y);
   const hereCell = cellAt(grid, here.col, here.row);
-  let digging = false;
-  if (
-    input.dig &&
-    !player.exhausted &&
-    player.energy > 0 &&
-    hereCell &&
-    hereCell.type === 'diggable'
-  ) {
-    digging = true;
-    const { col, row } = here;
-    if (!player.digCell || player.digCell.col !== col || player.digCell.row !== row) {
-      player.digCell = { col, row };
+  const wantsMove = Math.hypot(input.moveX, input.moveY) > 0;
+
+  // Interromper: aperto de novo, ou tentar andar. O cancelamento não
+  // apaga o progresso: a dureza restante está guardada na célula.
+  let canceledDig = false;
+  if (player.digging && (input.digPressed || wantsMove)) {
+    player.digging = null;
+    player.digAccum = 0;
+    canceledDig = true;
+    events.push({ type: 'dig-canceled' });
+  }
+
+  // Começar: um aperto, parado sobre terra por cavar, com energia e
+  // sem exaustão. (Se o aperto serviu para cancelar, não recomeça no
+  // mesmo passo.)
+  if (!player.digging && !canceledDig && input.digPressed) {
+    if (
+      !player.exhausted &&
+      player.energy > 0 &&
+      hereCell &&
+      hereCell.type === 'diggable'
+    ) {
+      player.digging = { col: here.col, row: here.row };
       player.digAccum = 0;
+      events.push({ type: 'dig-started', cell: { col: here.col, row: here.row } });
     }
-    hereCell.hardness -= DIG_POWER * dt;
+  }
+
+  // Progresso: roda sozinho enquanto a escavação estiver ativa.
+  let digging = false;
+  if (player.digging) {
+    digging = true;
+    const { col, row } = player.digging;
+    const cell = cellAt(grid, col, row);
+    cell.hardness -= DIG_POWER * dt;
     player.energy = Math.max(0, player.energy - DIG_DRAIN * dt);
     player.sinceSpend = 0;
     player.digAccum += dt;
@@ -179,16 +205,16 @@ export function update(state, input, dt) {
       player.digAccum -= DIG_TICK_INTERVAL;
       events.push({
         type: 'dig-tick',
-        progress: 1 - Math.max(0, hereCell.hardness) / HARDNESS,
+        progress: 1 - Math.max(0, cell.hardness) / HARDNESS,
         cell: { col, row },
       });
     }
-    if (hereCell.hardness <= 0) {
-      hereCell.hardness = 0;
-      player.digCell = null;
+    if (cell.hardness <= 0) {
+      cell.hardness = 0;
+      player.digging = null;
       player.digAccum = 0;
-      const wasExit = hereCell.isExit;
-      hereCell.type = wasExit ? 'exit' : 'dug';
+      const wasExit = cell.isExit;
+      cell.type = wasExit ? 'exit' : 'dug';
       events.push({ type: 'block-break', cell: { col, row }, wasExit });
       if (wasExit) {
         state.exit.revealed = true;
@@ -198,12 +224,10 @@ export function update(state, input, dt) {
     }
     if (player.energy <= 0 && !player.exhausted) {
       player.exhausted = true;
+      player.digging = null;
+      player.digAccum = 0;
       events.push({ type: 'exhausted' });
     }
-  }
-  if (!digging) {
-    player.digCell = null;
-    player.digAccum = 0;
   }
 
   // --- Movimento contínuo, TUDO OU NADA contra as paredes ---
@@ -212,8 +236,10 @@ export function update(state, input, dt) {
   // qualquer parede (ou sair do mundo), o passo INTEIRO é cancelado —
   // nada de deslizar pela parede aproveitando o outro eixo. Andar
   // paralelo à parede continua livre: não gera interseção.
-  // Com cavar segurado, o movimento nem é tentado: deslocamento zero.
-  if (!input.dig) {
+  // Com uma escavação em andamento, o movimento nem é tentado:
+  // deslocamento zero (tentar andar cancela a escavação, acima, e aí
+  // o movimento deste passo acontece normalmente).
+  if (!player.digging) {
     const len = Math.hypot(input.moveX, input.moveY);
     if (len > 0) {
       const nx = input.moveX / len;
