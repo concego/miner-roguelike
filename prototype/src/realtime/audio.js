@@ -22,7 +22,11 @@ const FILES = {
   dangerCue: 'dig.wav', // grave e lento: o inimigo vai encostar no jogador
   digTick: 'dig.wav', // batida da escavação: o tom sobe conforme o bloco cede
   blockBreak: 'dig-treasure.wav', // o bloco quebrou
-  confirm: 'ui-confirm.wav', // confirmação de interface (saída encontrada etc.)
+  stepEarth: 'step-earth.wav', // passo sobre terra escavável (Genny: areia)
+  stepDug: 'step-dug.wav', // passo sobre buraco já cavado (Genny: cascalho abafado)
+  diggableCue: 'diggable-cue.wav', // farfalhar de terra: célula escavável sob os pés
+  exitFound: 'exit-found.wav', // bip duplo: saída encontrada
+  exitBeacon: 'exit-beacon.wav', // bip curto do farol da saída
 };
 
 const PAN_MAX_DISTANCE = 48; // teto do PannerNode (o dobro da arena)
@@ -103,27 +107,17 @@ export function createAudio() {
 
   // Som único (one-shot) de mundo. position opcional: { x, y } no mundo;
   // sem position, toca centrado no ouvinte. gain ajusta o volume (0..1).
-  // filterFreq opcional: passa-baixas nessa frequência antes do ganho —
-  // abafa o som (terra, buraco) sem precisar de outro arquivo.
-  function play(name, { rate = 1, gain = 1, position = null, filterFreq = null } = {}) {
+  function play(name, { rate = 1, gain = 1, position = null } = {}) {
     if (!ctx || !ready || !buffers[name]) return;
     const source = ctx.createBufferSource();
     source.buffer = buffers[name];
     source.playbackRate.value = rate;
     const gainNode = ctx.createGain();
     gainNode.gain.value = gain;
-    let head = source;
-    if (filterFreq) {
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = filterFreq;
-      source.connect(filter);
-      head = filter;
-    }
     if (position) {
-      head.connect(gainNode).connect(makePanner(position.x, position.y)).connect(ctx.destination);
+      source.connect(gainNode).connect(makePanner(position.x, position.y)).connect(ctx.destination);
     } else {
-      head.connect(gainNode).connect(ctx.destination);
+      source.connect(gainNode).connect(ctx.destination);
     }
     source.start();
   }
@@ -171,22 +165,21 @@ export function createAudio() {
     playerStep() {
       play('step', { rate: 1.15, gain: 0.5 });
     },
-    // Passo sobre terra escavável: baque surdo de terra — o próprio som
-    // da escavação (dig.wav), lento e abafado por passa-baixas, para
-    // soar como pisar em terra fofa, não como passo em pedra mais grave.
+    // Passo sobre terra escavável: arquivo próprio gerado no Genny
+    // (passo em areia) — pisar em terra fofa, não passo em pedra.
     earthStep() {
-      play('digTick', { rate: 0.55, gain: 0.5, filterFreq: 900 });
+      play('stepEarth', { gain: 0.5 });
     },
-    // Passo sobre buraco já cavado: oco e fundo — passo em pedra lento
-    // e bem abafado, distinto da terra por cavar.
+    // Passo sobre buraco já cavado: arquivo próprio do Genny (cascalho
+    // abafado na receita) — oco e fundo, distinto da terra por cavar.
     dugStep() {
-      play('step', { rate: 0.5, gain: 0.5, filterFreq: 500 });
+      play('stepDug', { gain: 0.5 });
     },
-    // Confirmação ao pisar numa célula escavável: um farfalhar curto e
-    // suave de terra — "este chão cava". Diferente do passo: é o sinal
-    // da célula, não do andar.
+    // Confirmação ao pisar numa célula escavável: farfalhar curto de
+    // terra, arquivo próprio do Genny — "este chão cava". Não é bip:
+    // é textura de terra. Diferente do passo: é o sinal da célula.
     diggableCue() {
-      play('digTick', { rate: 1.3, gain: 0.25, filterFreq: 2000 });
+      play('diggableCue', { gain: 0.8 });
     },
     // Batida surda ao encostar na parede.
     wallBump() {
@@ -211,11 +204,12 @@ export function createAudio() {
     blockBreak() {
       play('blockBreak', { rate: 0.9 });
     },
-    // Saída encontrada/concluída: confirmação clara de interface.
+    // Saída encontrada/concluída: bip duplo do Genny (880 → 1174 Hz),
+    // confirmação clara de interface, inconfundível com o farol.
     exitFound() {
-      playUi('confirm');
+      playUi('exitFound');
     },
-    // Farol da saída: sininho suave que nasce NA posição da saída
+    // Farol da saída: bip curto que nasce NA posição da saída
     // (espacializado pelo PannerNode, com o ouvinte no jogador), para
     // dar para se afastar, explorar e voltar pelo ouvido. O ganho cai
     // com a distância (cheio de perto, piso de 0.08 de longe) por cima
@@ -223,7 +217,7 @@ export function createAudio() {
     beaconCue(position, player) {
       const dist = Math.hypot(position.x - player.x, position.y - player.y);
       const gain = Math.max(0.08, Math.min(1, 1 - dist * 0.023));
-      play('confirm', { rate: 1.4, gain, position });
+      play('exitBeacon', { gain, position });
     },
     get ready() {
       return ready;

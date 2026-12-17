@@ -170,7 +170,7 @@ function render() {
 
 // ---- Laço principal: acumula tempo real, consome em passos fixos ----
 const NAV_SCAN_INTERVAL = 0.4; // segundos entre varreduras de navegação
-const BEACON_INTERVAL = 2.5; // segundos entre sininhos do farol da saída
+const BEACON_INTERVAL = 1.2; // segundos entre bips do farol da saída
 let lastTime = performance.now();
 let accumulator = 0;
 let navTimer = 0;
@@ -195,7 +195,7 @@ function frame(now) {
 
   audio.setListener(state.player);
 
-  // Farol da saída: depois de revelada, um sininho nasce na posição
+  // Farol da saída: depois de revelada, um bip curto nasce na posição
   // dela a cada BEACON_INTERVAL — dá para se afastar, explorar e
   // voltar pelo ouvido. Para quando o nível conclui.
   if (state.exit.revealed && !state.complete) {
