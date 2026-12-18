@@ -39,9 +39,9 @@
     longo), caixas e barris são contêineres que se abrem quebrando —
     achou moedas, o jogo anuncia; não achou, silêncio — e um baú num
     recanto só abre com o Enter. A saída do mapa 2 é visível desde o
-    começo, no fim da sala leste: sem farol dessa vez, ela não está
-    enterrada. Tem até uma área escavável, para a aula do nível 1 não
-    ficar órfã.
+    começo, no fim da sala leste — e, por ser conhecida desde o
+    começo, o farol dela toca desde o começo também. Tem até uma área
+    escavável, para a aula do nível 1 não ficar órfã.
   </p>
 
   <h2>Objetivo</h2>
@@ -62,13 +62,13 @@
     <li>Escavação: com a escavação em andamento sobre a terra, cada batida da picareta soa mais aguda conforme o chão vai cedendo — o tom sobe, o buraco está quase aberto. Se os sons param sem o anúncio de buraco aberto, a escavação foi interrompida (Espaço de novo ou tentativa de andar).</li>
     <li>Buraco aberto: um som de tesouro marca o trecho cavado, e o jogo anuncia “Buraco aberto”.</li>
     <li>Saída encontrada: um bip duplo (curto, o segundo mais agudo) e o anúncio “Você encontrou a saída!” — saia da célula e pise nela de novo para concluir.</li>
-    <li>Farol da saída: depois de revelada, a saída emite um bip curto a cada 1,2 segundos, vindo da direção dela e mais forte conforme você se aproxima. Pode se afastar e explorar à vontade: o caminho de volta se acha pelo ouvido. (Só no nível 1: a saída do mapa 2 é visível e não tem farol.)</li>
+    <li>Farol da saída: enquanto a saída é conhecida, ela emite um bip curto a cada 1,2 segundos, vindo da direção dela e mais forte conforme você se aproxima. Pode se afastar e explorar à vontade: o caminho de volta se acha pelo ouvido. No nível 1, o farol começa quando você revela a saída cavando; no mapa 2, a saída é conhecida desde o começo, então o farol toca desde o começo.</li>
     <li>Golpe no ar: a picareta corta o vento e nada responde — golpe dado, energia gasta, nenhum objeto atingido.</li>
     <li>Golpe que acerta objeto: a batida sobe de tom a cada golpe conforme a parede, a caixa ou o barril vai cedendo — igual à escavação, o ouvido acompanha o dano.</li>
     <li>Quebra: quando o objeto cede de vez, um estrondo de madeira e pedra desabando — som próprio da quebra, diferente das batidas dos golpes. Quebrou, você sabe pelo estrondo (e pelos destroços voando na tela).</li>
     <li>Moedas: um som de coleta acompanha o anúncio “Você achou N moedas” quando um contêiner quebrado tinha moedas. Contêiner vazio não tem som de coleta nem anúncio: o silêncio é a informação.</li>
     <li>Baú aberto: o rangido da tampa abrindo e o baque dela assentando, junto do anúncio do conteúdo — o baú se abre com o Enter, nunca com a picareta.</li>
-    <li>Passagens: ao entrar numa célula nova, se as aberturas ao seu redor mudaram, o jogo varre as direções abertas com bips curtos e suaves — um bip para cada direção livre (as quatro básicas e as quatro diagonais), em ordem horária a partir da direção para onde você está olhando, cada bip nascendo na direção dele. Direção sem bip é direção fechada: parede ou objeto a menos de duas células e meia dali. Se o conjunto de aberturas for o mesmo da célula anterior, a varredura não repete: ela só fala quando o caminho muda.</li>
+    <li>Passagens: os bips de passagem não anunciam “área aberta” — eles apontam POSSIBILIDADES: rotas que levam aonde você ainda não foi. Ao entrar numa célula nova, cada direção (as quatro básicas e as quatro diagonais) que esteja aberta E conduza a território não visitado recebe um bip curto e suave, nascendo na direção dela, em ordem horária a partir da direção para onde você está olhando. O caminho por onde você VEIO não bipa: voltar pelo mesmo lugar não é possibilidade, é retorno — e a volta é silenciosa. Direção aberta mas já explorada também não bipa; e direção sem bip nenhum ou está fechada (parede ou objeto a menos de duas células e meia dali) ou só leva aonde você já esteve.</li>
   </ul>
 
   <canvas id="view" width="640" height="480"

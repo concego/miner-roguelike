@@ -162,7 +162,7 @@ function loadLevel(next) {
   lastBumpCellKey = null;
   lastBumpAnnounceAt = 0;
   lastPassageCellKey = null;
-  lastPassageSetKey = null;
+  prevPassageSet = new Set();
   passageBeeps = [];
 }
 
@@ -417,20 +417,26 @@ function render() {
   ctx2d.stroke();
 }
 
-// ---- Scanner de passagens: bips nas direções abertas ----
+// ---- Scanner de passagens: bips nas POSSIBILIDADES ----
 // Substitui a antiga varredura de navegação (frente/lados do olhar,
 // que bipava quando o personagem só virava): o que o jogador precisa
-// saber é ONDE estão as passagens. A simulação mede as 8 direções
-// contra a grade real (scanPassages); aqui, quando o jogador entra
-// numa célula nova e o CONJUNTO de passagens mudou, os bips varrem
-// as direções abertas — um bip por direção, em ordem HORÁRIA a
-// partir da direção mais próxima do olhar, cada um nascendo a
-// PASSAGE_BEEP_DISTANCE do jogador, na direção dele. Conjunto igual
-// ao da célula anterior: silêncio — nada de repetir a mesma sala.
+// saber é ONDE estão as rotas que ele ainda não pegou. A simulação
+// mede as 8 direções contra a grade real E contra a memória do mapa
+// (scanPassages devolve só as direções ANUNCIÁVEIS: abertas e levando
+// a células não visitadas). Aqui, a cada mudança de célula, o
+// conjunto anunciável é comparado com o do passo anterior — e só
+// bipam as direções NOVAS no conjunto: possibilidade que acabou de
+// se apresentar. Possibilidade já anunciada desta posição fica em
+// silêncio; e voltar pelo caminho de onde você veio não produz
+// direção anunciável nenhuma (os raios só cruzam células visitadas),
+// então a volta é silenciosa por construção.
+// Os bips de uma varredura saem em ordem HORÁRIA a partir da direção
+// mais próxima do olhar, cada um nascendo a PASSAGE_BEEP_DISTANCE do
+// jogador, na direção dele.
 const PASSAGE_BEEP_GAP = 110; // ms entre os bips de uma varredura
 const PASSAGE_BEEP_DISTANCE = 3.0; // onde cada bip nasce, ao redor do jogador
 let lastPassageCellKey = null; // última célula onde o scanner rodou
-let lastPassageSetKey = null; // último conjunto anunciado ("0,1,2,6,7")
+let prevPassageSet = new Set(); // conjunto anunciável do passo anterior
 let passageBeeps = []; // { at, dir } — bips agendados (performance.now)
 
 function passageScan() {
@@ -439,9 +445,12 @@ function passageScan() {
   if (cellKey === lastPassageCellKey) return;
   lastPassageCellKey = cellKey;
   const passages = scanPassages(state);
-  const setKey = passages.join(',');
-  if (setKey === lastPassageSetKey || state.complete) return;
-  lastPassageSetKey = setKey;
+  // Só o que é NOVO no conjunto bipá: a diferença contra o passo
+  // anterior. O conjunto atual vira o "anterior" de qualquer jeito —
+  // anunciado ou não, ele é a referência da próxima comparação.
+  const fresh = passages.filter((dir) => !prevPassageSet.has(dir));
+  prevPassageSet = new Set(passages);
+  if (!fresh.length || state.complete) return;
   // Direção de partida: a mais próxima do olhar (maior produto
   // escalar com o vetor de direção). Os índices da simulação crescem
   // no sentido ANTI-horário (visto na tela), então a distância
@@ -455,7 +464,7 @@ function passageScan() {
       start = i;
     }
   }
-  const ordered = [...passages].sort(
+  const ordered = [...fresh].sort(
     (a, b) => ((start - a + 8) % 8) - ((start - b + 8) % 8)
   );
   const now = performance.now();
@@ -512,11 +521,14 @@ function frame(now) {
 
   audio.setListener(state.player);
 
-  // Farol da saída: depois de revelada, um bip curto nasce na posição
-  // dela a cada BEACON_INTERVAL — dá para se afastar, explorar e
-  // voltar pelo ouvido. Para quando o nível conclui. SÓ para saída
-  // enterrada (nível 1): a saída visível do mapa 2 não tem farol.
-  if (state.exit.revealed && state.exit.buried && !state.complete) {
+  // Farol da saída: enquanto a saída é CONHECIDA (revealed) e o
+  // nível não concluiu, um bip curto nasce na posição dela a cada
+  // BEACON_INTERVAL — dá para se afastar, explorar e voltar pelo
+  // ouvido. No nível 1, "conhecida" é depois de cavar a saída; no
+  // mapa 2, a saída nasce revelada, então o farol toca desde o
+  // começo. O farol segue o "revealed", não o "buried": saída
+  // conhecida tem farol, enterrada ou à vista.
+  if (state.exit.revealed && !state.complete) {
     beaconTimer += delta;
     if (beaconTimer >= BEACON_INTERVAL) {
       beaconTimer = 0;
