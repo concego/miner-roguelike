@@ -53,16 +53,25 @@ export const CONTAINER_HP = 10; // caixa e barril: 1 golpe
 // 'barrel'     — barril (nível 2): contêiner quebrável, sólido, tem HP.
 // 'chest'      — baú (nível 2): sólido, NÃO quebra; abre com Enter.
 // 'chest-open' — baú já aberto: continua sólido, não abre de novo.
-// Tipos sólidos para o movimento (a mesma regra tudo-ou-nada da Fatia 1):
+// Tipos sólidos para o movimento (encostou, o círculo para tocando):
 const SOLID_TYPES = new Set(['wall', 'breakable', 'crate', 'barrel', 'chest', 'chest-open']);
 // Tipos que o golpe da picareta danifica (o baú está fora de propósito):
 const BREAKABLE_TYPES = new Set(['breakable', 'crate', 'barrel']);
 // Tipos INTERATIVOS que se anunciam por proximidade (evento
-// 'near-object'): ficar ao lado de um deles merece um toque do
-// material e, na primeira vez, o nome. Baú ABERTO está fora — já foi
-// descoberto e esvaziado; parede comum também — ela se anuncia pela
-// batida, como sempre.
+// 'near-object'): chegar PERTO de um deles (dentro do raio de
+// descoberta) merece um toque do material e, na primeira vez, o
+// nome. Baú ABERTO está fora — já foi descoberto e esvaziado;
+// parede comum também — ela se anuncia pela batida, como sempre.
 const INTERACTIVE_TYPES = new Set(['breakable', 'crate', 'barrel', 'chest']);
+// Tipos que disparam 'object-touch' ao encostar: os interativos e
+// também o baú já aberto (continua sendo um objeto no caminho).
+const TOUCH_TYPES = new Set([...INTERACTIVE_TYPES, 'chest-open']);
+// Descoberta por proximidade: distância do centro do jogador ao
+// centro da célula do objeto (unidades de mundo).
+export const DISCOVERY_RADIUS = 3.0;
+// Alcance do Enter para o baú: baú é GRANDE — estando a até esta
+// distância do centro dele, o Enter abre, de qualquer direção.
+export const CHEST_REACH = 1.9;
 
 const DIGGABLE_PATCHES = [
   // Manchas de terra escavável (col, row), em quatro cantos do nível.
@@ -139,6 +148,7 @@ function createPlayer(spawn, facing) {
     digging: null, // escavação em andamento ({ col, row }) ou null
     digAccum: 0, // tempo acumulado cavando a célula atual (para os ticks)
     swingTimer: 0, // tempo restante do intervalo entre golpes
+    touchKey: null, // célula de objeto em contato ("col,row") ou null
     cell: cellOf(spawn.x, spawn.y), // célula ocupada (para detectar entradas)
   };
 }
@@ -173,11 +183,9 @@ export function createMineState(level = 1) {
     grid,
     exit: { col: EXIT_CELL.col, row: EXIT_CELL.row, revealed: false, armed: false, buried: true },
     player: createPlayer(SPAWN, { x: 0, y: -1 }), // nasce olhando para o norte
-    // Proximidade de objetos (Fatia 2): vizinhança interativa do passo
-    // anterior e o que já foi descoberto nesta corrida do nível —
-    // mapas de chaves "col,row" (o conjunto descoberto usa
-    // "nível:col,row" para nunca vazar entre níveis).
-    nearObjects: {},
+    // Descoberta de objetos (Fatia 2): o que já foi descoberto nesta
+    // corrida do nível — chaves "nível:col,row", para nunca vazar
+    // entre níveis.
     discoveredObjects: {},
   };
 }
@@ -225,7 +233,6 @@ function createLevel2State() {
     // buried = false: o farol sonoro é só para saída enterrada/revelada.
     exit: { col: LEVEL2.exit.col, row: LEVEL2.exit.row, revealed: true, armed: true, buried: false },
     player: createPlayer(LEVEL2.spawn, LEVEL2.facing),
-    nearObjects: {},
     discoveredObjects: {},
   };
 }
@@ -452,26 +459,44 @@ export function update(state, input, dt) {
   }
 
   // --- Interagir (Enter): ABRIR, o verbo cuidadoso ---
-  // Enter na frente de um baú fechado o abre, uma vez só, e o
-  // conteúdo é recolhido. Baú aberto, chão comum ou longe demais:
-  // nada acontece (nem som, nem custo).
+  // O baú é GRANDE: não faz sentido exigir a célula exata na mira
+  // para abri-lo. Estando a até CHEST_REACH do centro de um baú
+  // fechado — de frente, de lado ou na diagonal — o Enter abre o
+  // mais próximo, uma vez só, e o conteúdo é recolhido. Baú aberto
+  // ou longe demais: nada acontece (nem som, nem custo). O GOLPE,
+  // esse sim, continua exigindo a mira (é combate, não interação).
   if (input.interactPressed) {
-    const { col, row, cell } = cellAhead(grid, player);
-    if (cell && cell.type === 'chest') {
-      const coins = cell.coins;
-      cell.type = 'chest-open';
-      cell.coins = 0;
+    let best = null;
+    let bestDist = Infinity;
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const cell = grid[row][col];
+        if (cell.type !== 'chest') continue;
+        const d = Math.hypot(player.x - (col + 0.5) * CELL, player.y - (row + 0.5) * CELL);
+        if (d <= CHEST_REACH && d < bestDist) {
+          bestDist = d;
+          best = { col, row, cell };
+        }
+      }
+    }
+    if (best) {
+      const coins = best.cell.coins;
+      best.cell.type = 'chest-open';
+      best.cell.coins = 0;
       state.coins += coins;
-      events.push({ type: 'chest-opened', coins, cell: { col, row } });
+      events.push({ type: 'chest-opened', coins, cell: { col: best.col, row: best.row } });
     }
   }
 
-  // --- Movimento contínuo, TUDO OU NADA contra as paredes ---
-  // Regra do designer: "bateu na parede, vira e segue". Calcula o
-  // deslocamento pretendido; se o círculo no destino encostar em
-  // qualquer parede (ou sair do mundo), o passo INTEIRO é cancelado —
-  // nada de deslizar pela parede aproveitando o outro eixo. Andar
-  // paralelo à parede continua livre: não gera interseção.
+  // --- Movimento contínuo: ANDA ATÉ ENCOSTAR ---
+  // Regra do designer: "bateu na parede, vira e segue" — sem deslize.
+  // Se o destino pretendido faria o círculo cruzar uma célula sólida
+  // (ou sair do mundo), o deslocamento é ENCURTADO ao longo do MESMO
+  // vetor (busca binária na fração livre) até o círculo parar
+  // exatamente TOCANDO o bloqueio: a direção nunca muda, só a
+  // distância — nada de aproveitar o outro eixo para escorregar pela
+  // parede, e nada de atravessar o objeto e errar o golpe depois.
+  // Andar paralelo à parede continua livre: não gera interseção.
   // Com uma escavação em andamento, o movimento nem é tentado:
   // deslocamento zero (tentar andar cancela a escavação, acima, e aí
   // o movimento deste passo acontece normalmente).
@@ -483,27 +508,51 @@ export function update(state, input, dt) {
       const speed = player.exhausted ? PLAYER_SPEED_EXHAUSTED : PLAYER_SPEED;
       player.facing = { x: nx, y: ny }; // encara a última direção de movimento
 
-      const destX = player.x + nx * speed * dt;
-      const destY = player.y + ny * speed * dt;
-      const outOfWorld =
-        destX - PLAYER_RADIUS < 0 ||
-        destY - PLAYER_RADIUS < 0 ||
-        destX + PLAYER_RADIUS > WORLD_WIDTH ||
-        destY + PLAYER_RADIUS > WORLD_HEIGHT;
-      if (outOfWorld || circleHitsSolid(grid, destX, destY, PLAYER_RADIUS)) {
+      const stepX = nx * speed * dt;
+      const stepY = ny * speed * dt;
+      const fullX = player.x + stepX;
+      const fullY = player.y + stepY;
+      const blockedAt = (x, y) =>
+        x - PLAYER_RADIUS < 0 ||
+        y - PLAYER_RADIUS < 0 ||
+        x + PLAYER_RADIUS > WORLD_WIDTH ||
+        y + PLAYER_RADIUS > WORLD_HEIGHT ||
+        circleHitsSolid(grid, x, y, PLAYER_RADIUS);
+
+      let frac = 1;
+      if (blockedAt(fullX, fullY)) {
+        // Maior fração do vetor que continua livre: o círculo para
+        // tocando o bloqueio, sem deslizar e sem tunelar.
+        let lo = 0;
+        let hi = 1;
+        for (let i = 0; i < 6; i++) {
+          const mid = (lo + hi) / 2;
+          if (blockedAt(player.x + stepX * mid, player.y + stepY * mid)) hi = mid;
+          else lo = mid;
+        }
+        frac = lo;
         if (player.bumpTimer <= 0) {
           player.bumpTimer = WALL_BUMP_COOLDOWN;
           // A batida diz EM QUÊ bateu: o tipo da célula que barrou o
           // passo (e onde ela está) — o controlador escolhe o som do
           // material e, para objetos, anuncia o nome. Sair do mundo
           // conta como parede, como sempre.
+          const outOfWorld =
+            fullX - PLAYER_RADIUS < 0 ||
+            fullY - PLAYER_RADIUS < 0 ||
+            fullX + PLAYER_RADIUS > WORLD_WIDTH ||
+            fullY + PLAYER_RADIUS > WORLD_HEIGHT;
           const blocked = outOfWorld
             ? { type: 'wall', col: -1, row: -1 }
-            : blockingCell(grid, destX, destY, PLAYER_RADIUS);
+            : blockingCell(grid, fullX, fullY, PLAYER_RADIUS);
           events.push({ type: 'wall-bump', cellType: blocked.type, col: blocked.col, row: blocked.row });
         }
-      } else {
-        const moved = Math.hypot(destX - player.x, destY - player.y);
+      }
+
+      const destX = player.x + stepX * frac;
+      const destY = player.y + stepY * frac;
+      const moved = Math.hypot(destX - player.x, destY - player.y);
+      if (moved > 1e-9) {
         player.x = destX;
         player.y = destY;
         // Passos do jogador: um a cada PLAYER_STEP_DISTANCE percorrida,
@@ -514,6 +563,25 @@ export function update(state, input, dt) {
           events.push({ type: 'player-step', terrain: terrainAt(grid, player.x, player.y) });
         }
       }
+    }
+  }
+
+  // --- Contato com objeto: encostou, o objeto se faz presente ---
+  // 'object-touch' dispara UMA vez quando o círculo passa a tocar
+  // uma célula de objeto (quebrável, caixa, barril, baú fechado ou
+  // aberto) e só rearma depois que o jogador SAI do contato com
+  // aquela célula — ficar empurrando não repete. É o par físico do
+  // 'wall-bump': a batida é o impacto, o toque é a presença.
+  {
+    const contact = blockingCell(grid, player.x, player.y, PLAYER_RADIUS + 0.03);
+    if (contact && TOUCH_TYPES.has(contact.type)) {
+      const key = `${contact.col},${contact.row}`;
+      if (player.touchKey !== key) {
+        player.touchKey = key;
+        events.push({ type: 'object-touch', kind: contact.type, col: contact.col, row: contact.row });
+      }
+    } else {
+      player.touchKey = null;
     }
   }
 
@@ -542,35 +610,28 @@ export function update(state, input, dt) {
     }
   }
 
-  // --- Proximidade de objeto interativo: um aviso por aproximação ---
-  // A mesma língua da célula escavável (que se confirma ao entrar),
-  // agora para os objetos do mapa 2: ficar AO LADO (vizinhança de 4)
-  // de caixa, barril, baú fechado ou parede rachada dispara
-  // 'near-object' — mas só quando aquele objeto ENTRA na vizinhança;
-  // continuar ao lado dele não repete. Sair de perto e voltar dispara
-  // de novo, com firstTime false: o nome só se anuncia na descoberta.
+  // --- Descoberta por proximidade: chegou PERTO, o objeto se anuncia ---
+  // O aviso dispara na APROXIMAÇÃO, não no contato: quando o centro
+  // do jogador entra a DISCOVERY_RADIUS do centro de uma célula
+  // interativa ainda não descoberta (caixa, barril, baú fechado,
+  // parede rachada), 'near-object' dispara com firstTime true — o
+  // controlador toca o material e anuncia o nome. Objeto já
+  // descoberto NÃO dispara de novo ao reaproximar: a identidade dele
+  // se reobtém encostando ('object-touch') ou batendo ('wall-bump').
   {
-    const { col, row } = cellOf(player.x, player.y);
-    const around = [
-      { col: col + 1, row },
-      { col: col - 1, row },
-      { col, row: row + 1 },
-      { col, row: row - 1 },
-    ];
-    const nowNear = {};
-    for (const pos of around) {
-      const cell = cellAt(grid, pos.col, pos.row);
-      if (!cell || !INTERACTIVE_TYPES.has(cell.type)) continue;
-      const key = `${pos.col},${pos.row}`;
-      nowNear[key] = true;
-      if (!state.nearObjects[key]) {
-        const dKey = `${state.level}:${key}`;
-        const firstTime = !state.discoveredObjects[dKey];
-        state.discoveredObjects[dKey] = true;
-        events.push({ type: 'near-object', kind: cell.type, col: pos.col, row: pos.row, firstTime });
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const cell = grid[row][col];
+        if (!INTERACTIVE_TYPES.has(cell.type)) continue;
+        const dKey = `${state.level}:${col},${row}`;
+        if (state.discoveredObjects[dKey]) continue;
+        const d = Math.hypot(player.x - (col + 0.5) * CELL, player.y - (row + 0.5) * CELL);
+        if (d <= DISCOVERY_RADIUS) {
+          state.discoveredObjects[dKey] = true;
+          events.push({ type: 'near-object', kind: cell.type, col, row, firstTime: true });
+        }
       }
     }
-    state.nearObjects = nowNear;
   }
 
   // --- Saída: revelada ao cavar; conclui ao SAIR dela e pisar de novo ---

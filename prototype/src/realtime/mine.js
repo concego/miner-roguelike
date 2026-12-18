@@ -14,6 +14,8 @@ import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
   PLAYER_RADIUS,
+  BREAKABLE_HP,
+  CONTAINER_HP,
 } from './mine-sim.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -94,13 +96,67 @@ let lastBumpAnnounceAt = 0;
 const ARMANDO_OPENING =
   'Armando: Mapa dois. Aqui a sorte prega as peças dela: caixa e barril guardam o que o mundo largou — quebrar é rápido, mas o que se quebra não se desquebra. E nem tudo que reluz precisa de força: baú se abre com a mão, não com a picareta.';
 const ARMANDO_FIRST_BREAK =
-  'Armando: Isso. Quebrou, abriu caminho. Só não esquece: contêiner quebrado entrega o que tem — e o que não tem, fica em silêncio.';
+  'Armando: Isso aí. O mundo larga tesouro em qualquer canto — caixa, barril, entulho. Quebrar é o jeito rápido de ver o que tem dentro; só não confunda pressa com talento.';
+
+// ---- Efeitos visuais transitórios (só desenho; a verdade é a sim) ----
+// Flash do golpe: um clarão breve sobre a célula acertada. Destroços:
+// pedaços da cor do objeto voando para fora ao quebrar. Tampa do baú:
+// o salto da tampa ao abrir. Tudo com vida curta, atualizado no laço.
+const FLASH_TIME = 0.12; // segundos de clarão pós-golpe
+const DEBRIS_TIME = 0.45; // segundos de voo dos destroços
+const CHEST_POP_TIME = 0.3; // segundos da animação da tampa
+let flashes = []; // { col, row, ttl }
+let debris = []; // { x, y, vx, vy, ttl, color, size }
+let chestPops = {}; // "col,row" -> tempo restante da tampa
+// Cor-base de cada objeto quebrável, para os destroços combinarem.
+const OBJECT_COLORS = {
+  breakable: '#8a7358',
+  crate: '#9c6b30',
+  barrel: '#6f4a26',
+};
+
+function spawnDebris(ev) {
+  const cx = (ev.cell.col + 0.5) * CELL;
+  const cy = (ev.cell.row + 0.5) * CELL;
+  const color = OBJECT_COLORS[ev.kind] || '#999';
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + Math.random() * 0.6;
+    const speed = 2 + Math.random() * 3; // unidades de mundo por segundo
+    debris.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      ttl: DEBRIS_TIME,
+      color,
+      size: 3 + Math.random() * 3, // pixels
+    });
+  }
+}
+
+function updateEffects(delta) {
+  for (const f of flashes) f.ttl -= delta;
+  flashes = flashes.filter((f) => f.ttl > 0);
+  for (const d of debris) {
+    d.x += d.vx * delta;
+    d.y += d.vy * delta;
+    d.ttl -= delta;
+  }
+  debris = debris.filter((d) => d.ttl > 0);
+  for (const key of Object.keys(chestPops)) {
+    chestPops[key] -= delta;
+    if (chestPops[key] <= 0) delete chestPops[key];
+  }
+}
 
 // Troca de nível: o estado novo entra inteiro (vida e energia
 // restauradas) e as bordas de tecla recomeçam limpas.
 function loadLevel(next) {
   level = next;
   state = createMineState(next);
+  flashes = [];
+  debris = [];
+  chestPops = {};
   firstBreakDone = false;
   digWasHeld = false;
   swingWasHeld = false;
@@ -142,10 +198,14 @@ function handleEvents(events) {
         break;
       case 'hit-object':
         // Acertou sem quebrar: a batida sobe de tom com o dano, como
-        // na escavação — o objeto está cedendo.
+        // na escavação — o objeto está cedendo. E o clarão do golpe
+        // marca a célula acertada por um instante.
+        flashes.push({ col: ev.cell.col, row: ev.cell.row, ttl: FLASH_TIME });
         if (!breakEv) audio.digTick(ev.progress);
         break;
       case 'break-object': {
+        // Quebrou: os destroços voam na cor do objeto.
+        spawnDebris(ev);
         audio.breakObject();
         if (ev.coins > 0) audio.collect();
         if (level === 2 && !firstBreakDone) {
@@ -157,6 +217,8 @@ function handleEvents(events) {
         break;
       }
       case 'chest-opened':
+        // A tampa salta por um instante antes de assentar aberta.
+        chestPops[`${ev.cell.col},${ev.cell.row}`] = CHEST_POP_TIME;
         audio.chestOpened();
         announce(`Você abriu o baú e achou ${ev.coins} moedas.`, true);
         break;
@@ -276,16 +338,6 @@ function render() {
         ctx2d.strokeStyle = '#c49a6c';
         ctx2d.lineWidth = 2;
         ctx2d.strokeRect(px + 1, py + 1, size - 2, size - 2);
-      } else if (cell.type === 'breakable') {
-        // Pedra rachada: um X escuro sobre o tom mais claro.
-        ctx2d.strokeStyle = '#4c3d2a';
-        ctx2d.lineWidth = 2;
-        ctx2d.beginPath();
-        ctx2d.moveTo(px + 4, py + 4);
-        ctx2d.lineTo(px + size - 4, py + size - 4);
-        ctx2d.moveTo(px + size - 4, py + 4);
-        ctx2d.lineTo(px + 4, py + size - 4);
-        ctx2d.stroke();
       } else if (cell.type === 'crate') {
         ctx2d.strokeStyle = '#6e4a1f';
         ctx2d.lineWidth = 3;
@@ -301,16 +353,54 @@ function render() {
         ctx2d.lineTo(px + size - 2, py + size * 0.7);
         ctx2d.stroke();
       } else if (cell.type === 'chest' || cell.type === 'chest-open') {
-        // A linha da tampa, perto do topo do baú.
+        // A linha da tampa, perto do topo do baú. Ao abrir, a tampa
+        // salta para cima por um instante (chestPops) e assenta.
+        const pop = chestPops[`${col},${row}`] || 0;
+        const lift = pop > 0 ? (pop / CHEST_POP_TIME) * size * 0.22 : 0;
         ctx2d.strokeStyle = cell.type === 'chest' ? '#7a5a06' : '#555';
         ctx2d.lineWidth = 3;
         ctx2d.beginPath();
-        ctx2d.moveTo(px + 2, py + size * 0.32);
-        ctx2d.lineTo(px + size - 2, py + size * 0.32);
+        ctx2d.moveTo(px + 2, py + size * 0.32 - lift);
+        ctx2d.lineTo(px + size - 2, py + size * 0.32 - lift);
         ctx2d.stroke();
+      }
+      // Estágio de dano dos objetos quebráveis: as rachaduras contam
+      // o quanto o objeto já cedeu — 1 linha abaixo de 50% de dano,
+      // 2 linhas (um X) de 50% para cima. Objeto inteiro, sem linha.
+      if (cell.type === 'breakable' || cell.type === 'crate' || cell.type === 'barrel') {
+        const maxHp = cell.type === 'breakable' ? BREAKABLE_HP : CONTAINER_HP;
+        const damage = 1 - Math.max(0, cell.hp) / maxHp;
+        if (damage > 0) {
+          ctx2d.strokeStyle = '#3a2d1c';
+          ctx2d.lineWidth = 2;
+          ctx2d.beginPath();
+          ctx2d.moveTo(px + size * 0.15, py + size * 0.1);
+          ctx2d.lineTo(px + size * 0.55, py + size * 0.6);
+          if (damage >= 0.5) {
+            ctx2d.moveTo(px + size * 0.85, py + size * 0.15);
+            ctx2d.lineTo(px + size * 0.45, py + size * 0.7);
+            ctx2d.moveTo(px + size * 0.55, py + size * 0.6);
+            ctx2d.lineTo(px + size * 0.8, py + size * 0.9);
+          }
+          ctx2d.stroke();
+        }
+      }
+      // Clarão do golpe sobre a célula acertada, desvanecendo.
+      const flash = flashes.find((f) => f.col === col && f.row === row);
+      if (flash) {
+        ctx2d.fillStyle = `rgba(255, 255, 255, ${(0.55 * flash.ttl) / FLASH_TIME})`;
+        ctx2d.fillRect(px, py, size, size);
       }
     }
   }
+
+  // Destroços dos objetos quebrados: pedaços voando e desvanecendo.
+  for (const d of debris) {
+    ctx2d.globalAlpha = Math.max(0, d.ttl / DEBRIS_TIME);
+    ctx2d.fillStyle = d.color;
+    ctx2d.fillRect(d.x * SCALE - d.size / 2, d.y * SCALE - d.size / 2, d.size, d.size);
+  }
+  ctx2d.globalAlpha = 1;
 
   // Jogador + direção do olhar
   ctx2d.fillStyle = '#2196f3';
@@ -400,6 +490,7 @@ function frame(now) {
     if (!state.complete) nav.scan(state.player);
   }
 
+  updateEffects(delta);
   render();
 }
 requestAnimationFrame(frame);
