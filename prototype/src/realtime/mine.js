@@ -162,7 +162,7 @@ function loadLevel(next) {
   lastBumpCellKey = null;
   lastBumpAnnounceAt = 0;
   lastPassageCellKey = null;
-  prevPassageSet = new Set();
+  lastAnnouncedPassageSet = new Set();
   passageBeeps = [];
 }
 
@@ -417,26 +417,24 @@ function render() {
   ctx2d.stroke();
 }
 
-// ---- Scanner de passagens: bips nas POSSIBILIDADES ----
+// ---- Scanner de passagens: bips onde há passagem ----
 // Substitui a antiga varredura de navegação (frente/lados do olhar,
-// que bipava quando o personagem só virava): o que o jogador precisa
-// saber é ONDE estão as rotas que ele ainda não pegou. A simulação
-// mede as 8 direções contra a grade real E contra a memória do mapa
-// (scanPassages devolve só as direções ANUNCIÁVEIS: abertas e levando
-// a células não visitadas). Aqui, a cada mudança de célula, o
-// conjunto anunciável é comparado com o do passo anterior — e só
-// bipam as direções NOVAS no conjunto: possibilidade que acabou de
-// se apresentar. Possibilidade já anunciada desta posição fica em
-// silêncio; e voltar pelo caminho de onde você veio não produz
-// direção anunciável nenhuma (os raios só cruzam células visitadas),
-// então a volta é silenciosa por construção.
+// que bipava quando o personagem só virava). O modelo é o do
+// "vento" de outros jogos: a simulação mede as 8 direções contra a
+// grade real (scanPassages) e devolve as direções onde existe
+// PASSAGEM — geometria pura: já foi ou não foi por ali é
+// indiferente, passagem é passagem. Aqui, a cada mudança de célula,
+// o conjunto de passagens é comparado com o último ANUNCIADO: se
+// mudou, a varredura toca o conjunto INTEIRO; se não mudou,
+// silêncio — atravessar uma sala sem o leque de aberturas mudar
+// não repete a varredura.
 // Os bips de uma varredura saem em ordem HORÁRIA a partir da direção
 // mais próxima do olhar, cada um nascendo a PASSAGE_BEEP_DISTANCE do
 // jogador, na direção dele.
 const PASSAGE_BEEP_GAP = 110; // ms entre os bips de uma varredura
 const PASSAGE_BEEP_DISTANCE = 3.0; // onde cada bip nasce, ao redor do jogador
 let lastPassageCellKey = null; // última célula onde o scanner rodou
-let prevPassageSet = new Set(); // conjunto anunciável do passo anterior
+let lastAnnouncedPassageSet = new Set(); // último conjunto anunciado (varrido)
 let passageBeeps = []; // { at, dir } — bips agendados (performance.now)
 
 function passageScan() {
@@ -445,12 +443,15 @@ function passageScan() {
   if (cellKey === lastPassageCellKey) return;
   lastPassageCellKey = cellKey;
   const passages = scanPassages(state);
-  // Só o que é NOVO no conjunto bipá: a diferença contra o passo
-  // anterior. O conjunto atual vira o "anterior" de qualquer jeito —
-  // anunciado ou não, ele é a referência da próxima comparação.
-  const fresh = passages.filter((dir) => !prevPassageSet.has(dir));
-  prevPassageSet = new Set(passages);
-  if (!fresh.length || state.complete) return;
+  // O leque de aberturas é o mesmo da última varredura? Então nada
+  // mudou ao redor — silêncio. Mudou? O conjunto atual vira o
+  // anunciado e a varredura toca ele INTEIRO, não só o que é novo.
+  const sameAsAnnounced =
+    passages.length === lastAnnouncedPassageSet.size &&
+    passages.every((dir) => lastAnnouncedPassageSet.has(dir));
+  if (sameAsAnnounced) return;
+  lastAnnouncedPassageSet = new Set(passages);
+  if (!passages.length || state.complete) return;
   // Direção de partida: a mais próxima do olhar (maior produto
   // escalar com o vetor de direção). Os índices da simulação crescem
   // no sentido ANTI-horário (visto na tela), então a distância
@@ -464,7 +465,7 @@ function passageScan() {
       start = i;
     }
   }
-  const ordered = [...fresh].sort(
+  const ordered = [...passages].sort(
     (a, b) => ((start - a + 8) % 8) - ((start - b + 8) % 8)
   );
   const now = performance.now();

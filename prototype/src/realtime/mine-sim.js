@@ -201,11 +201,6 @@ export function createMineState(level = 1) {
     // [{ kind, col, row, x, y }] — recalculado a cada update(); o
     // controlador o lê para os bips repetidos de proximidade.
     objectsInView: [],
-    // Células onde o Buscador já esteve ("col,row"): nascem com a
-    // célula do nascimento e crescem a cada passo. É a memória do
-    // mapa que o scanner de passagens consulta — caminho que só
-    // leva aonde você já foi não é possibilidade, é volta.
-    visited: new Set([cellKeyOf(SPAWN.x, SPAWN.y)]),
   };
 }
 
@@ -256,7 +251,6 @@ function createLevel2State() {
     player: createPlayer(LEVEL2.spawn, LEVEL2.facing),
     discoveredObjects: {},
     objectsInView: [],
-    visited: new Set([cellKeyOf(LEVEL2.spawn.x, LEVEL2.spawn.y)]),
   };
 }
 
@@ -269,13 +263,6 @@ function cellAt(grid, col, row) {
 
 function cellOf(x, y) {
   return { col: Math.floor(x / CELL), row: Math.floor(y / CELL) };
-}
-
-// Chave "col,row" de uma posição do mundo — o formato das células
-// visitadas (state.visited) e das demais memórias por célula.
-function cellKeyOf(x, y) {
-  const { col, row } = cellOf(x, y);
-  return `${col},${row}`;
 }
 
 function isSolid(grid, col, row) {
@@ -629,13 +616,8 @@ export function update(state, input, dt) {
   // cava merece confirmação própria: o evento dispara UMA vez quando o
   // jogador muda para uma célula 'diggable' — andar dentro da mesma
   // célula não repete; sair e voltar dispara de novo.
-  // No mesmo passo, a célula atual entra para a MEMÓRIA do mapa
-  // (state.visited): é ela que o scanner de passagens usa para
-  // distinguir possibilidade (leva aonde você não foi) de volta
-  // (só leva aonde você já esteve).
   {
     const nowCell = cellOf(player.x, player.y);
-    state.visited.add(`${nowCell.col},${nowCell.row}`);
     if (nowCell.col !== player.cell.col || nowCell.row !== player.cell.row) {
       player.cell = nowCell;
       const entered = cellAt(grid, nowCell.col, nowCell.row);
@@ -742,38 +724,29 @@ export const PASSAGE_MIN = 2.5;
 const PASSAGE_STEP = 0.25;
 
 // Varre as 8 direções a partir da posição do jogador e devolve os
-// índices das que são PASSAGEM ANUNCIÁVEL — e "anunciável" tem dois
-// critérios, os dois da regra do designer:
-//   (1) GEOMETRIA: o raio corre pelo menos PASSAGE_MIN antes de
-//       bater numa célula sólida ou sair do mundo (sair do mundo
-//       conta como bater: isSolid trata fora da grade como parede).
-//       O alcance da varredura é o campo de visão (VIEW_RADIUS).
-//   (2) NOVIDADE: pelo menos uma célula livre amostrada ao longo do
-//       raio NÃO está em state.visited. Bip significa "apresenta-se
-//       uma rota que você ainda não pegou": direção que só atravessa
-//       células já visitadas é o caminho de volta — e voltar pelo
-//       caminho de onde você veio não é possibilidade, é retorno.
-//       Fica em silêncio.
-// Função pura: lê o estado (a memória de visitadas vem dentro dele),
-// não muda nada — quem agenda os bips é o controlador, comparando o
-// conjunto anunciável com o do passo anterior.
+// índices das que são PASSAGEM. É GEOMETRIA PURA — o modelo do
+// "vento" que alguns jogos usam para avisar que tem passagem por
+// perto, só que aqui é um bip: o raio corre pelo menos PASSAGE_MIN
+// antes de bater numa célula sólida ou sair do mundo (sair do mundo
+// conta como bater: isSolid trata fora da grade como parede). O
+// alcance da varredura é o campo de visão (VIEW_RADIUS). Já foi ou
+// não foi por ali é INDIFERENTE: passagem é passagem.
+// Função pura: lê o estado, não muda nada — quem agenda os bips é o
+// controlador, comparando o conjunto com o último anunciado.
 export function scanPassages(state) {
   const { player, grid } = state;
-  const visited = state.visited || new Set();
   const passages = [];
   for (let dir = 0; dir < 8; dir++) {
     const { x: dx, y: dy } = PASSAGE_DIRS[dir];
     let free = 0;
-    let leadsSomewhereNew = false;
     for (let t = PASSAGE_STEP; t <= VIEW_RADIUS + 1e-9; t += PASSAGE_STEP) {
       const px = player.x + dx * t;
       const py = player.y + dy * t;
       const { col, row } = cellOf(px, py);
       if (isSolid(grid, col, row)) break;
       free = t;
-      if (!visited.has(`${col},${row}`)) leadsSomewhereNew = true;
     }
-    if (free >= PASSAGE_MIN && leadsSomewhereNew) passages.push(dir);
+    if (free >= PASSAGE_MIN) passages.push(dir);
   }
   return passages;
 }
