@@ -1,0 +1,1 @@
+{"layers":[{"at":0,"gain":0.7,"kind":"creak","params":{"pitch":0.6,"seed":71},"type":"sfx"},{"at":0.38,"gain":0.5,"kind":"knock","params":{"count":1,"seed":73,"surface":"wood"},"type":"sfx"}],"max_loudness":-8,"normalize":-3,"out":"chest-open.wav","sr":44100,"tail":0.05}

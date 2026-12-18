@@ -687,3 +687,61 @@ export function update(state, input, dt) {
 
   return events;
 }
+
+// ---- Scanner de passagens: para onde dá para ir daqui? ----
+// Peça de fundação para as dungeons com paredes e obstáculos que vêm
+// depois: em vez de sondar só a frente e os lados do olhar, o scanner
+// mede as OITO direções ao redor do Buscador contra a grade REAL do
+// nível — parede comum, objeto sólido e a borda do mundo bloqueiam
+// do mesmo jeito.
+//
+// CONVENÇÃO DAS DIREÇÕES (índices 0..7): o mundo usa o eixo Y para
+// BAIXO (como na tela: norte é y menor). O índice 0 é o LESTE e os
+// índices crescem no sentido ANTI-HORÁRIO VISTO NA TELA:
+//   0 = L  ( 1,  0)    1 = NE ( √½, -√½)
+//   2 = N  ( 0, -1)    3 = NO (-√½, -√½)
+//   4 = O  (-1,  0)    5 = SO (-√½,  √½)
+//   6 = S  ( 0,  1)    7 = SE ( √½,  √½)
+// (Anti-horário na tela = anti-horário no "mapa-múndi" do mundo,
+// porque o norte fica para cima nos dois.)
+const SQRT1_2 = Math.SQRT1_2;
+export const PASSAGE_DIRS = [
+  { x: 1, y: 0 }, // 0 — leste
+  { x: SQRT1_2, y: -SQRT1_2 }, // 1 — nordeste
+  { x: 0, y: -1 }, // 2 — norte
+  { x: -SQRT1_2, y: -SQRT1_2 }, // 3 — noroeste
+  { x: -1, y: 0 }, // 4 — oeste
+  { x: -SQRT1_2, y: SQRT1_2 }, // 5 — sudoeste
+  { x: 0, y: 1 }, // 6 — sul
+  { x: SQRT1_2, y: SQRT1_2 }, // 7 — sudeste
+];
+// Distância mínima que um raio precisa correr LIVRE para a direção
+// contar como PASSAGEM (menos que isso é beco/parede na cara).
+export const PASSAGE_MIN = 2.5;
+// Passo de amostragem dos raios (unidades de mundo).
+const PASSAGE_STEP = 0.25;
+
+// Varre as 8 direções a partir da posição do jogador e devolve os
+// índices das que são PASSAGEM: o raio corre pelo menos PASSAGE_MIN
+// antes de bater numa célula sólida ou sair do mundo (sair do mundo
+// conta como bater: isSolid trata fora da grade como parede). O
+// alcance da varredura é o campo de visão (VIEW_RADIUS). Função
+// pura: lê o estado, não muda nada — quem agenda os bips é o
+// controlador, quando o conjunto de passagens muda.
+export function scanPassages(state) {
+  const { player, grid } = state;
+  const passages = [];
+  for (let dir = 0; dir < 8; dir++) {
+    const { x: dx, y: dy } = PASSAGE_DIRS[dir];
+    let free = 0;
+    for (let t = PASSAGE_STEP; t <= VIEW_RADIUS + 1e-9; t += PASSAGE_STEP) {
+      const px = player.x + dx * t;
+      const py = player.y + dy * t;
+      const { col, row } = cellOf(px, py);
+      if (isSolid(grid, col, row)) break;
+      free = t;
+    }
+    if (free >= PASSAGE_MIN) passages.push(dir);
+  }
+  return passages;
+}

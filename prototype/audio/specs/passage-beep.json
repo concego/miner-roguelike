@@ -1,0 +1,1 @@
+{"layers":[{"gain":0.4,"kind":"blip","params":{"dur":0.05,"freq":620},"type":"sfx"}],"max_loudness":-8,"normalize":-4,"out":"passage-beep.wav","sr":44100,"tail":0.02}

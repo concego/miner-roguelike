@@ -8,18 +8,18 @@
 import {
   createMineState,
   update,
+  scanPassages,
+  PASSAGE_DIRS,
   COLS,
   ROWS,
   CELL,
   WORLD_WIDTH,
-  WORLD_HEIGHT,
   PLAYER_RADIUS,
   BREAKABLE_HP,
   CONTAINER_HP,
 } from './mine-sim.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio.js';
-import { createNavAudio } from './nav-audio.js';
 
 const SIM_DT = 1 / 60; // passo fixo da simulação (segundos)
 const MAX_FRAME = 0.1; // trava picos de tempo entre quadros
@@ -38,12 +38,6 @@ let state = createMineState(level);
 let firstBreakDone = false;
 const input = createInput(window);
 const audio = createAudio();
-// Varredura de navegação com os limites do mundo da mina (32x24).
-const nav = createNavAudio((name, opts) => audio.playUi(name, opts), {
-  width: WORLD_WIDTH,
-  height: WORLD_HEIGHT,
-  radius: PLAYER_RADIUS,
-});
 
 // Áudio só pode começar após gesto do usuário: destrava na 1ª tecla/clique.
 let audioUnlocked = false;
@@ -167,7 +161,9 @@ function loadLevel(next) {
   objectBeaconPhases.clear();
   lastBumpCellKey = null;
   lastBumpAnnounceAt = 0;
-  nav.reset();
+  lastPassageCellKey = null;
+  lastPassageSetKey = null;
+  passageBeeps = [];
 }
 
 function handleEvents(events) {
@@ -421,13 +417,56 @@ function render() {
   ctx2d.stroke();
 }
 
+// ---- Scanner de passagens: bips nas direções abertas ----
+// Substitui a antiga varredura de navegação (frente/lados do olhar,
+// que bipava quando o personagem só virava): o que o jogador precisa
+// saber é ONDE estão as passagens. A simulação mede as 8 direções
+// contra a grade real (scanPassages); aqui, quando o jogador entra
+// numa célula nova e o CONJUNTO de passagens mudou, os bips varrem
+// as direções abertas — um bip por direção, em ordem HORÁRIA a
+// partir da direção mais próxima do olhar, cada um nascendo a
+// PASSAGE_BEEP_DISTANCE do jogador, na direção dele. Conjunto igual
+// ao da célula anterior: silêncio — nada de repetir a mesma sala.
+const PASSAGE_BEEP_GAP = 110; // ms entre os bips de uma varredura
+const PASSAGE_BEEP_DISTANCE = 3.0; // onde cada bip nasce, ao redor do jogador
+let lastPassageCellKey = null; // última célula onde o scanner rodou
+let lastPassageSetKey = null; // último conjunto anunciado ("0,1,2,6,7")
+let passageBeeps = []; // { at, dir } — bips agendados (performance.now)
+
+function passageScan() {
+  const { player } = state;
+  const cellKey = `${Math.floor(player.x / CELL)},${Math.floor(player.y / CELL)}`;
+  if (cellKey === lastPassageCellKey) return;
+  lastPassageCellKey = cellKey;
+  const passages = scanPassages(state);
+  const setKey = passages.join(',');
+  if (setKey === lastPassageSetKey || state.complete) return;
+  lastPassageSetKey = setKey;
+  // Direção de partida: a mais próxima do olhar (maior produto
+  // escalar com o vetor de direção). Os índices da simulação crescem
+  // no sentido ANTI-horário (visto na tela), então a distância
+  // horária de `start` até `dir` é (start - dir + 8) % 8.
+  let start = 0;
+  let bestDot = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const dot = PASSAGE_DIRS[i].x * player.facing.x + PASSAGE_DIRS[i].y * player.facing.y;
+    if (dot > bestDot) {
+      bestDot = dot;
+      start = i;
+    }
+  }
+  const ordered = [...passages].sort(
+    (a, b) => ((start - a + 8) % 8) - ((start - b + 8) % 8)
+  );
+  const now = performance.now();
+  passageBeeps = ordered.map((dir, i) => ({ at: now + i * PASSAGE_BEEP_GAP, dir }));
+}
+
 // ---- Laço principal: acumula tempo real, consome em passos fixos ----
-const NAV_SCAN_INTERVAL = 0.4; // segundos entre varreduras de navegação
 const BEACON_INTERVAL = 1.2; // segundos entre bips do farol da saída
 const OBJECT_BEACON_PERIOD = 1.8; // segundos entre bips de cada objeto em vista
 let lastTime = performance.now();
 let accumulator = 0;
-let navTimer = 0;
 let beaconTimer = 0;
 // Bips repetidos dos objetos: relógio próprio + a fase do ciclo de
 // cada objeto ("col,row" -> posição no ciclo). A fase de cada objeto
@@ -435,7 +474,6 @@ let beaconTimer = 0;
 // objetos vizinhos nunca biparem em sincronia.
 let objectBeaconClock = 0;
 const objectBeaconPhases = new Map();
-let lastFacing = { x: 0, y: -1 };
 function frame(now) {
   // Agenda o próximo quadro ANTES de qualquer trabalho: se algo no corpo
   // abaixo lançar um erro, o laço sobrevive em vez de congelar em silêncio.
@@ -520,13 +558,23 @@ function frame(now) {
     }
   }
 
-  // Varredura de navegação: a cada intervalo ou quando o olhar muda.
-  navTimer += delta;
-  const f = state.player.facing;
-  if (navTimer >= NAV_SCAN_INTERVAL || f.x !== lastFacing.x || f.y !== lastFacing.y) {
-    navTimer = 0;
-    lastFacing = { x: f.x, y: f.y };
-    if (!state.complete) nav.scan(state.player);
+  // Scanner de passagens: roda quando o jogador muda de célula e
+  // agenda os bips se o conjunto de aberturas mudou; os bips
+  // agendados disparam nos seus horários, cada um nascendo a
+  // PASSAGE_BEEP_DISTANCE do jogador NAQUELA direção (posição
+  // calculada na hora do disparo, acompanhando o jogador).
+  passageScan();
+  if (state.complete) passageBeeps = [];
+  const nowMs = performance.now();
+  while (passageBeeps.length && passageBeeps[0].at <= nowMs) {
+    const beep = passageBeeps.shift();
+    audio.passageBeep(
+      {
+        x: state.player.x + PASSAGE_DIRS[beep.dir].x * PASSAGE_BEEP_DISTANCE,
+        y: state.player.y + PASSAGE_DIRS[beep.dir].y * PASSAGE_BEEP_DISTANCE,
+      },
+      state.player
+    );
   }
 
   updateEffects(delta);

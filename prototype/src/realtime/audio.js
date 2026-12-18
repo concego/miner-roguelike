@@ -32,6 +32,9 @@ const FILES = {
   bumpWood: 'bump-wood.wav', // toque em madeira: caixa e barril (Genny: knock wood)
   bumpMetal: 'bump-metal.wav', // toque em metal: o baú (Genny: knock metal)
   bumpStone: 'bump-stone.wav', // baque de pedra abafado: parede rachada (Genny: hit + lowpass)
+  breakCrash: 'break-crash.wav', // a QUEBRA em si: madeira/pedra cedendo de vez (Genny: wood_crack grande)
+  chestOpen: 'chest-open.wav', // o baú abrindo: rangido + baque da tampa (Genny: creak + knock)
+  passageBeep: 'passage-beep.wav', // bip curto do scanner de passagens (Genny: blip 620 Hz)
 };
 
 const PAN_MAX_DISTANCE = 48; // teto do PannerNode (o dobro da arena)
@@ -68,6 +71,11 @@ export function createAudio() {
       names.forEach((name, i) => {
         if (loaded[i]) buffers[name] = loaded[i];
       });
+      // Diagnóstico: arquivo que não carregou é som que some em
+      // silêncio no jogo — deixar o rastro no console para o próximo
+      // relato de "não tocou" ser depurável em um minuto.
+      const failed = names.filter((name) => !buffers[name]);
+      if (failed.length) console.warn('[audio] buffers que falharam:', failed);
       ready = true;
     }
   }
@@ -248,19 +256,33 @@ export function createAudio() {
     blockBreak() {
       play('blockBreak', { rate: 0.9 });
     },
-    // O objeto quebrou e virou chão: dig.wav em reprodução direta.
-    // (O golpe que acerta mas não quebra usa o digTick(progresso),
+    // O objeto quebrou e virou chão: som PRÓPRIO da quebra — o
+    // estrondo de madeira/pedra cedendo de vez, gerado no Genny
+    // para este momento. (Antes era o dig.wav de novo, igual ao
+    // golpe e às batidas: a quebra não tinha identidade sonora.
+    // O golpe que acerta mas não quebra usa o digTick(progresso),
     // o mesmo sobe-o-tom da escavação: o ouvido já conhece a língua.)
     breakObject() {
-      play('swing');
+      play('breakCrash');
     },
     // Moedas recolhidas: o som de coleta que o jogo já tinha.
     collect() {
       play('collect');
     },
-    // Baú aberto com o Enter: a confirmação clássica da interface.
+    // Baú aberto com o Enter: som PRÓPRIO do baú — o rangido da
+    // tampa abrindo e o baque dela, gerado no Genny para este
+    // momento (antes era a confirmação genérica da interface).
+    // Toca como som de mundo, direto, sem a camada de UI.
     chestOpened() {
-      playUi('confirm');
+      play('chestOpen');
+    },
+    // Bip do scanner de passagens: um blip curto que nasce a 3
+    // unidades do jogador, na direção varrida (quem calcula o ponto
+    // é o controlador) — o PannerNode faz o trabalho espacial e o
+    // ouvinte ouve a abertura NA direção dela. Ganho fixo por
+    // decisão de design: o que informa é a direção, não o volume.
+    passageBeep(position, player) {
+      play('passageBeep', { gain: 0.5, position });
     },
     // Saída encontrada/concluída: bip duplo do Genny (880 → 1174 Hz),
     // confirmação clara de interface, inconfundível com o farol.

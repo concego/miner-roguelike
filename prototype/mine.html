@@ -64,10 +64,11 @@
     <li>Saída encontrada: um bip duplo (curto, o segundo mais agudo) e o anúncio “Você encontrou a saída!” — saia da célula e pise nela de novo para concluir.</li>
     <li>Farol da saída: depois de revelada, a saída emite um bip curto a cada 1,2 segundos, vindo da direção dela e mais forte conforme você se aproxima. Pode se afastar e explorar à vontade: o caminho de volta se acha pelo ouvido. (Só no nível 1: a saída do mapa 2 é visível e não tem farol.)</li>
     <li>Golpe no ar: a picareta corta o vento e nada responde — golpe dado, energia gasta, nenhum objeto atingido.</li>
-    <li>Golpe que acerta objeto: a batida sobe de tom a cada golpe conforme a parede, a caixa ou o barril vai cedendo — igual à escavação, o ouvido acompanha o dano. Quando quebra, o som da quebra e o caminho aberto confirmam.</li>
+    <li>Golpe que acerta objeto: a batida sobe de tom a cada golpe conforme a parede, a caixa ou o barril vai cedendo — igual à escavação, o ouvido acompanha o dano.</li>
+    <li>Quebra: quando o objeto cede de vez, um estrondo de madeira e pedra desabando — som próprio da quebra, diferente das batidas dos golpes. Quebrou, você sabe pelo estrondo (e pelos destroços voando na tela).</li>
     <li>Moedas: um som de coleta acompanha o anúncio “Você achou N moedas” quando um contêiner quebrado tinha moedas. Contêiner vazio não tem som de coleta nem anúncio: o silêncio é a informação.</li>
-    <li>Baú aberto: a confirmação clássica da interface e o anúncio do conteúdo — o baú se abre com o Enter, nunca com a picareta.</li>
-    <li>Parede e caminhos: uma batida grave avisa de parede na sua reta, e tiques suaves avisam quando o caminho da frente abre ou surge caminho pelos lados.</li>
+    <li>Baú aberto: o rangido da tampa abrindo e o baque dela assentando, junto do anúncio do conteúdo — o baú se abre com o Enter, nunca com a picareta.</li>
+    <li>Passagens: ao entrar numa célula nova, se as aberturas ao seu redor mudaram, o jogo varre as direções abertas com bips curtos e suaves — um bip para cada direção livre (as quatro básicas e as quatro diagonais), em ordem horária a partir da direção para onde você está olhando, cada bip nascendo na direção dele. Direção sem bip é direção fechada: parede ou objeto a menos de duas células e meia dali. Se o conjunto de aberturas for o mesmo da célula anterior, a varredura não repete: ela só fala quando o caminho muda.</li>
   </ul>
 
   <canvas id="view" width="640" height="480"
