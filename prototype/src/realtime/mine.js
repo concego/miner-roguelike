@@ -1,10 +1,12 @@
-// mine.js — Controlador da mina de treinamento em tempo real (Fatia 1).
+// mine.js — Controlador da mina de treinamento em tempo real (Fatias 1-2).
 // Liga as peças: input -> simulação da mina (passo fixo) -> desenho + áudio.
 // O desenho é só uma janela: a verdade do jogo vive na simulação
-// (mine-sim.js). É o nível 1 do tutorial: só escavar até achar a saída.
+// (mine-sim.js). Nível 1 do tutorial: escavar até achar a saída.
+// Concluir o nível 1 carrega o nível 2 (quebrar e abrir, com o
+// Armando ensinando), no mesmo motor e na mesma janela.
 
 import {
-  createState,
+  createMineState,
   update,
   COLS,
   ROWS,
@@ -28,7 +30,10 @@ const resetButton = document.getElementById('reset');
 
 const SCALE = canvas.width / WORLD_WIDTH; // mundo -> pixels
 
-let state = createState();
+let level = 1;
+let state = createMineState(level);
+// A primeira quebra do nível 2 rende uma fala do Armando — uma vez só.
+let firstBreakDone = false;
 const input = createInput(window);
 const audio = createAudio();
 // Varredura de navegação com os limites do mundo da mina (32x24).
@@ -68,7 +73,33 @@ function announce(text, urgent = false) {
   });
 }
 
+// Falas do Armando no mapa 2 (roteiro da Fatia 2, parte 3 do tutorial).
+const ARMANDO_OPENING =
+  'Armando: Mapa dois. Aqui a sorte prega as peças dela: caixa e barril guardam o que o mundo largou — quebrar é rápido, mas o que se quebra não se desquebra. E nem tudo que reluz precisa de força: baú se abre com a mão, não com a picareta.';
+const ARMANDO_FIRST_BREAK =
+  'Armando: Isso. Quebrou, abriu caminho. Só não esquece: contêiner quebrado entrega o que tem — e o que não tem, fica em silêncio.';
+
+// Troca de nível: o estado novo entra inteiro (vida e energia
+// restauradas) e as bordas de tecla recomeçam limpas.
+function loadLevel(next) {
+  level = next;
+  state = createMineState(next);
+  firstBreakDone = false;
+  digWasHeld = false;
+  swingWasHeld = false;
+  interactWasHeld = false;
+  statusWasHeld = false;
+  beaconTimer = 0;
+  nav.reset();
+}
+
 function handleEvents(events) {
+  // Um golpe gera até três eventos no mesmo passo (swing, hit-object,
+  // break-object): o SOM é um só, escolhido pelo desfecho — quebrou,
+  // o som da quebra; acertou, o digTick subindo com o dano; errou, o
+  // golpe no ar. Tocar os três duplicaria o dig.wav no mesmo instante.
+  const hitEv = events.find((e) => e.type === 'hit-object');
+  const breakEv = events.find((e) => e.type === 'break-object');
   for (const ev of events) {
     switch (ev.type) {
       case 'dig-tick':
@@ -86,9 +117,42 @@ function handleEvents(events) {
         audio.exitFound();
         announce('Você encontrou a saída!', true);
         break;
+      case 'swing':
+        // Golpe no ar: se acertou ou quebrou, quem soa é o desfecho.
+        if (!hitEv && !breakEv) audio.swing();
+        break;
+      case 'hit-object':
+        // Acertou sem quebrar: a batida sobe de tom com o dano, como
+        // na escavação — o objeto está cedendo.
+        if (!breakEv) audio.digTick(ev.progress);
+        break;
+      case 'break-object': {
+        audio.breakObject();
+        if (ev.coins > 0) audio.collect();
+        if (level === 2 && !firstBreakDone) {
+          firstBreakDone = true;
+          announce(ARMANDO_FIRST_BREAK, true);
+        }
+        // Achou, anuncia; não achou, silêncio (regra do designer).
+        if (ev.coins > 0) announce(`Você achou ${ev.coins} moedas.`);
+        break;
+      }
+      case 'chest-opened':
+        audio.chestOpened();
+        announce(`Você abriu o baú e achou ${ev.coins} moedas.`, true);
+        break;
       case 'level-complete':
         audio.exitFound();
-        announce('Nível concluído! Você achou a saída.', true);
+        if (ev.level === 2) {
+          announce('Mapa dois concluído. O tatu aprova — por enquanto.', true);
+        } else {
+          // Fim do nível 1: o anúncio de conclusão sai e o mapa 2 já
+          // entra com a fala de abertura do Armando (que o sucede no
+          // aria-live, como uma cena que continua).
+          announce('Nível concluído! Você achou a saída.', true);
+          loadLevel(2);
+          announce(ARMANDO_OPENING, true);
+        }
         break;
       case 'exhausted':
         announce('Você está exausto. Pare para recuperar o fôlego.', true);
@@ -119,6 +183,11 @@ function handleEvents(events) {
 // de novo interrompe. Segurar a tecla NÃO pode virar "cavar sem
 // parar": é a borda de subida que vale, como no status (H) abaixo.
 let digWasHeld = false;
+
+// ---- Golpe (Ctrl direito) e interagir (Enter): mesma regra ----
+// Um aperto, uma ação: a borda de subida, nunca a tecla segurada.
+let swingWasHeld = false;
+let interactWasHeld = false;
 
 // ---- Status (tecla H): anuncia na borda de subida, uma vez por aperto ----
 let statusWasHeld = false;
@@ -152,12 +221,49 @@ function render() {
       else if (cell.type === 'wall') ctx2d.fillStyle = '#6e5a44';
       else if (cell.type === 'diggable') ctx2d.fillStyle = '#a67c52';
       else if (cell.type === 'dug') ctx2d.fillStyle = '#17100a';
+      else if (cell.type === 'breakable') ctx2d.fillStyle = '#8a7358';
+      else if (cell.type === 'crate') ctx2d.fillStyle = '#9c6b30';
+      else if (cell.type === 'barrel') ctx2d.fillStyle = '#6f4a26';
+      else if (cell.type === 'chest') ctx2d.fillStyle = '#b8860b';
+      else if (cell.type === 'chest-open') ctx2d.fillStyle = '#777';
       else ctx2d.fillStyle = '#222';
       ctx2d.fillRect(px, py, size, size);
       if (cell.type === 'diggable') {
         ctx2d.strokeStyle = '#c49a6c';
         ctx2d.lineWidth = 2;
         ctx2d.strokeRect(px + 1, py + 1, size - 2, size - 2);
+      } else if (cell.type === 'breakable') {
+        // Pedra rachada: um X escuro sobre o tom mais claro.
+        ctx2d.strokeStyle = '#4c3d2a';
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath();
+        ctx2d.moveTo(px + 4, py + 4);
+        ctx2d.lineTo(px + size - 4, py + size - 4);
+        ctx2d.moveTo(px + size - 4, py + 4);
+        ctx2d.lineTo(px + 4, py + size - 4);
+        ctx2d.stroke();
+      } else if (cell.type === 'crate') {
+        ctx2d.strokeStyle = '#6e4a1f';
+        ctx2d.lineWidth = 3;
+        ctx2d.strokeRect(px + 3, py + 3, size - 6, size - 6);
+      } else if (cell.type === 'barrel') {
+        // Duas faixas horizontais, como os aros do barril.
+        ctx2d.strokeStyle = '#3f2a14';
+        ctx2d.lineWidth = 3;
+        ctx2d.beginPath();
+        ctx2d.moveTo(px + 2, py + size * 0.3);
+        ctx2d.lineTo(px + size - 2, py + size * 0.3);
+        ctx2d.moveTo(px + 2, py + size * 0.7);
+        ctx2d.lineTo(px + size - 2, py + size * 0.7);
+        ctx2d.stroke();
+      } else if (cell.type === 'chest' || cell.type === 'chest-open') {
+        // A linha da tampa, perto do topo do baú.
+        ctx2d.strokeStyle = cell.type === 'chest' ? '#7a5a06' : '#555';
+        ctx2d.lineWidth = 3;
+        ctx2d.beginPath();
+        ctx2d.moveTo(px + 2, py + size * 0.32);
+        ctx2d.lineTo(px + size - 2, py + size * 0.32);
+        ctx2d.stroke();
       }
     }
   }
@@ -197,17 +303,26 @@ function frame(now) {
   accumulator += delta;
 
   const snapshot = input.snapshot();
-  // A borda do Espaço vale para o PRIMEIRO passo deste quadro; os
-  // demais passos do mesmo quadro recebem digPressed = false.
+  // As bordas (Espaço, Ctrl direito, Enter) valem para o PRIMEIRO
+  // passo deste quadro; os demais passos do mesmo quadro recebem
+  // false — um aperto nunca vira duas ações.
   let digPressed = snapshot.dig && !digWasHeld;
   digWasHeld = snapshot.dig;
+  let swingPressed = snapshot.swing && !swingWasHeld;
+  swingWasHeld = snapshot.swing;
+  let interactPressed = snapshot.interact && !interactWasHeld;
+  interactWasHeld = snapshot.interact;
   while (accumulator >= SIM_DT) {
     const simInput = {
       moveX: snapshot.moveX,
       moveY: snapshot.moveY,
       digPressed,
+      swingPressed,
+      interactPressed,
     };
     digPressed = false;
+    swingPressed = false;
+    interactPressed = false;
     handleEvents(update(state, simInput, SIM_DT));
     accumulator -= SIM_DT;
   }
@@ -217,8 +332,9 @@ function frame(now) {
 
   // Farol da saída: depois de revelada, um bip curto nasce na posição
   // dela a cada BEACON_INTERVAL — dá para se afastar, explorar e
-  // voltar pelo ouvido. Para quando o nível conclui.
-  if (state.exit.revealed && !state.complete) {
+  // voltar pelo ouvido. Para quando o nível conclui. SÓ para saída
+  // enterrada (nível 1): a saída visível do mapa 2 não tem farol.
+  if (state.exit.revealed && state.exit.buried && !state.complete) {
     beaconTimer += delta;
     if (beaconTimer >= BEACON_INTERVAL) {
       beaconTimer = 0;
@@ -244,13 +360,10 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-// ---- Reiniciar ----
+// ---- Reiniciar: recomeça o nível ATUAL ----
 resetButton.addEventListener('click', async () => {
   await unlockOnce();
-  state = createState();
-  statusWasHeld = false;
-  digWasHeld = false;
-  beaconTimer = 0;
-  nav.reset();
-  announce('Mina reiniciada. Cave até achar a saída.', true);
+  loadLevel(level);
+  if (level === 2) announce('Mapa dois reiniciado.', true);
+  else announce('Mina reiniciada. Cave até achar a saída.', true);
 });

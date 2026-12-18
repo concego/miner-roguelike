@@ -27,6 +27,8 @@ const FILES = {
   diggableCue: 'diggable-cue.wav', // farfalhar de terra: célula escavável sob os pés
   exitFound: 'exit-found.wav', // bip duplo: saída encontrada
   exitBeacon: 'exit-beacon.wav', // bip curto do farol da saída
+  collect: 'collect.wav', // moedas recolhidas de um contêiner quebrado
+  confirm: 'ui-confirm.wav', // baú aberto com a mão (Enter)
 };
 
 const PAN_MAX_DISTANCE = 48; // teto do PannerNode (o dobro da arena)
@@ -203,6 +205,20 @@ export function createAudio() {
     // O bloco quebrou e virou caminho.
     blockBreak() {
       play('blockBreak', { rate: 0.9 });
+    },
+    // O objeto quebrou e virou chão: dig.wav em reprodução direta.
+    // (O golpe que acerta mas não quebra usa o digTick(progresso),
+    // o mesmo sobe-o-tom da escavação: o ouvido já conhece a língua.)
+    breakObject() {
+      play('swing');
+    },
+    // Moedas recolhidas: o som de coleta que o jogo já tinha.
+    collect() {
+      play('collect');
+    },
+    // Baú aberto com o Enter: a confirmação clássica da interface.
+    chestOpened() {
+      playUi('confirm');
     },
     // Saída encontrada/concluída: bip duplo do Genny (880 → 1174 Hz),
     // confirmação clara de interface, inconfundível com o farol.

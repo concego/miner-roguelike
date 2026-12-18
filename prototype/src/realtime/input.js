@@ -11,6 +11,8 @@
 // - H = status: fica reservado neste mapa; na integração com o jogo
 //   principal, o H anuncia HP e estamina e passa a anunciar também
 //   o nível (aprovado pelo Anderson em 15/12/2026).
+// - Enter = interagir (Fatia 2): a tecla universal de interação —
+//   falar, confirmar, abrir baú. Aqui ela abre o baú do mapa 2.
 const MOVE_KEYS = {
   ArrowLeft: { x: -1, y: 0 },
   KeyA: { x: -1, y: 0 },
@@ -24,12 +26,13 @@ const MOVE_KEYS = {
 const SWING_KEY = 'ControlRight';
 const DIG_KEY = 'Space';
 const STATUS_KEY = 'KeyH';
+const INTERACT_KEY = 'Enter';
 
 export function createInput(target = window) {
   const held = new Set();
 
   function onKeyDown(event) {
-    if (MOVE_KEYS[event.code] || event.code === SWING_KEY || event.code === DIG_KEY || event.code === STATUS_KEY) {
+    if (MOVE_KEYS[event.code] || event.code === SWING_KEY || event.code === DIG_KEY || event.code === STATUS_KEY || event.code === INTERACT_KEY) {
       // Evita rolar a página com setas/espaço enquanto joga.
       event.preventDefault();
       held.add(event.code);
@@ -66,6 +69,7 @@ export function createInput(target = window) {
         swing: held.has(SWING_KEY),
         dig: held.has(DIG_KEY),
         status: held.has(STATUS_KEY),
+        interact: held.has(INTERACT_KEY),
       };
     },
     destroy() {

@@ -25,9 +25,24 @@
   <ul>
     <li>W, A, S, D ou setas: mover o Buscador (movimento contínuo). Bateu na parede, o passo inteiro para — nada de deslizar pela parede.</li>
     <li>Espaço (apertar uma vez): começa a cavar o chão sob os pés, quando estiver sobre uma área escavável — a escavação continua sozinha até terminar, sem segurar a tecla. Apertar o Espaço de novo, ou andar, interrompe o processo (o que já foi cavado fica cavado: recomeçar no mesmo lugar retoma de onde parou). Um trecho comum leva cerca de 4 segundos e consome energia; cavar até a energia zerar deixa você exausto até recuperar o fôlego.</li>
+    <li>Ctrl direito (apertar uma vez): golpeia com a picareta o que estiver diretamente à frente — parede quebrável, caixa, barril. Quebrar abre caminho e entrega o conteúdo do contêiner; cada golpe custa energia. O baú NÃO quebra com golpe: ele nem sente.</li>
+    <li>Enter: interagir com o que estiver diretamente à frente — é assim que o baú se abre, com a mão.</li>
     <li>H: anuncia sua vida e sua energia.</li>
-    <li>Botão Reiniciar: recomeça a mina do início.</li>
+    <li>Botão Reiniciar: recomeça o nível atual.</li>
   </ul>
+
+  <h2>Mapa 2 — quebrar e abrir</h2>
+  <p>
+    Concluindo o nível 1, o Armando leva você ao mapa 2: salas e
+    corredores com paredes, obstáculos e contêineres. Uma parede
+    quebrável guarda um atalho (quebrar é rápido; rodear, o caminho
+    longo), caixas e barris são contêineres que se abrem quebrando —
+    achou moedas, o jogo anuncia; não achou, silêncio — e um baú num
+    recanto só abre com o Enter. A saída do mapa 2 é visível desde o
+    começo, no fim da sala leste: sem farol dessa vez, ela não está
+    enterrada. Tem até uma área escavável, para a aula do nível 1 não
+    ficar órfã.
+  </p>
 
   <h2>Objetivo</h2>
   <p>
@@ -45,12 +60,16 @@
     <li>Escavação: com a escavação em andamento sobre a terra, cada batida da picareta soa mais aguda conforme o chão vai cedendo — o tom sobe, o buraco está quase aberto. Se os sons param sem o anúncio de buraco aberto, a escavação foi interrompida (Espaço de novo ou tentativa de andar).</li>
     <li>Buraco aberto: um som de tesouro marca o trecho cavado, e o jogo anuncia “Buraco aberto”.</li>
     <li>Saída encontrada: um bip duplo (curto, o segundo mais agudo) e o anúncio “Você encontrou a saída!” — saia da célula e pise nela de novo para concluir.</li>
-    <li>Farol da saída: depois de revelada, a saída emite um bip curto a cada 1,2 segundos, vindo da direção dela e mais forte conforme você se aproxima. Pode se afastar e explorar à vontade: o caminho de volta se acha pelo ouvido.</li>
+    <li>Farol da saída: depois de revelada, a saída emite um bip curto a cada 1,2 segundos, vindo da direção dela e mais forte conforme você se aproxima. Pode se afastar e explorar à vontade: o caminho de volta se acha pelo ouvido. (Só no nível 1: a saída do mapa 2 é visível e não tem farol.)</li>
+    <li>Golpe no ar: a picareta corta o vento e nada responde — golpe dado, energia gasta, nenhum objeto atingido.</li>
+    <li>Golpe que acerta objeto: a batida sobe de tom a cada golpe conforme a parede, a caixa ou o barril vai cedendo — igual à escavação, o ouvido acompanha o dano. Quando quebra, o som da quebra e o caminho aberto confirmam.</li>
+    <li>Moedas: um som de coleta acompanha o anúncio “Você achou N moedas” quando um contêiner quebrado tinha moedas. Contêiner vazio não tem som de coleta nem anúncio: o silêncio é a informação.</li>
+    <li>Baú aberto: a confirmação clássica da interface e o anúncio do conteúdo — o baú se abre com o Enter, nunca com a picareta.</li>
     <li>Parede e caminhos: uma batida grave avisa de parede na sua reta, e tiques suaves avisam quando o caminho da frente abre ou surge caminho pelos lados.</li>
   </ul>
 
   <canvas id="view" width="640" height="480"
-    aria-label="Vista visual da mina: paredes em marrom-acinzentado, chão aberto escuro, áreas escaváveis em marrom-claro terroso com borda destacada, buracos cavados bem escuros, a saída em verde quando revelada, e o Buscador é o círculo azul."></canvas>
+    aria-label="Vista visual da mina: paredes em marrom-acinzentado, chão aberto escuro, áreas escaváveis em marrom-claro terroso com borda destacada, buracos cavados bem escuros, a saída em verde quando revelada, e o Buscador é o círculo azul. No mapa 2: parede quebrável em pedra clara rachada com um X, caixa em marrom quente com borda, barril em marrom escuro com duas faixas, baú dourado com a linha da tampa e baú aberto em cinza."></canvas>
 
   <p id="announcer" role="status" aria-live="polite"></p>
 
