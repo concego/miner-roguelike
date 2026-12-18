@@ -73,6 +73,23 @@ function announce(text, urgent = false) {
   });
 }
 
+// Nomes falados dos objetos do mapa 2: a descoberta (near-object) e
+// a batida anunciam o objeto por este nome, curto — é ponto final,
+// não descrição. O baú aberto continua sendo "Baú.".
+const OBJECT_NAMES = {
+  crate: 'Caixa.',
+  barrel: 'Barril.',
+  chest: 'Baú.',
+  'chest-open': 'Baú.',
+  breakable: 'Parede rachada.',
+};
+// Freio do anúncio de batida: bater dez vezes na mesma caixa não vira
+// dez "Caixa." — o nome se repete só ao trocar de célula OU depois
+// de 2,5s desde o último anúncio de batida.
+const BUMP_ANNOUNCE_INTERVAL = 2500; // ms
+let lastBumpCellKey = null;
+let lastBumpAnnounceAt = 0;
+
 // Falas do Armando no mapa 2 (roteiro da Fatia 2, parte 3 do tutorial).
 const ARMANDO_OPENING =
   'Armando: Mapa dois. Aqui a sorte prega as peças dela: caixa e barril guardam o que o mundo largou — quebrar é rápido, mas o que se quebra não se desquebra. E nem tudo que reluz precisa de força: baú se abre com a mão, não com a picareta.';
@@ -90,6 +107,8 @@ function loadLevel(next) {
   interactWasHeld = false;
   statusWasHeld = false;
   beaconTimer = 0;
+  lastBumpCellKey = null;
+  lastBumpAnnounceAt = 0;
   nav.reset();
 }
 
@@ -171,9 +190,34 @@ function handleEvents(events) {
         // Confirmação da célula: este chão cava (uma vez por entrada).
         audio.diggableCue();
         break;
-      case 'wall-bump':
-        audio.wallBump();
+      case 'near-object':
+        // Aproximou de um objeto: o toque suave do material avisa
+        // que tem algo ali; na PRIMEIRA vez com aquele objeto, o
+        // nome dele é anunciado — depois disso, o som basta.
+        audio.objectCue(ev.kind);
+        if (ev.firstTime && OBJECT_NAMES[ev.kind]) announce(OBJECT_NAMES[ev.kind]);
         break;
+      case 'wall-bump': {
+        // Bater em objeto soa pelo MATERIAL dele (madeira, metal,
+        // pedra rachada), não pela batida genérica da parede — e o
+        // nome do objeto é anunciado com o freio de repetição.
+        // Parede comum ('wall') fica com a batida surda de sempre.
+        const kind = ev.cellType || 'wall';
+        if (kind === 'crate' || kind === 'barrel') audio.bumpWood();
+        else if (kind === 'chest' || kind === 'chest-open') audio.bumpMetal();
+        else if (kind === 'breakable') audio.bumpStone();
+        else audio.wallBump();
+        if (OBJECT_NAMES[kind]) {
+          const key = `${ev.col},${ev.row}`;
+          const now = performance.now();
+          if (key !== lastBumpCellKey || now - lastBumpAnnounceAt >= BUMP_ANNOUNCE_INTERVAL) {
+            lastBumpCellKey = key;
+            lastBumpAnnounceAt = now;
+            announce(OBJECT_NAMES[kind]);
+          }
+        }
+        break;
+      }
     }
   }
 }

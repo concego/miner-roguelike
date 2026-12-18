@@ -29,6 +29,9 @@ const FILES = {
   exitBeacon: 'exit-beacon.wav', // bip curto do farol da saída
   collect: 'collect.wav', // moedas recolhidas de um contêiner quebrado
   confirm: 'ui-confirm.wav', // baú aberto com a mão (Enter)
+  bumpWood: 'bump-wood.wav', // toque em madeira: caixa e barril (Genny: knock wood)
+  bumpMetal: 'bump-metal.wav', // toque em metal: o baú (Genny: knock metal)
+  bumpStone: 'bump-stone.wav', // baque de pedra abafado: parede rachada (Genny: hit + lowpass)
 };
 
 const PAN_MAX_DISTANCE = 48; // teto do PannerNode (o dobro da arena)
@@ -186,6 +189,27 @@ export function createAudio() {
     // Batida surda ao encostar na parede.
     wallBump() {
       play('wallKnock', { rate: 0.5, gain: 0.6 });
+    },
+    // Toques de MATERIAL: bater num objeto não soa como bater na
+    // parede — cada material tem o seu arquivo, gerado no Genny para
+    // isso. São eles que dizem, sem palavra nenhuma, se o que barrou
+    // o passo foi caixa, baú ou pedra rachada.
+    bumpWood() {
+      play('bumpWood');
+    },
+    bumpMetal() {
+      play('bumpMetal');
+    },
+    bumpStone() {
+      play('bumpStone');
+    },
+    // Aviso de proximidade: o MESMO toque do material, baixinho —
+    // "tem algo de madeira/metal/pedra aqui do lado". Quem anuncia o
+    // nome na primeira vez é o controlador; o som só marca presença.
+    objectCue(kind) {
+      if (kind === 'crate' || kind === 'barrel') play('bumpWood', { gain: 0.3 });
+      else if (kind === 'chest' || kind === 'chest-open') play('bumpMetal', { gain: 0.3 });
+      else if (kind === 'breakable') play('bumpStone', { gain: 0.3 });
     },
     // Aviso de que o inimigo entrou no alcance da picareta, na posição dele.
     rangeCue(enemy) {

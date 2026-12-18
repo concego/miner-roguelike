@@ -57,6 +57,12 @@ export const CONTAINER_HP = 10; // caixa e barril: 1 golpe
 const SOLID_TYPES = new Set(['wall', 'breakable', 'crate', 'barrel', 'chest', 'chest-open']);
 // Tipos que o golpe da picareta danifica (o baú está fora de propósito):
 const BREAKABLE_TYPES = new Set(['breakable', 'crate', 'barrel']);
+// Tipos INTERATIVOS que se anunciam por proximidade (evento
+// 'near-object'): ficar ao lado de um deles merece um toque do
+// material e, na primeira vez, o nome. Baú ABERTO está fora — já foi
+// descoberto e esvaziado; parede comum também — ela se anuncia pela
+// batida, como sempre.
+const INTERACTIVE_TYPES = new Set(['breakable', 'crate', 'barrel', 'chest']);
 
 const DIGGABLE_PATCHES = [
   // Manchas de terra escavável (col, row), em quatro cantos do nível.
@@ -167,6 +173,12 @@ export function createMineState(level = 1) {
     grid,
     exit: { col: EXIT_CELL.col, row: EXIT_CELL.row, revealed: false, armed: false, buried: true },
     player: createPlayer(SPAWN, { x: 0, y: -1 }), // nasce olhando para o norte
+    // Proximidade de objetos (Fatia 2): vizinhança interativa do passo
+    // anterior e o que já foi descoberto nesta corrida do nível —
+    // mapas de chaves "col,row" (o conjunto descoberto usa
+    // "nível:col,row" para nunca vazar entre níveis).
+    nearObjects: {},
+    discoveredObjects: {},
   };
 }
 
@@ -213,6 +225,8 @@ function createLevel2State() {
     // buried = false: o farol sonoro é só para saída enterrada/revelada.
     exit: { col: LEVEL2.exit.col, row: LEVEL2.exit.row, revealed: true, armed: true, buried: false },
     player: createPlayer(LEVEL2.spawn, LEVEL2.facing),
+    nearObjects: {},
+    discoveredObjects: {},
   };
 }
 
@@ -258,6 +272,34 @@ function circleHitsSolid(grid, x, y, radius) {
     }
   }
   return false;
+}
+
+// Qual célula sólida barra o círculo nesta posição? Devolve
+// { type, col, row } da célula sólida MAIS PERTO que o círculo
+// encostaria — é ela que dá nome e material à batida (madeira da
+// caixa não soa como a pedra da parede). Fora da grade, a célula é
+// nula e o tipo é 'wall': o mundo acaba em parede.
+function blockingCell(grid, x, y, radius) {
+  const minCol = Math.floor((x - radius) / CELL);
+  const maxCol = Math.floor((x + radius) / CELL);
+  const minRow = Math.floor((y - radius) / CELL);
+  const maxRow = Math.floor((y + radius) / CELL);
+  let best = null;
+  let bestDist = Infinity;
+  for (let row = minRow; row <= maxRow; row++) {
+    for (let col = minCol; col <= maxCol; col++) {
+      if (!isSolid(grid, col, row)) continue;
+      const nearX = Math.max(col * CELL, Math.min(x, col * CELL + CELL));
+      const nearY = Math.max(row * CELL, Math.min(y, row * CELL + CELL));
+      const d = Math.hypot(x - nearX, y - nearY);
+      if (d < radius && d < bestDist) {
+        bestDist = d;
+        const cell = cellAt(grid, col, row);
+        best = { type: cell ? cell.type : 'wall', col, row };
+      }
+    }
+  }
+  return best || { type: 'wall', col: -1, row: -1 };
 }
 
 // O terreno sob os pés, para o som do passo, em três valores:
@@ -451,7 +493,14 @@ export function update(state, input, dt) {
       if (outOfWorld || circleHitsSolid(grid, destX, destY, PLAYER_RADIUS)) {
         if (player.bumpTimer <= 0) {
           player.bumpTimer = WALL_BUMP_COOLDOWN;
-          events.push({ type: 'wall-bump' });
+          // A batida diz EM QUÊ bateu: o tipo da célula que barrou o
+          // passo (e onde ela está) — o controlador escolhe o som do
+          // material e, para objetos, anuncia o nome. Sair do mundo
+          // conta como parede, como sempre.
+          const blocked = outOfWorld
+            ? { type: 'wall', col: -1, row: -1 }
+            : blockingCell(grid, destX, destY, PLAYER_RADIUS);
+          events.push({ type: 'wall-bump', cellType: blocked.type, col: blocked.col, row: blocked.row });
         }
       } else {
         const moved = Math.hypot(destX - player.x, destY - player.y);
@@ -491,6 +540,37 @@ export function update(state, input, dt) {
       player.exhausted = false;
       events.push({ type: 'recovered' });
     }
+  }
+
+  // --- Proximidade de objeto interativo: um aviso por aproximação ---
+  // A mesma língua da célula escavável (que se confirma ao entrar),
+  // agora para os objetos do mapa 2: ficar AO LADO (vizinhança de 4)
+  // de caixa, barril, baú fechado ou parede rachada dispara
+  // 'near-object' — mas só quando aquele objeto ENTRA na vizinhança;
+  // continuar ao lado dele não repete. Sair de perto e voltar dispara
+  // de novo, com firstTime false: o nome só se anuncia na descoberta.
+  {
+    const { col, row } = cellOf(player.x, player.y);
+    const around = [
+      { col: col + 1, row },
+      { col: col - 1, row },
+      { col, row: row + 1 },
+      { col, row: row - 1 },
+    ];
+    const nowNear = {};
+    for (const pos of around) {
+      const cell = cellAt(grid, pos.col, pos.row);
+      if (!cell || !INTERACTIVE_TYPES.has(cell.type)) continue;
+      const key = `${pos.col},${pos.row}`;
+      nowNear[key] = true;
+      if (!state.nearObjects[key]) {
+        const dKey = `${state.level}:${key}`;
+        const firstTime = !state.discoveredObjects[dKey];
+        state.discoveredObjects[dKey] = true;
+        events.push({ type: 'near-object', kind: cell.type, col: pos.col, row: pos.row, firstTime });
+      }
+    }
+    state.nearObjects = nowNear;
   }
 
   // --- Saída: revelada ao cavar; conclui ao SAIR dela e pisar de novo ---
