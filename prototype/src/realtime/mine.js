@@ -163,6 +163,8 @@ function loadLevel(next) {
   interactWasHeld = false;
   statusWasHeld = false;
   beaconTimer = 0;
+  objectBeaconClock = 0;
+  objectBeaconPhases.clear();
   lastBumpCellKey = null;
   lastBumpAnnounceAt = 0;
   nav.reset();
@@ -253,9 +255,10 @@ function handleEvents(events) {
         audio.diggableCue();
         break;
       case 'near-object':
-        // Aproximou de um objeto: o toque suave do material avisa
-        // que tem algo ali; na PRIMEIRA vez com aquele objeto, o
-        // nome dele é anunciado — depois disso, o som basta.
+        // O objeto entrou no CAMPO DE VISÃO: o toque suave do
+        // material avisa que tem algo ali e, sendo a primeira vez
+        // com aquele objeto, o nome dele é anunciado. Depois disso,
+        // quem o mantém presente é o bip repetido dele (no laço).
         audio.objectCue(ev.kind);
         if (ev.firstTime && OBJECT_NAMES[ev.kind]) announce(OBJECT_NAMES[ev.kind]);
         break;
@@ -421,10 +424,17 @@ function render() {
 // ---- Laço principal: acumula tempo real, consome em passos fixos ----
 const NAV_SCAN_INTERVAL = 0.4; // segundos entre varreduras de navegação
 const BEACON_INTERVAL = 1.2; // segundos entre bips do farol da saída
+const OBJECT_BEACON_PERIOD = 1.8; // segundos entre bips de cada objeto em vista
 let lastTime = performance.now();
 let accumulator = 0;
 let navTimer = 0;
 let beaconTimer = 0;
+// Bips repetidos dos objetos: relógio próprio + a fase do ciclo de
+// cada objeto ("col,row" -> posição no ciclo). A fase de cada objeto
+// é deslocada deterministicamente pela célula dele, para dois
+// objetos vizinhos nunca biparem em sincronia.
+let objectBeaconClock = 0;
+const objectBeaconPhases = new Map();
 let lastFacing = { x: 0, y: -1 };
 function frame(now) {
   // Agenda o próximo quadro ANTES de qualquer trabalho: se algo no corpo
@@ -479,6 +489,35 @@ function frame(now) {
     }
   } else {
     beaconTimer = 0;
+  }
+
+  // Bips repetidos dos objetos em vista (o modelo do mod de PoE2):
+  // enquanto um objeto interativo está no campo de visão, ele
+  // reemite o toque do material dele a cada OBJECT_BEACON_PERIOD —
+  // dá para ir até ele ou desviar, pelo ouvido. Cada objeto tem o
+  // seu ciclo, deslocado pela célula ((col*7 + row*13) % 1800 ms):
+  // quando a fase do ciclo dele vira (wrap), o bip sai. O bip de
+  // DESCOBERTA (near-object) já cobriu a entrada em vista, então a
+  // primeira volta do ciclo não dispara nada. Objeto que sai da
+  // vista (ou quebra/abre) some da lista da simulação e o ciclo
+  // dele é esquecido aqui.
+  if (!state.complete) {
+    objectBeaconClock += delta;
+    const seen = new Set();
+    for (const obj of state.objectsInView) {
+      const key = `${obj.col},${obj.row}`;
+      seen.add(key);
+      const offset = ((obj.col * 7 + obj.row * 13) % 1800) / 1000;
+      const cycle = (objectBeaconClock + offset) % OBJECT_BEACON_PERIOD;
+      const last = objectBeaconPhases.get(key);
+      if (last !== undefined && cycle < last) {
+        audio.objectBeacon(obj.kind, { x: obj.x, y: obj.y }, state.player);
+      }
+      objectBeaconPhases.set(key, cycle);
+    }
+    for (const key of [...objectBeaconPhases.keys()]) {
+      if (!seen.has(key)) objectBeaconPhases.delete(key);
+    }
   }
 
   // Varredura de navegação: a cada intervalo ou quando o olhar muda.

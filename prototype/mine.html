@@ -25,8 +25,8 @@
   <ul>
     <li>W, A, S, D ou setas: mover o Buscador (movimento contínuo). Bateu na parede, o passo inteiro para — nada de deslizar pela parede.</li>
     <li>Espaço (apertar uma vez): começa a cavar o chão sob os pés, quando estiver sobre uma área escavável — a escavação continua sozinha até terminar, sem segurar a tecla. Apertar o Espaço de novo, ou andar, interrompe o processo (o que já foi cavado fica cavado: recomeçar no mesmo lugar retoma de onde parou). Um trecho comum leva cerca de 4 segundos e consome energia; cavar até a energia zerar deixa você exausto até recuperar o fôlego.</li>
-    <li>Ctrl direito (apertar uma vez): golpeia com a picareta o que estiver diretamente à frente — parede quebrável, caixa, barril. Quebrar abre caminho e entrega o conteúdo do contêiner; cada golpe custa energia. O baú NÃO quebra com golpe: ele nem sente.</li>
-    <li>Enter: interagir com o que estiver diretamente à frente — é assim que o baú se abre, com a mão.</li>
+    <li>Ctrl direito (apertar uma vez): golpeia com a picareta. O golpe procura o alvo sozinho: o objeto quebrável mais próximo ao seu alcance (parede quebrável, caixa, barril) leva a pancada — não precisa estar na mira exata nem olhando para ele. Quebrar abre caminho e entrega o conteúdo do contêiner; cada golpe custa energia. O baú NÃO quebra com golpe: ele nem sente.</li>
+    <li>Enter: interagir. O baú é grande: estando perto dele (a até uma célula e meia, de qualquer lado), o Enter o abre, com a mão.</li>
     <li>H: anuncia sua vida e sua energia.</li>
     <li>Botão Reiniciar: recomeça o nível atual.</li>
   </ul>
@@ -58,7 +58,7 @@
     <li>Farfalhar de terra: ao pisar numa célula escavável, um farfalhar curto de terra — textura, não é um bip — confirma “este chão cava”, uma vez por entrada na célula. Cavar é só no chão sob os seus pés: as células em volta não respondem, e é esse som que marca a célula certa.</li>
     <li>Batida surda: você bateu numa parede comum e o passo foi cancelado.</li>
     <li>Toques de material: bater num OBJETO não soa como bater na parede — cada material tem o seu toque. Madeira é caixa ou barril; metal é o baú; um baque de pedra abafado é a parede rachada. Ao bater, o jogo também anuncia o nome do objeto (com um freio: bater sem parar na mesma célula não vira repetição do nome).</li>
-    <li>Aproximação de objeto: ao ficar ao lado de uma caixa, barril, baú ou parede rachada, um toque suave do material dele avisa que há algo ali. Na primeira vez que você encontra aquele objeto, o jogo anuncia o nome dele; nas outras aproximações, só o toque.</li>
+    <li>Objetos no campo de visão: tudo que é interativo — caixa, barril, baú, parede rachada — se anuncia ao entrar no campo de visão do Buscador, de longe: um toque suave do material dele e, na primeira vez que você encontra aquele objeto, o anúncio do nome dele. E ele NÃO some depois do aviso: enquanto estiver no seu campo de visão, o objeto repete o toque do material dele a cada poucos segundos, vindo da direção onde ele está e mais forte conforme você se aproxima — dá para ir até ele ou desviar dele pelo ouvido, como nos avisos do mod de Path of Exile 2. Objeto quebrado ou baú aberto para de emitir: ele não é mais interativo.</li>
     <li>Escavação: com a escavação em andamento sobre a terra, cada batida da picareta soa mais aguda conforme o chão vai cedendo — o tom sobe, o buraco está quase aberto. Se os sons param sem o anúncio de buraco aberto, a escavação foi interrompida (Espaço de novo ou tentativa de andar).</li>
     <li>Buraco aberto: um som de tesouro marca o trecho cavado, e o jogo anuncia “Buraco aberto”.</li>
     <li>Saída encontrada: um bip duplo (curto, o segundo mais agudo) e o anúncio “Você encontrou a saída!” — saia da célula e pise nela de novo para concluir.</li>

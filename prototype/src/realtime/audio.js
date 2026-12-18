@@ -211,6 +211,24 @@ export function createAudio() {
       else if (kind === 'chest' || kind === 'chest-open') play('bumpMetal', { gain: 0.3 });
       else if (kind === 'breakable') play('bumpStone', { gain: 0.3 });
     },
+    // Bip repetido dos objetos em vista: enquanto um objeto
+    // interativo está dentro do campo de visão (VIEW_RADIUS = 6.0 em
+    // mine-sim.js), ele reemite o toque do PRÓPRIO material de tempos
+    // em tempos, espacializado na posição dele — o jogador ouve de
+    // onde vem e pode ir até o objeto ou desviar dele, como no mod
+    // de PoE2. Mais baixo que o toque de descoberta (objectCue) e com
+    // o ganho caindo pela distância dentro do campo de visão: 0.45
+    // encostado, 0.08 na borda das 6 unidades — por cima da
+    // atenuação do próprio panner. Quem agenda as repetições é o
+    // controlador; aqui só nasce o som, uma vez por chamada.
+    objectBeacon(kind, position, player) {
+      const dist = Math.hypot(position.x - player.x, position.y - player.y);
+      const t = Math.min(1, dist / 6.0);
+      const gain = Math.max(0.08, 0.45 + (0.08 - 0.45) * t);
+      if (kind === 'crate' || kind === 'barrel') play('bumpWood', { gain, position });
+      else if (kind === 'chest' || kind === 'chest-open') play('bumpMetal', { gain, position });
+      else if (kind === 'breakable') play('bumpStone', { gain, position });
+    },
     // Aviso de que o inimigo entrou no alcance da picareta, na posição dele.
     rangeCue(enemy) {
       play('rangeCue', { position: enemy });

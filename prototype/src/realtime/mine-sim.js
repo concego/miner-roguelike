@@ -58,20 +58,30 @@ const SOLID_TYPES = new Set(['wall', 'breakable', 'crate', 'barrel', 'chest', 'c
 // Tipos que o golpe da picareta danifica (o baú está fora de propósito):
 const BREAKABLE_TYPES = new Set(['breakable', 'crate', 'barrel']);
 // Tipos INTERATIVOS que se anunciam por proximidade (evento
-// 'near-object'): chegar PERTO de um deles (dentro do raio de
-// descoberta) merece um toque do material e, na primeira vez, o
-// nome. Baú ABERTO está fora — já foi descoberto e esvaziado;
-// parede comum também — ela se anuncia pela batida, como sempre.
+// 'near-object'): entrar no CAMPO DE VISÃO do Buscador com um deles
+// merece um toque do material e, na primeira vez, o nome. Baú
+// ABERTO está fora — já foi descoberto e esvaziado; parede comum
+// também — ela se anuncia pela batida, como sempre.
 const INTERACTIVE_TYPES = new Set(['breakable', 'crate', 'barrel', 'chest']);
 // Tipos que disparam 'object-touch' ao encostar: os interativos e
 // também o baú já aberto (continua sendo um objeto no caminho).
 const TOUCH_TYPES = new Set([...INTERACTIVE_TYPES, 'chest-open']);
-// Descoberta por proximidade: distância do centro do jogador ao
-// centro da célula do objeto (unidades de mundo).
-export const DISCOVERY_RADIUS = 3.0;
+// Campo de visão do Buscador: distância do centro do jogador ao
+// centro da célula do objeto (unidades de mundo). É o modelo do mod
+// de PoE2 que o designer aprovou: tudo que é interativo se anuncia
+// na BORDA do campo de visão — o jogador pode ir até o objeto ou
+// desviar dele, sabendo que ele está lá. Dentro desse raio, a
+// simulação também mantém state.objectsInView (a lista viva dos
+// objetos visíveis), que o controlador usa para os bips repetidos.
+export const VIEW_RADIUS = 6.0;
 // Alcance do Enter para o baú: baú é GRANDE — estando a até esta
 // distância do centro dele, o Enter abre, de qualquer direção.
 export const CHEST_REACH = 1.9;
+// Alcance do golpe contra OBJETOS: a picareta procura o objeto
+// quebrável mais próximo dentro deste raio — nada de exigir a
+// célula exata na mira para quebrar uma caixa (o baú continua fora:
+// baú não quebra, e golpe nele é golpe no vazio).
+export const OBJECT_REACH = 1.9;
 
 const DIGGABLE_PATCHES = [
   // Manchas de terra escavável (col, row), em quatro cantos do nível.
@@ -187,6 +197,10 @@ export function createMineState(level = 1) {
     // corrida do nível — chaves "nível:col,row", para nunca vazar
     // entre níveis.
     discoveredObjects: {},
+    // Objetos interativos dentro do campo de visão NESTE passo:
+    // [{ kind, col, row, x, y }] — recalculado a cada update(); o
+    // controlador o lê para os bips repetidos de proximidade.
+    objectsInView: [],
   };
 }
 
@@ -234,6 +248,7 @@ function createLevel2State() {
     exit: { col: LEVEL2.exit.col, row: LEVEL2.exit.row, revealed: true, armed: true, buried: false },
     player: createPlayer(LEVEL2.spawn, LEVEL2.facing),
     discoveredObjects: {},
+    objectsInView: [],
   };
 }
 
@@ -251,16 +266,6 @@ function cellOf(x, y) {
 function isSolid(grid, col, row) {
   const cell = cellAt(grid, col, row);
   return !cell || SOLID_TYPES.has(cell.type); // fora da grade conta como parede
-}
-
-// A célula diretamente à frente do jogador: o ponto a (raio + 0,6) na
-// direção do olhar — o mesmo alcance da mira de escavação original.
-// É nela que o golpe acerta e com ela que o Enter interage.
-function cellAhead(grid, player) {
-  const px = player.x + player.facing.x * (PLAYER_RADIUS + 0.6);
-  const py = player.y + player.facing.y * (PLAYER_RADIUS + 0.6);
-  const { col, row } = cellOf(px, py);
-  return { col, row, cell: cellAt(grid, col, row) };
 }
 
 // O círculo do jogador encosta numa célula de parede?
@@ -415,24 +420,44 @@ export function update(state, input, dt) {
   }
 
   // --- Golpe da picareta (Ctrl direito): QUEBRAR, o verbo rápido ---
-  // Um aperto, um golpe na célula diretamente à frente. Acertar
-  // parede quebrável, caixa ou barril tira SWING_DAMAGE do HP do
-  // objeto; zerar o HP destrói a célula e ela vira chão aberto, com
-  // o conteúdo (se houver) recolhido na hora. O BAÚ NÃO QUEBRA:
-  // golpe nele é golpe no vazio, de propósito — baú se abre com a
-  // mão (Enter, abaixo). Golpe no vazio também custa energia: a
-  // picareta pesa de todo jeito. Intervalo entre golpes e exaustão
-  // seguem as mesmas regras da escavação (zerou, só volta aos 30).
-  // Com uma escavação em andamento o golpe nem sai: quem está
-  // cavando não está golpeando.
+  // Um aperto, um golpe — e o golpe PROCURA o alvo: o objeto
+  // quebrável MAIS PRÓXIMO dentro de OBJECT_REACH leva a pancada,
+  // esteja o Buscador olhando para ele ou não. (A mira exata de
+  // célula punia quem joga pelo ouvido: encostou na caixa, tentou
+  // bater e errava porque já tinha passado dela.) Acertar parede
+  // quebrável, caixa ou barril tira SWING_DAMAGE do HP do objeto;
+  // zerar o HP destrói a célula e ela vira chão aberto, com o
+  // conteúdo (se houver) recolhido na hora. O BAÚ NÃO QUEBRA e nem
+  // entra na procura: golpe perto dele, sem outro objeto no alcance,
+  // é golpe no vazio — baú se abre com a mão (Enter, abaixo). Golpe
+  // no vazio também custa energia: a picareta pesa de todo jeito.
+  // Intervalo entre golpes e exaustão seguem as mesmas regras da
+  // escavação (zerou, só volta aos 30). Com uma escavação em
+  // andamento o golpe nem sai: quem está cavando não está golpeando.
   if (input.swingPressed && !player.digging) {
     if (player.swingTimer <= 0 && !player.exhausted && player.energy > 0) {
       player.swingTimer = SWING_COOLDOWN;
       player.energy = Math.max(0, player.energy - SWING_COST);
       player.sinceSpend = 0;
       events.push({ type: 'swing' });
-      const { col, row, cell } = cellAhead(grid, player);
-      if (cell && BREAKABLE_TYPES.has(cell.type)) {
+      // Procura do alvo: o quebrável de centro mais próximo dentro
+      // do alcance. Empate impossível de importar aqui: o primeiro
+      // mais próximo na varredura fica.
+      let target = null;
+      let targetDist = Infinity;
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const cell = grid[row][col];
+          if (!BREAKABLE_TYPES.has(cell.type)) continue;
+          const d = Math.hypot(player.x - (col + 0.5) * CELL, player.y - (row + 0.5) * CELL);
+          if (d <= OBJECT_REACH && d < targetDist) {
+            targetDist = d;
+            target = { col, row, cell };
+          }
+        }
+      }
+      if (target) {
+        const { col, row, cell } = target;
         const kind = cell.type;
         const maxHp = kind === 'breakable' ? BREAKABLE_HP : CONTAINER_HP;
         cell.hp -= SWING_DAMAGE;
@@ -463,8 +488,7 @@ export function update(state, input, dt) {
   // para abri-lo. Estando a até CHEST_REACH do centro de um baú
   // fechado — de frente, de lado ou na diagonal — o Enter abre o
   // mais próximo, uma vez só, e o conteúdo é recolhido. Baú aberto
-  // ou longe demais: nada acontece (nem som, nem custo). O GOLPE,
-  // esse sim, continua exigindo a mira (é combate, não interação).
+  // ou longe demais: nada acontece (nem som, nem custo).
   if (input.interactPressed) {
     let best = null;
     let bestDist = Infinity;
@@ -610,28 +634,41 @@ export function update(state, input, dt) {
     }
   }
 
-  // --- Descoberta por proximidade: chegou PERTO, o objeto se anuncia ---
-  // O aviso dispara na APROXIMAÇÃO, não no contato: quando o centro
-  // do jogador entra a DISCOVERY_RADIUS do centro de uma célula
+  // --- Campo de visão: o que é interativo se anuncia de LONGE ---
+  // O modelo é o do mod de PoE2 do designer: tudo que é interativo
+  // emite aviso para o jogador poder ir até ele OU desviar. Quando o
+  // centro do jogador entra a VIEW_RADIUS do centro de uma célula
   // interativa ainda não descoberta (caixa, barril, baú fechado,
   // parede rachada), 'near-object' dispara com firstTime true — o
   // controlador toca o material e anuncia o nome. Objeto já
-  // descoberto NÃO dispara de novo ao reaproximar: a identidade dele
-  // se reobtém encostando ('object-touch') ou batendo ('wall-bump').
+  // descoberto NÃO dispara 'near-object' de novo ao reaproximar: a
+  // identidade dele se reobtém encostando ('object-touch'), batendo
+  // ('wall-bump') ou ouvindo o bip repetido dele (abaixo).
+  // A MESMA varredura mantém state.objectsInView: a lista viva de
+  // TODOS os interativos dentro do campo de visão neste passo
+  // (descobertos ou não), com a posição do centro da célula — é ela
+  // que alimenta os bips repetidos de proximidade no controlador.
+  // Objeto destruído ou baú aberto muda de tipo e sai da lista
+  // sozinho no passo seguinte.
   {
+    const inView = [];
     for (let row = 0; row < ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
         const cell = grid[row][col];
         if (!INTERACTIVE_TYPES.has(cell.type)) continue;
+        const cx = (col + 0.5) * CELL;
+        const cy = (row + 0.5) * CELL;
+        const d = Math.hypot(player.x - cx, player.y - cy);
+        if (d > VIEW_RADIUS) continue;
+        inView.push({ kind: cell.type, col, row, x: cx, y: cy });
         const dKey = `${state.level}:${col},${row}`;
-        if (state.discoveredObjects[dKey]) continue;
-        const d = Math.hypot(player.x - (col + 0.5) * CELL, player.y - (row + 0.5) * CELL);
-        if (d <= DISCOVERY_RADIUS) {
+        if (!state.discoveredObjects[dKey]) {
           state.discoveredObjects[dKey] = true;
           events.push({ type: 'near-object', kind: cell.type, col, row, firstTime: true });
         }
       }
     }
+    state.objectsInView = inView;
   }
 
   // --- Saída: revelada ao cavar; conclui ao SAIR dela e pisar de novo ---
